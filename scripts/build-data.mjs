@@ -1,0 +1,978 @@
+#!/usr/bin/env node
+// Builds data/treasury.json and data/directory.json for cardanotreasury.io.
+// 100% public, zero-API-key, zero-npm-dependency pipeline combining:
+//   1. Koios API (Cardano L1 treasury balance, CIP-1694 enacted & active withdrawals, recipient balances)
+//   2. Sundae / Intersect Treasury GraphQL (api.treasury.sundae.fi/graphql — vendor contracts & milestones)
+//   3. Official Project Catalyst Milestone Module (milestones.projectcatalyst.io Supabase REST — F9–Pilot 2026)
+//   4. Official Project Catalyst (projectcatalyst.io — submitters/people & close-out reports, incrementally cached)
+//   5. DefiLlama Coins (historical ADA/USD price at CIP-1694 enactment)
+
+import { readFile, writeFile } from "node:fs/promises";
+import { lookup } from "node:dns/promises";
+import net from "node:net";
+
+const TREASURY_OUT = new URL("../data/treasury.json", import.meta.url);
+const DIRECTORY_OUT = new URL("../data/directory.json", import.meta.url);
+const PEOPLE_CACHE_PATH = new URL("../data/catalyst-people-cache.json", import.meta.url);
+const ENTITIES_CFG_PATH = new URL("../config/entities.json", import.meta.url);
+
+const SUPA_URL = "https://hutbpqoulajxnzwykvrf.supabase.co/rest/v1";
+const SUPA_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh1dGJwcW91bGFqeG56d3lrdnJmIiwicm9sZSI6ImFub24iLCJpYXQiOjE2ODI0NTU5NTAsImV4cCI6MTk5ODAzMTk1MH0.ecs2bfAZzT0KwdsqrkAMpPWf0K1_pRvV1_4vK1_lCzI";
+const SUNDAE_GQL = "https://api.treasury.sundae.fi/graphql";
+
+const SHELLEY_EPOCH = 208;
+const SHELLEY_START = 1596059091;
+const EPOCH_LEN = 432000;
+const epochStart = (e) => SHELLEY_START + (e - SHELLEY_EPOCH) * EPOCH_LEN;
+const toDay = (t) => new Date(Number(t) * 1000).toISOString().slice(0, 10);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ---------- HTTP helpers ----------
+async function getJSON(url, tries = 4, headers = {}) {
+  for (let i = 1; ; i++) {
+    try {
+      const res = await fetch(url, {
+        signal: AbortSignal.timeout(15000),
+        headers: { accept: "application/json", "user-agent": "cardanotreasury.io-pipeline", ...headers },
+      });
+      if (res.status === 429 || res.status >= 500) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status} ${url}`);
+      return await res.json();
+    } catch (e) {
+      if (i >= tries) throw e;
+      await sleep(1200 * i);
+    }
+  }
+}
+
+async function postJSON(url, body, tries = 4, headers = {}) {
+  for (let i = 1; ; i++) {
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        signal: AbortSignal.timeout(20000),
+        headers: {
+          "content-type": "application/json",
+          accept: "application/json",
+          "user-agent": "cardanotreasury.io-pipeline",
+          ...headers,
+        },
+        body: JSON.stringify(body),
+      });
+      if (res.status === 429 || res.status >= 500) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status} ${url}`);
+      return await res.json();
+    } catch (e) {
+      if (i >= tries) throw e;
+      await sleep(1200 * i);
+    }
+  }
+}
+
+function isPrivateIp(ip) {
+  if (!ip) return true;
+  if (net.isIPv4(ip)) {
+    const [a, b] = ip.split(".").map(Number);
+    return a === 0 || a === 10 || a === 127 || (a === 100 && b >= 64 && b <= 127)
+      || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31)
+      || (a === 192 && b === 168) || a >= 224;
+  }
+  if (net.isIPv6(ip)) {
+    const low = ip.toLowerCase();
+    if (low === "::" || low === "::1" || low.startsWith("fc") || low.startsWith("fd") || /^fe[89ab]/.test(low)) return true;
+    const m = low.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+    if (m) return isPrivateIp(m[1]);
+  }
+  return false;
+}
+
+async function fetchSafeAnchorJson(rawUrl, maxBytes = 256 * 1024) {
+  let u;
+  try { u = new URL(rawUrl); } catch { return null; }
+  if (u.protocol !== "https:") return null;
+  const host = u.hostname.toLowerCase();
+  if (!host || host === "localhost" || host.endsWith(".local") || host.endsWith(".internal")) return null;
+  if (net.isIP(host)) {
+    if (isPrivateIp(host)) return null;
+  } else {
+    let addrs;
+    try { addrs = await lookup(host, { all: true }); } catch { return null; }
+    if (!addrs.length || addrs.some((a) => isPrivateIp(a.address))) return null;
+  }
+  const r = await fetch(u.toString(), {
+    redirect: "error",
+    signal: AbortSignal.timeout(5000),
+    headers: { accept: "application/json", "user-agent": "cardanotreasury.io-pipeline" },
+  });
+  if (!r.ok || !r.body) return null;
+  const reader = r.body.getReader();
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) { await reader.cancel(); return null; }
+    chunks.push(value);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+}
+
+const IPFS_GWS = ["https://gateway.pinata.cloud/ipfs/", "https://dweb.link/ipfs/", "https://ipfs.io/ipfs/"];
+async function resolveAnchorMeta(url) {
+  if (!url) return null;
+  const candidates = url.startsWith("ipfs://")
+    ? IPFS_GWS.map((gw) => gw + url.slice(7).replace(/^ipfs\//i, ""))
+    : [url];
+  for (const u of candidates) {
+    try {
+      const j = await fetchSafeAnchorJson(u);
+      if (j?.body) {
+        const authors = Array.isArray(j.authors)
+          ? j.authors.map((a) => (typeof a?.name === "string" ? a.name.trim() : "")).filter(Boolean)
+          : [];
+        return {
+          title: j.body.title?.trim() || null,
+          abstract: j.body.abstract?.trim() || null,
+          authors,
+        };
+      }
+    } catch {}
+  }
+  return null;
+}
+
+// ---------- 1. Macro ADA & Koios L1 Treasury State ----------
+async function fetchMacro() {
+  const [tipArr, totalsArr, adaResp] = await Promise.all([
+    getJSON("https://api.koios.rest/api/v1/tip"),
+    getJSON("https://api.koios.rest/api/v1/totals?order=epoch_no.desc&limit=2"),
+    getJSON("https://coins.llama.fi/prices/current/coingecko:cardano").catch(() => null),
+  ]);
+  const tip = tipArr[0];
+  const tot = totalsArr[0];
+  return {
+    epoch: tip.epoch_no,
+    era: tip.era,
+    blockHeight: tip.block_height,
+    blockTime: tip.block_time,
+    treasuryBalanceAda: Math.round(Number(tot.treasury) / 1e6),
+    reservesAda: Math.round(Number(tot.reserves) / 1e6),
+    circulationAda: Math.round(Number(tot.circulation) / 1e6),
+    adaPriceUsd: adaResp?.coins?.["coingecko:cardano"]?.price ?? null,
+    source: "Koios (/tip, /totals) + DefiLlama Coins",
+  };
+}
+
+// ---------- 2. CIP-1694 On-Chain Treasury Withdrawals & Active Votes (Koios) ----------
+async function fetchCip1694(prevCip) {
+  const props = await getJSON(
+    "https://api.koios.rest/api/v1/proposal_list?proposal_type=eq.TreasuryWithdrawals&enacted_epoch=not.is.null&select=proposal_id,enacted_epoch,proposed_epoch,withdrawal,meta_url,meta_hash,meta_json"
+  );
+  const epochs = [...new Set(props.map((p) => p.enacted_epoch))];
+  const priceAt = {};
+  for (const e of epochs) {
+    try {
+      const d = await getJSON(`https://coins.llama.fi/prices/historical/${epochStart(e)}/coingecko:cardano`, 2);
+      priceAt[e] = d?.coins?.["coingecko:cardano"]?.price ?? null;
+    } catch {
+      priceAt[e] = null;
+    }
+    await sleep(120);
+  }
+
+  const prevById = new Map((prevCip?.enacted || []).map((p) => [p.id, p]));
+  const enacted = [];
+  for (const p of props) {
+    const prevItem = prevById.get(p.proposal_id);
+    let rawTitle = p.meta_json?.body?.title?.trim() || null;
+    let authors = Array.isArray(p.meta_json?.authors)
+      ? p.meta_json.authors.map((a) => (typeof a?.name === "string" ? a.name.trim() : "")).filter(Boolean)
+      : [];
+    if (!rawTitle && prevItem && prevItem.rawTitle && prevItem.rawTitle !== p.proposal_id) {
+      rawTitle = prevItem.rawTitle;
+      if (!authors.length && Array.isArray(prevItem.authors)) authors = prevItem.authors;
+    }
+    if (!rawTitle && p.meta_url) {
+      const meta = await resolveAnchorMeta(p.meta_url);
+      if (meta?.title) rawTitle = meta.title;
+      if (!authors.length && meta?.authors?.length) authors = meta.authors;
+    }
+    rawTitle = rawTitle || p.proposal_id;
+    const ada = Math.round((p.withdrawal || []).reduce((s, w) => s + Number(w.amount || 0), 0) / 1e6);
+    const price = priceAt[p.enacted_epoch];
+    const date = toDay(epochStart(p.enacted_epoch));
+    const recipients = (p.withdrawal || []).map((w) => ({
+      stakeAddress: w.stake_address,
+      ada: Math.round(Number(w.amount || 0) / 1e6),
+    }));
+    enacted.push({
+      id: p.proposal_id,
+      title: rawTitle.replace(/^Withdraw [₳\d,]+(?: ada)? for /i, ""),
+      rawTitle,
+      proposedEpoch: p.proposed_epoch,
+      enactedEpoch: p.enacted_epoch,
+      date,
+      ada,
+      usdAtEnactment: price ? Math.round(ada * price) : null,
+      authors,
+      recipientStake: recipients[0]?.stakeAddress || null,
+      recipients,
+      metaUrl: p.meta_url || null,
+      metaHash: p.meta_hash || null,
+      cardanoscanUrl: `https://cardanoscan.io/govAction/${p.proposal_id}`,
+    });
+  }
+  enacted.sort((a, b) => a.date.localeCompare(b.date) || b.ada - a.ada);
+
+  // On-chain recipient account audit
+  const byStake = new Map();
+  for (const p of enacted) {
+    for (const w of p.recipients) {
+      if (!w.stakeAddress) continue;
+      const cur = byStake.get(w.stakeAddress) || { stakeAddress: w.stakeAddress, enactedAda: 0, proposalCount: 0, proposalIds: [], latestEpoch: 0 };
+      cur.enactedAda += w.ada;
+      cur.proposalCount += 1;
+      cur.proposalIds.push(p.id);
+      cur.latestEpoch = Math.max(cur.latestEpoch, p.enactedEpoch || 0);
+      byStake.set(w.stakeAddress, cur);
+    }
+  }
+  const stakeAddrs = [...byStake.keys()];
+  let acctByStake = new Map();
+  try {
+    const accts = await postJSON("https://api.koios.rest/api/v1/account_info", { _stake_addresses: stakeAddrs });
+    acctByStake = new Map((accts || []).map((a) => [a.stake_address, a]));
+  } catch {}
+
+  const recipients = [...byStake.values()].map((r) => {
+    const a = acctByStake.get(r.stakeAddress);
+    const currentBalanceAda = a?.total_balance != null ? Math.round(Number(a.total_balance) / 1e6) : null;
+    const heldCappedAda = currentBalanceAda != null ? Math.min(currentBalanceAda, r.enactedAda) : null;
+    return {
+      ...r,
+      status: a?.status || "unknown",
+      delegatedDrep: a?.delegated_drep || null,
+      currentBalanceAda,
+      heldCappedAda,
+    };
+  }).sort((a, b) => b.enactedAda - a.enactedAda);
+
+  const totalEnactedAda = enacted.reduce((s, p) => s + p.ada, 0);
+  const totalEnactedUsd = enacted.reduce((s, p) => s + (p.usdAtEnactment || 0), 0);
+  const withBal = recipients.filter((r) => r.currentBalanceAda != null);
+  const coveredEnactedAda = withBal.reduce((s, r) => s + r.enactedAda, 0);
+  const currentlyHeldAda = withBal.reduce((s, r) => s + (r.heldCappedAda ?? 0), 0);
+  const abstainAda = recipients.filter((r) => r.delegatedDrep === "drep_always_abstain").reduce((s, r) => s + r.enactedAda, 0);
+
+  // Quarterly enacted summary
+  const qMap = new Map();
+  for (const p of enacted) {
+    const yr = p.date.slice(0, 4);
+    const q = Math.floor((Number(p.date.slice(5, 7)) - 1) / 3) + 1;
+    const key = `Q${q} ${yr}`;
+    const cur = qMap.get(key) || { quarter: key, ada: 0, count: 0 };
+    cur.ada += p.ada;
+    cur.count += 1;
+    qMap.set(key, cur);
+  }
+
+  // Active / Open governance proposals
+  let active = prevCip?.active || [];
+  let activeStale = true;
+  try {
+    const open = await getJSON(
+      "https://api.koios.rest/api/v1/proposal_list?enacted_epoch=is.null&expired_epoch=is.null&dropped_epoch=is.null&select=proposal_id,proposal_type,proposed_epoch,expiration,ratified_epoch,withdrawal,meta_url,meta_hash,meta_json"
+    );
+    const list = [];
+    for (const p of (open || [])) {
+      let title = p.meta_json?.body?.title?.trim() || null;
+      let authors = Array.isArray(p.meta_json?.authors)
+        ? p.meta_json.authors.map((a) => (typeof a?.name === "string" ? a.name.trim() : "")).filter(Boolean)
+        : [];
+      if (!title && p.meta_url) {
+        const meta = await resolveAnchorMeta(p.meta_url);
+        if (meta) {
+          title = meta.title;
+          if (!authors.length) authors = meta.authors;
+        }
+      }
+      let votes = null;
+      try {
+        const vs = await getJSON(`https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=${p.proposal_id}`, 2);
+        const v = vs?.[0];
+        if (v) {
+          votes = {
+            drepYesPct: v.drep_yes_pct ?? null,
+            drepYesCast: v.drep_yes_votes_cast ?? null,
+            drepNoCast: v.drep_no_votes_cast ?? null,
+            poolYesPct: v.pool_yes_pct ?? null,
+            ccYesPct: v.committee_yes_pct ?? null,
+            ccYesCast: v.committee_yes_votes_cast ?? null,
+            ccNoCast: v.committee_no_votes_cast ?? null,
+          };
+        }
+      } catch {}
+      const ada = Math.round((p.withdrawal || []).reduce((s, w) => s + Number(w.amount || 0), 0) / 1e6);
+      list.push({
+        id: p.proposal_id,
+        type: p.proposal_type,
+        title: title || p.proposal_id,
+        authors,
+        proposedEpoch: p.proposed_epoch,
+        expirationEpoch: p.expiration,
+        ratifiedEpoch: p.ratified_epoch ?? null,
+        ada: ada > 0 ? ada : null,
+        recipientStake: p.withdrawal?.[0]?.stake_address || null,
+        metaUrl: p.meta_url || null,
+        metaHash: p.meta_hash || null,
+        cardanoscanUrl: `https://cardanoscan.io/govAction/${p.proposal_id}`,
+        votes,
+      });
+      await sleep(120);
+    }
+    list.sort((a, b) => (a.expirationEpoch || 9999) - (b.expirationEpoch || 9999));
+    active = list;
+    activeStale = false;
+  } catch {}
+
+  return {
+    enactedCount: enacted.length,
+    totalEnactedAda,
+    totalEnactedUsd,
+    enacted,
+    active,
+    activeStale,
+    recipients,
+    recipientSummary: {
+      uniqueAccounts: recipients.length,
+      accountsWithBalance: withBal.length,
+      totalEnactedAda,
+      currentlyHeldAda,
+      netBalanceReductionAda: Math.max(0, coveredEnactedAda - currentlyHeldAda),
+      abstainPctOfEnacted: totalEnactedAda ? Number(((abstainAda / totalEnactedAda) * 100).toFixed(2)) : null,
+    },
+    quarterly: [...qMap.values()],
+    source: "Koios (/proposal_list, /proposal_voting_summary, /account_info) + DefiLlama enactment ADA price",
+  };
+}
+
+// ---------- 3. Sundae / Intersect On-Chain Treasury Vendor Contracts (GraphQL) ----------
+async function fetchIntersectContracts() {
+  const q = `{
+    instances {
+      identifier label description
+      projects {
+        identifier label description
+        contract { url }
+        vendor { label }
+        milestones {
+          identifier label status
+          withdrawnAt { unixMilli }
+          value { assetId quantity }
+        }
+      }
+    }
+  }`;
+  const resp = await postJSON(SUNDAE_GQL, { query: q }, 3);
+  const rawInstances = resp?.data?.instances || [];
+  const contracts = [];
+  const instances = [];
+
+  for (const inst of rawInstances) {
+    let instTotalAda = 0, instDisbursedAda = 0, instCancelledAda = 0;
+    for (const p of (inst.projects || [])) {
+      let totalAda = 0, disbursedAda = 0, cancelledAda = 0;
+      let msWithdrawn = 0, msCancelled = 0, msPending = 0;
+      let lastWithdrawnMs = 0;
+
+      for (const m of (p.milestones || [])) {
+        const lovelace = Number((m.value || []).find((v) => v.assetId === "ada.lovelace" || !v.assetId || v.assetId === "lovelace")?.quantity || 0);
+        const ada = lovelace / 1e6;
+        totalAda += ada;
+        if (m.status === "Withdrawn") {
+          disbursedAda += ada;
+          msWithdrawn++;
+          const ts = Number(m.withdrawnAt?.unixMilli || 0);
+          if (ts > lastWithdrawnMs) lastWithdrawnMs = ts;
+        } else if (m.status === "Cancelled") {
+          cancelledAda += ada;
+          msCancelled++;
+        } else {
+          msPending++;
+        }
+      }
+
+      const roundedTotal = Math.round(totalAda);
+      const roundedDisbursed = Math.round(disbursedAda);
+      const roundedCancelled = Math.round(cancelledAda);
+      const remainingAda = Math.max(0, roundedTotal - roundedDisbursed - roundedCancelled);
+      instTotalAda += roundedTotal;
+      instDisbursedAda += roundedDisbursed;
+      instCancelledAda += roundedCancelled;
+
+      const vLabel = String(p.vendor?.label || "").trim();
+      const vendorAddress = vLabel.startsWith("addr1") ? vLabel : null;
+      const vendorName = vendorAddress ? null : (vLabel || null);
+      const msTotal = (p.milestones || []).length;
+      const status = msTotal > 0 && msWithdrawn === msTotal
+        ? "Completed"
+        : (msTotal > 0 && msWithdrawn + msCancelled === msTotal ? "Closed (partial/cancelled)" : (msWithdrawn > 0 ? "In progress" : "Pending"));
+
+      contracts.push({
+        id: `${inst.identifier.slice(0, 8)}:${p.identifier}`,
+        projectCode: p.identifier,
+        instanceId: inst.identifier,
+        instanceLabel: inst.label,
+        label: p.label || p.identifier,
+        vendorName,
+        vendorAddress,
+        totalAda: roundedTotal,
+        disbursedAda: roundedDisbursed,
+        cancelledAda: roundedCancelled,
+        remainingAda,
+        milestonesTotal: msTotal,
+        milestonesWithdrawn: msWithdrawn,
+        milestonesCancelled: msCancelled,
+        milestonesPending: msPending,
+        status,
+        lastWithdrawnDate: lastWithdrawnMs ? new Date(lastWithdrawnMs).toISOString().slice(0, 10) : null,
+        contractUrl: p.contract?.url || null,
+        sundaeUrl: `https://treasury.sundae.fi/instances/${inst.identifier}/projects/${encodeURIComponent(p.identifier)}`,
+      });
+    }
+    instances.push({
+      id: inst.identifier,
+      label: inst.label,
+      projectCount: (inst.projects || []).length,
+      totalAda: instTotalAda,
+      disbursedAda: instDisbursedAda,
+      cancelledAda: instCancelledAda,
+      remainingAda: Math.max(0, instTotalAda - instDisbursedAda - instCancelledAda),
+    });
+  }
+
+  contracts.sort((a, b) => b.totalAda - a.totalAda);
+  const totalContractedAda = contracts.reduce((s, c) => s + c.totalAda, 0);
+  const totalDisbursedAda = contracts.reduce((s, c) => s + c.disbursedAda, 0);
+  const totalCancelledAda = contracts.reduce((s, c) => s + c.cancelledAda, 0);
+  const totalMilestones = contracts.reduce((s, c) => s + c.milestonesTotal, 0);
+  const withdrawnMilestones = contracts.reduce((s, c) => s + c.milestonesWithdrawn, 0);
+
+  return {
+    instanceCount: instances.length,
+    projectCount: contracts.length,
+    totalContractedAda,
+    totalDisbursedAda,
+    totalCancelledAda,
+    totalRemainingAda: Math.max(0, totalContractedAda - totalDisbursedAda - totalCancelledAda),
+    totalMilestones,
+    withdrawnMilestones,
+    instances,
+    contracts,
+    note: "On-chain Sundae/Intersect Treasury Contracts are funded from enacted CIP-1694 Treasury Withdrawals and are tracked separately to avoid double-counting against CIP-1694 enacted totals.",
+    source: "Sundae / Intersect Treasury GraphQL (api.treasury.sundae.fi/graphql)",
+  };
+}
+
+// ---------- 4. Project Catalyst Milestones + People Submitters (Official Supabase + projectcatalyst.io) ----------
+async function fetchSupaAll(table, select) {
+  const rows = [];
+  for (let offset = 0; offset < 25000; offset += 1000) {
+    const res = await fetch(`${SUPA_URL}/${table}?select=${encodeURIComponent(select)}&order=id.asc`, {
+      signal: AbortSignal.timeout(20000),
+      headers: {
+        apikey: SUPA_ANON_KEY,
+        authorization: `Bearer ${SUPA_ANON_KEY}`,
+        Range: `${offset}-${offset + 999}`,
+        "user-agent": "cardanotreasury.io-pipeline",
+      },
+    });
+    if (!res.ok && res.status !== 206) throw new Error(`Supabase ${table} HTTP ${res.status}`);
+    const page = await res.json();
+    if (!Array.isArray(page) || page.length === 0) break;
+    rows.push(...page);
+    if (page.length < 1000) break;
+  }
+  return rows;
+}
+
+async function fetchCatalystPageMeta(url) {
+  if (!url || !url.startsWith("https://projectcatalyst.io/")) return null;
+  try {
+    const r = await fetch(url, {
+      signal: AbortSignal.timeout(10000),
+      headers: { "user-agent": "cardanotreasury.io-pipeline" },
+    });
+    if (!r.ok) return null;
+    const html = await r.text();
+    const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+    if (!m) return null;
+    const proj = JSON.parse(m[1])?.props?.pageProps?.data?.project;
+    if (!proj) return null;
+    const submitters = (proj.submitters || []).map((s) => ({
+      id: String(s._id || s.username || s.name || "").trim(),
+      name: String(s.name || s.username || "").trim(),
+      username: String(s.username || "").trim().toLowerCase() || null,
+    })).filter((s) => s.id && s.name);
+    return {
+      submitters,
+      projectStatus: proj.projectStatus || null,
+      website: proj.website || null,
+      country: proj.country || null,
+      reportUrl: proj.completed?.reportUrl || null,
+      videoUrl: proj.completed?.videoUrl || null,
+      completedDate: proj.completed?.date || null,
+      fetchedAt: new Date().toISOString().slice(0, 10),
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function fetchCatalyst() {
+  const [funds, challenges, proposals] = await Promise.all([
+    fetchSupaAll("funds", "id,title,slug,created_at"),
+    fetchSupaAll("challenges", "id,title,fund_id"),
+    fetchSupaAll("proposals", "id,project_id,title,url,challenge_id,budget,milestones_qty,funds_distributed,starting_date,currency,status"),
+  ]);
+
+  const fundById = new Map(funds.map((f) => [f.id, f]));
+  const challengeById = new Map(challenges.map((c) => [c.id, c]));
+
+  // Load incremental cache of projectcatalyst.io submitters/people metadata
+  let cache = {};
+  try { cache = JSON.parse(await readFile(PEOPLE_CACHE_PATH, "utf8")); } catch {}
+
+  const toFetch = proposals.filter((p) => {
+    if (!p.url || !p.url.startsWith("https://projectcatalyst.io/")) return false;
+    const cached = cache[String(p.project_id)];
+    if (!cached) return true;
+    // Re-check non-completed entries occasionally? Keep fast: if already has submitters, skip unless missing.
+    return !Array.isArray(cached.submitters);
+  });
+
+  if (toFetch.length > 0) {
+    console.log(`info catalyst: enriching ${toFetch.length} proposals from projectcatalyst.io (cached: ${Object.keys(cache).length})`);
+    const CONCURRENCY = 12;
+    let idx = 0, enriched = 0;
+    const workers = Array.from({ length: CONCURRENCY }, async () => {
+      while (idx < toFetch.length) {
+        const p = toFetch[idx++];
+        const meta = await fetchCatalystPageMeta(p.url);
+        if (meta) {
+          cache[String(p.project_id)] = meta;
+          enriched++;
+        } else {
+          cache[String(p.project_id)] = { submitters: [], fetchedAt: new Date().toISOString().slice(0, 10), missing: true };
+        }
+        if (enriched > 0 && enriched % 200 === 0) console.log(`info catalyst: enriched ${enriched}/${toFetch.length}`);
+      }
+    });
+    await Promise.all(workers);
+    await writeFile(PEOPLE_CACHE_PATH, JSON.stringify(cache));
+    console.log(`ok   catalyst-people-cache (${Object.keys(cache).length} proposals cached, ${enriched} newly enriched)`);
+  }
+
+  // Map status codes from Catalyst Milestone Module: 0 = in progress, 1/3 = completed (also cross-check projectStatus / distributed >= budget)
+  const items = proposals.map((p) => {
+    const ch = challengeById.get(p.challenge_id);
+    const fund = ch ? fundById.get(ch.fund_id) : null;
+    const extra = cache[String(p.project_id)] || {};
+    const cur = String(p.currency || "ada").toUpperCase() === "USD" ? "USD" : "ADA";
+    const budget = Math.round(Number(p.budget || 0));
+    const distributed = Math.round(Number(p.funds_distributed || 0));
+    const isCompleted = p.status === 3 || p.status === 1 || extra.projectStatus === "Completed" || (budget > 0 && distributed >= budget);
+    const status = extra.projectStatus || (isCompleted ? "Completed" : (distributed > 0 ? "In progress" : "Active"));
+    const date = p.starting_date ? String(p.starting_date).slice(0, 10) : (fund?.created_at ? String(fund.created_at).slice(0, 10) : null);
+    return {
+      id: `cat:${p.project_id}`,
+      projectId: p.project_id,
+      milestoneProposalId: p.id,
+      fund: fund?.title || "Catalyst",
+      fundSlug: fund?.slug || "cat",
+      challenge: ch?.title || null,
+      title: String(p.title || "").trim(),
+      currency: cur,
+      budget,
+      distributed,
+      milestonesTotal: Number(p.milestones_qty || 0),
+      completed: isCompleted,
+      status,
+      date,
+      url: p.url || `https://milestones.projectcatalyst.io/projects/${p.project_id}`,
+      milestonesUrl: `https://milestones.projectcatalyst.io/projects/${p.project_id}`,
+      reportUrl: extra.reportUrl || null,
+      videoUrl: extra.videoUrl || null,
+      website: extra.website || null,
+      country: extra.country || null,
+      submitters: Array.isArray(extra.submitters) ? extra.submitters : [],
+    };
+  });
+
+  // Fund-level breakdown (strictly separating ADA vs USD currencies)
+  const fundRows = funds.map((f) => {
+    const sel = items.filter((i) => i.fundSlug === f.slug);
+    const adaSel = sel.filter((i) => i.currency === "ADA");
+    const usdSel = sel.filter((i) => i.currency === "USD");
+    const completed = sel.filter((i) => i.completed).length;
+    return {
+      id: f.id,
+      title: f.title,
+      slug: f.slug,
+      date: String(f.created_at || "").slice(0, 10),
+      proposalCount: sel.length,
+      completedCount: completed,
+      completionPct: sel.length ? Number(((completed / sel.length) * 100).toFixed(1)) : 0,
+      budgetAda: adaSel.reduce((s, i) => s + i.budget, 0),
+      distributedAda: adaSel.reduce((s, i) => s + i.distributed, 0),
+      budgetUsd: usdSel.reduce((s, i) => s + i.budget, 0),
+      distributedUsd: usdSel.reduce((s, i) => s + i.distributed, 0),
+    };
+  }).filter((f) => f.proposalCount > 0);
+
+  const adaItems = items.filter((i) => i.currency === "ADA");
+  const usdItems = items.filter((i) => i.currency === "USD");
+
+  return {
+    fundCount: fundRows.length,
+    proposalCount: items.length,
+    completedCount: items.filter((i) => i.completed).length,
+    totalBudgetAda: adaItems.reduce((s, i) => s + i.budget, 0),
+    totalDistributedAda: adaItems.reduce((s, i) => s + i.distributed, 0),
+    totalBudgetUsd: usdItems.reduce((s, i) => s + i.budget, 0),
+    totalDistributedUsd: usdItems.reduce((s, i) => s + i.distributed, 0),
+    funds: fundRows,
+    items,
+    note: "Covers all milestone-tracked Project Catalyst funds (Fund 9 through Fund 14 and Pilot 2026). Fund 9 USD-denominated awards and Fund 10+ ADA-denominated awards are strictly separated.",
+    source: "Official Project Catalyst Milestone Module (milestones.projectcatalyst.io) + projectcatalyst.io",
+  };
+}
+
+// ---------- 5. Build 100% Itemized Directory (Entities + People + Proposals) ----------
+function buildDirectory({ cip1694, intersect, catalyst, entitiesCfg }) {
+  // Compile auditable matching rules from config/entities.json (explicit only, zero fuzzy matching)
+  const rules = (entitiesCfg.entities || []).map((e) => ({
+    ...e,
+    titleRes: (e.titlePatterns || []).map((p) => new RegExp(p, "i")),
+    vendorRes: (e.vendorPatterns || []).map((p) => new RegExp(p, "i")),
+    userSet: new Set((e.catalystUsernames || []).map((u) => u.toLowerCase())),
+    cipSet: new Set(e.cip1694Ids || []),
+  }));
+
+  const matchEntities = ({ title = "", vendorName = "", cipId = "", submitters = [], authors = [] }) => {
+    const matched = new Set();
+    for (const r of rules) {
+      if (cipId && r.cipSet.has(cipId)) { matched.add(r.id); continue; }
+      if (vendorName && r.vendorRes.some((re) => re.test(vendorName))) { matched.add(r.id); continue; }
+      if (title && r.titleRes.some((re) => re.test(title))) { matched.add(r.id); continue; }
+      if (submitters.some((s) => (s.username && r.userSet.has(s.username.toLowerCase())) || r.vendorRes.some((re) => re.test(s.name)))) {
+        matched.add(r.id); continue;
+      }
+      if (authors.some((a) => r.vendorRes.some((re) => re.test(a)))) { matched.add(r.id); continue; }
+    }
+    return [...matched];
+  };
+
+  // Unified proposals ledger (100% itemized source of truth)
+  const proposals = [];
+  const peopleMap = new Map(); // exact source personId -> person record
+
+  const touchPerson = ({ id, name, username, source }) => {
+    if (!peopleMap.has(id)) {
+      peopleMap.set(id, {
+        id,
+        name,
+        username: username || null,
+        source,
+        entityIds: new Set(),
+        proposalIds: [],
+        soloOrLeadIds: [],
+        coProposerIds: [],
+        cip1694Ada: 0,
+        catalystAdaAwarded: 0,
+        catalystAdaDistributed: 0,
+        catalystUsdAwarded: 0,
+        catalystUsdDistributed: 0,
+        completedCount: 0,
+      });
+    }
+    return peopleMap.get(id);
+  };
+
+  const ORG_AUTHOR_NAMES = new Set([
+    "intersect", "intersect mbo", "input output global", "input output", "iog", "ior", "ioe",
+    "emurgo", "cardano foundation", "catalyst team", "midnight foundation",
+  ]);
+  // A. Enacted CIP-1694 proposals
+  for (const p of cip1694.enacted) {
+    const allMatched = matchEntities({ title: p.rawTitle, cipId: p.id, authors: p.authors });
+    // If Intersect is co-listed as administrator alongside a specific vendor entity, track it as administrator rather than sole beneficiary
+    const intersectAdmin = allMatched.includes("intersect-mbo") && allMatched.length > 1 && !/^intersect\b/i.test(p.title);
+    const entityIds = intersectAdmin ? allMatched.filter((id) => id !== "intersect-mbo") : allMatched;
+    const peopleIds = [];
+    for (let idx = 0; idx < p.authors.length; idx++) {
+      const aName = p.authors[idx];
+      if (ORG_AUTHOR_NAMES.has(aName.toLowerCase().trim())) continue;
+      const pid = "cip:" + aName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      if (!pid || pid === "cip:") continue;
+      peopleIds.push(pid);
+      const person = touchPerson({ id: pid, name: aName, username: null, source: "CIP-108 Author" });
+      for (const eid of entityIds) person.entityIds.add(eid);
+      if (!person.proposalIds.includes(p.id)) {
+        person.proposalIds.push(p.id);
+        if (p.authors.length === 1 || idx === 0) person.soloOrLeadIds.push(p.id);
+        else person.coProposerIds.push(p.id);
+        person.cip1694Ada += p.ada;
+      }
+    }
+    proposals.push({
+      id: p.id,
+      rail: "cip1694",
+      period: `Epoch ${p.enactedEpoch}`,
+      date: p.date,
+      title: p.title,
+      currency: "ADA",
+      awarded: p.ada,
+      disbursed: null, // Enacted CIP-1694 withdrawal = on-chain authorization, not final spend
+      usdAtEnactment: p.usdAtEnactment,
+      status: "Enacted",
+      milestonesDone: null,
+      milestonesTotal: null,
+      recipientStake: p.recipientStake,
+      administeredByIntersect: intersectAdmin,
+      entityIds,
+      peopleIds,
+      shared: entityIds.length > 1 || peopleIds.length > 1,
+      sourceUrl: p.cardanoscanUrl,
+      reportUrl: p.metaUrl,
+    });
+  }
+
+  // B. Intersect / Sundae on-chain vendor contracts
+  for (const c of intersect.contracts) {
+    const entityIds = matchEntities({ title: c.label, vendorName: c.vendorName || "" });
+    proposals.push({
+      id: c.id,
+      rail: "intersect",
+      period: c.instanceLabel,
+      date: c.lastWithdrawnDate,
+      title: c.label,
+      currency: "ADA",
+      awarded: c.totalAda,
+      disbursed: c.disbursedAda,
+      cancelled: c.cancelledAda,
+      status: c.status,
+      milestonesDone: c.milestonesWithdrawn,
+      milestonesTotal: c.milestonesTotal,
+      vendorAddress: c.vendorAddress,
+      entityIds,
+      peopleIds: [],
+      shared: entityIds.length > 1,
+      sourceUrl: c.sundaeUrl,
+      reportUrl: c.contractUrl,
+    });
+  }
+
+  // C. Catalyst milestone-tracked proposals (Fund 9 – Pilot 2026)
+  for (const c of catalyst.items) {
+    const entityIds = matchEntities({ title: c.title, submitters: c.submitters });
+    const peopleIds = [];
+    for (let idx = 0; idx < c.submitters.length; idx++) {
+      const s = c.submitters[idx];
+      const pid = `pc:${s.id}`;
+      peopleIds.push(pid);
+      const person = touchPerson({ id: pid, name: s.name, username: s.username, source: "Project Catalyst" });
+      for (const eid of entityIds) person.entityIds.add(eid);
+      if (!person.proposalIds.includes(c.id)) {
+        person.proposalIds.push(c.id);
+        if (idx === 0) person.soloOrLeadIds.push(c.id);
+        else person.coProposerIds.push(c.id);
+        if (c.currency === "ADA") {
+          person.catalystAdaAwarded += c.budget;
+          person.catalystAdaDistributed += c.distributed;
+        } else {
+          person.catalystUsdAwarded += c.budget;
+          person.catalystUsdDistributed += c.distributed;
+        }
+        if (c.completed) person.completedCount += 1;
+      }
+    }
+    proposals.push({
+      id: c.id,
+      rail: "catalyst",
+      period: c.fund,
+      challenge: c.challenge,
+      date: c.date,
+      title: c.title,
+      currency: c.currency,
+      awarded: c.budget,
+      disbursed: c.distributed,
+      status: c.status,
+      completed: c.completed,
+      milestonesDone: c.completed ? c.milestonesTotal : null,
+      milestonesTotal: c.milestonesTotal,
+      entityIds,
+      peopleIds,
+      shared: entityIds.length > 1 || peopleIds.length > 1,
+      sourceUrl: c.milestonesUrl,
+      reportUrl: c.reportUrl || c.url,
+    });
+  }
+
+  // Aggregate Entities with 100% exact itemized proposalIds (zero silent drops, zero double-counting!)
+  const propById = new Map(proposals.map((p) => [p.id, p]));
+  const entities = rules.map((r) => {
+    const matched = proposals.filter((p) => p.entityIds.includes(r.id));
+    const cip = matched.filter((p) => p.rail === "cip1694");
+    const inter = matched.filter((p) => p.rail === "intersect");
+    const cat = matched.filter((p) => p.rail === "catalyst");
+    const catAda = cat.filter((p) => p.currency === "ADA");
+    const catUsd = cat.filter((p) => p.currency === "USD");
+    const sharedIds = matched.filter((p) => p.entityIds.length > 1).map((p) => p.id);
+    const peopleSet = new Set();
+    for (const p of matched) for (const pid of p.peopleIds) peopleSet.add(pid);
+
+    const cipDirect = cip.filter((p) => p.entityIds.length === 1);
+    const cipShared = cip.filter((p) => p.entityIds.length > 1);
+    const cipDirectAda = cipDirect.reduce((s, p) => s + p.awarded, 0);
+    const cipSharedAda = cipShared.reduce((s, p) => s + p.awarded, 0);
+    const cipEnactedAda = cipDirectAda + cipSharedAda;
+    const catAwardedAda = catAda.reduce((s, p) => s + p.awarded, 0);
+    const catDistributedAda = catAda.reduce((s, p) => s + (p.disbursed || 0), 0);
+    const catAwardedUsd = catUsd.reduce((s, p) => s + p.awarded, 0);
+    const catDistributedUsd = catUsd.reduce((s, p) => s + (p.disbursed || 0), 0);
+    const interContractedAda = inter.reduce((s, p) => s + p.awarded, 0);
+    const interDisbursedAda = inter.reduce((s, p) => s + (p.disbursed || 0), 0);
+
+    return {
+      id: r.id,
+      name: r.name,
+      kind: r.kind,
+      verifiedMapping: true,
+      website: r.website,
+      evidenceUrl: r.evidenceUrl,
+      proposalCount: matched.length,
+      // directAdaAwarded = sole CIP-1694 + Catalyst ADA (never double-counts shared Pentad/budget awards or Intersect vendor contracts)
+      directAdaAwarded: cipDirectAda + catAwardedAda,
+      cip1694: {
+        count: cip.length,
+        enactedAda: cipEnactedAda,
+        directAda: cipDirectAda,
+        sharedAda: cipSharedAda,
+        usdAtEnactment: cip.reduce((s, p) => s + (p.usdAtEnactment || 0), 0),
+        proposalIds: cip.map((p) => p.id),
+      },
+      intersect: {
+        count: inter.length,
+        contractedAda: interContractedAda,
+        disbursedAda: interDisbursedAda,
+        milestonesDone: inter.reduce((s, p) => s + (p.milestonesDone || 0), 0),
+        milestonesTotal: inter.reduce((s, p) => s + (p.milestonesTotal || 0), 0),
+        proposalIds: inter.map((p) => p.id),
+      },
+      catalyst: {
+        count: cat.length,
+        awardedAda: catAwardedAda,
+        distributedAda: catDistributedAda,
+        awardedUsd: catAwardedUsd,
+        distributedUsd: catDistributedUsd,
+        completedCount: cat.filter((p) => p.completed).length,
+        proposalIds: cat.map((p) => p.id),
+      },
+      sharedProposalIds: sharedIds,
+      peopleIds: [...peopleSet],
+      proposalIds: matched.map((p) => p.id),
+    };
+  })
+    .filter((e) => e.proposalCount > 0)
+    .sort((a, b) => (b.directAdaAwarded + b.intersect.contractedAda) - (a.directAdaAwarded + a.intersect.contractedAda));
+
+  // Finalize People array (sorted by total ADA attached across Catalyst + CIP-1694, keeping co-proposer roles transparent)
+  const people = [...peopleMap.values()]
+    .map((p) => ({
+      id: p.id,
+      name: p.name,
+      username: p.username,
+      source: p.source,
+      entityIds: [...p.entityIds],
+      proposalCount: p.proposalIds.length,
+      soloOrLeadCount: p.soloOrLeadIds.length,
+      coProposerCount: p.coProposerIds.length,
+      cip1694Ada: p.cip1694Ada,
+      catalystAdaAwarded: p.catalystAdaAwarded,
+      catalystAdaDistributed: p.catalystAdaDistributed,
+      catalystUsdAwarded: p.catalystUsdAwarded,
+      catalystUsdDistributed: p.catalystUsdDistributed,
+      completedCount: p.completedCount,
+      proposalIds: p.proposalIds,
+      soloOrLeadIds: p.soloOrLeadIds,
+      coProposerIds: p.coProposerIds,
+    }))
+    .sort((a, b) => (b.cip1694Ada + b.catalystAdaAwarded) - (a.cip1694Ada + a.catalystAdaAwarded) || b.proposalCount - a.proposalCount);
+
+  return {
+    counts: {
+      proposals: proposals.length,
+      entities: entities.length,
+      people: people.length,
+      unmappedProposals: proposals.filter((p) => p.entityIds.length === 0).length,
+    },
+    methodology: {
+      itemizedRule: "Every entity and person total equals the exact sum of its listed proposalIds. No proposals are silently dropped.",
+      noDoubleCountRule: "Intersect / Sundae vendor contracts are funded from enacted CIP-1694 Treasury Withdrawals and are shown separately rather than added on top of CIP-1694 enacted totals.",
+      peopleAttributionRule: "People are indexed strictly by official source IDs (Project Catalyst submitter ID or CIP-108 author). Co-proposer/team-member roles are separated from lead/solo attributions.",
+      currencyRule: "ADA-denominated and USD-denominated Catalyst grants (Fund 9 USD vs. Fund 10+ ADA) are never blended.",
+    },
+    entities,
+    people,
+    proposals,
+  };
+}
+
+// ---------- Run ----------
+let prevTreasury = {};
+try { prevTreasury = JSON.parse(await readFile(TREASURY_OUT, "utf8")); } catch {}
+
+const entitiesCfg = JSON.parse(await readFile(ENTITIES_CFG_PATH, "utf8"));
+const startedAt = new Date().toISOString();
+
+const [macro, cip1694, intersect, catalyst] = await Promise.all([
+  fetchMacro().then((r) => { console.log(`ok   macro (epoch ${r.epoch}, treasury ₳${(r.treasuryBalanceAda / 1e9).toFixed(2)}B)`); return r; }),
+  fetchCip1694(prevTreasury.cip1694).then((r) => { console.log(`ok   cip1694 (${r.enactedCount} enacted, ${r.active.length} active)`); return r; }),
+  fetchIntersectContracts().then((r) => { console.log(`ok   intersect (${r.projectCount} vendor contracts, ₳${(r.totalDisbursedAda / 1e6).toFixed(1)}M disbursed)`); return r; }),
+  fetchCatalyst().then((r) => { console.log(`ok   catalyst (${r.proposalCount} proposals across ${r.fundCount} funds)`); return r; }),
+]);
+
+const directory = buildDirectory({ cip1694, intersect, catalyst, entitiesCfg });
+const generatedAt = new Date().toISOString();
+
+const treasuryOut = {
+  startedAt,
+  generatedAt,
+  macro,
+  cip1694,
+  intersect,
+  catalyst: {
+    fundCount: catalyst.fundCount,
+    proposalCount: catalyst.proposalCount,
+    completedCount: catalyst.completedCount,
+    totalBudgetAda: catalyst.totalBudgetAda,
+    totalDistributedAda: catalyst.totalDistributedAda,
+    totalBudgetUsd: catalyst.totalBudgetUsd,
+    totalDistributedUsd: catalyst.totalDistributedUsd,
+    funds: catalyst.funds,
+    note: catalyst.note,
+    source: catalyst.source,
+  },
+  directoryCounts: directory.counts,
+};
+
+const directoryOut = {
+  generatedAt,
+  ...directory,
+};
+
+await writeFile(TREASURY_OUT, JSON.stringify(treasuryOut));
+await writeFile(DIRECTORY_OUT, JSON.stringify(directoryOut));
+console.log(`ok   wrote data/treasury.json & data/directory.json (${directory.counts.entities} entities, ${directory.counts.people} people, ${directory.counts.proposals} itemized proposals)`);

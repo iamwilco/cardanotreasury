@@ -1,0 +1,285 @@
+{
+  "_note": "Open-source, PR-auditable entity resolution map for cardanotreasury.io. Every match uses explicit, verifiable public identifiers (exact Catalyst usernames/submitter IDs, exact CIP-1694 proposal IDs, or exact title/vendor prefixes). Zero fuzzy auto-merging. Submit a GitHub PR with a public source link to add or correct an entity.",
+  "entities": [
+    {
+      "id": "input-output",
+      "name": "Input Output (IOG / IOE / IOR)",
+      "kind": "Company",
+      "website": "https://iohk.io/",
+      "evidenceUrl": "https://treasury.sundae.fi/",
+      "titlePatterns": ["^IOG\\b", "^IOR\\b", "^IOE\\b", "Input Output", "^Cardano Vision Work Program"],
+      "vendorPatterns": ["^IOG$", "^IOR$", "Input Output"],
+      "catalystUsernames": ["iohk", "iog", "inputoutput"]
+    },
+    {
+      "id": "cardano-foundation",
+      "name": "Cardano Foundation",
+      "kind": "Organisation",
+      "website": "https://cardanofoundation.org/",
+      "evidenceUrl": "https://cardanofoundation.org/",
+      "titlePatterns": ["Cardano Foundation"],
+      "vendorPatterns": ["Cardano Foundation"],
+      "catalystUsernames": ["cardanofoundation", "cardano-foundation"]
+    },
+    {
+      "id": "intersect-mbo",
+      "name": "Intersect MBO",
+      "kind": "Organisation",
+      "website": "https://www.intersectmbo.org/",
+      "evidenceUrl": "https://www.intersectmbo.org/",
+      "titlePatterns": ["^Intersect\\b", "Intersect MBO", "Intersect's"],
+      "vendorPatterns": ["Intersect"],
+      "catalystUsernames": ["intersectmbo", "intersect"]
+    },
+    {
+      "id": "tweag",
+      "name": "Tweag (Modus Create)",
+      "kind": "Company",
+      "website": "https://www.tweag.io/",
+      "evidenceUrl": "https://www.tweag.io/",
+      "titlePatterns": ["\\bTweag\\b"],
+      "vendorPatterns": ["Tweag"],
+      "catalystUsernames": ["tweag"]
+    },
+    {
+      "id": "blink-labs",
+      "name": "Blink Labs",
+      "kind": "Company",
+      "website": "https://blinklabs.io/",
+      "evidenceUrl": "https://blinklabs.io/",
+      "titlePatterns": ["Blink Labs", "\\bBlinkLabs\\b"],
+      "vendorPatterns": ["Blink Labs"],
+      "catalystUsernames": ["blinklabs", "blink-labs", "rvcas", "agifford"]
+    },
+    {
+      "id": "txpipe",
+      "name": "TxPipe",
+      "kind": "Company",
+      "website": "https://txpipe.io/",
+      "evidenceUrl": "https://txpipe.io/",
+      "titlePatterns": ["\\bTxPipe\\b", "\\bDolos\\b", "\\bOura\\b", "\\bDemeter\\b"],
+      "vendorPatterns": ["TxPipe"],
+      "catalystUsernames": ["txpipe", "santiagocarmuega"]
+    },
+    {
+      "id": "harmonic-labs",
+      "name": "Harmonic Labs (HLabs)",
+      "kind": "Company",
+      "website": "https://www.harmoniclabs.tech/",
+      "evidenceUrl": "https://www.harmoniclabs.tech/",
+      "titlePatterns": ["Harmonic Labs", "\\bHLabs\\b", "\\bplu-ts\\b"],
+      "vendorPatterns": ["Harmonic"],
+      "catalystUsernames": ["harmoniclabs", "michelenucci"]
+    },
+    {
+      "id": "anastasia-labs",
+      "name": "Anastasia Labs",
+      "kind": "Company",
+      "website": "https://anastasialabs.com/",
+      "evidenceUrl": "https://anastasialabs.com/",
+      "titlePatterns": ["Anastasia Labs", "\\bMidgard\\b"],
+      "vendorPatterns": ["Anastasia"],
+      "catalystUsernames": ["anastasia.labs", "philipdisarro", "anastasialabs"]
+    },
+    {
+      "id": "sundae-labs",
+      "name": "Sundae Labs",
+      "kind": "Company",
+      "website": "https://sundae.fi/",
+      "evidenceUrl": "https://treasury.sundae.fi/",
+      "titlePatterns": ["Sundae Labs", "SundaeSwap"],
+      "vendorPatterns": ["Sundae"],
+      "catalystUsernames": ["sundaeswap", "sundaelabs", "pi.lanningham"]
+    },
+    {
+      "id": "eternl",
+      "name": "Eternl (Tastenkunst)",
+      "kind": "Company",
+      "website": "https://eternl.io/",
+      "evidenceUrl": "https://eternl.io/",
+      "titlePatterns": ["\\bEternl\\b", "Tastenkunst"],
+      "vendorPatterns": ["Eternl", "Tastenkunst"],
+      "catalystUsernames": ["eternl", "tastenkunst"]
+    },
+    {
+      "id": "alphagrowth",
+      "name": "AlphaGrowth (Cardano PRIME)",
+      "kind": "Company",
+      "website": "https://alphagrowth.io/",
+      "evidenceUrl": "https://cardanoscan.io/govAction/gov_action122wue2k65qq8gmpz795z2axt8apka6ay6xt3pwg8jxj5yfkujmtsqvlfpu7",
+      "titlePatterns": ["AlphaGrowth", "Cardano PRIME"],
+      "vendorPatterns": ["AlphaGrowth"],
+      "catalystUsernames": ["alphagrowth"]
+    },
+    {
+      "id": "pragma",
+      "name": "PRAGMA",
+      "kind": "Organisation",
+      "website": "https://pragma.builders/",
+      "evidenceUrl": "https://pragma.builders/",
+      "titlePatterns": ["\\bPRAGMA\\b", "\\bAmaru\\b"],
+      "vendorPatterns": ["PRAGMA"],
+      "catalystUsernames": ["pragma", "pragmabuilders"]
+    },
+    {
+      "id": "well-typed",
+      "name": "Well-Typed",
+      "kind": "Company",
+      "website": "https://well-typed.com/",
+      "evidenceUrl": "https://well-typed.com/",
+      "titlePatterns": ["Well-Typed", "Well Typed"],
+      "vendorPatterns": ["Well-Typed"],
+      "catalystUsernames": ["well-typed", "welltyped"]
+    },
+    {
+      "id": "mlabs",
+      "name": "MLabs",
+      "kind": "Company",
+      "website": "https://mlabs.city/",
+      "evidenceUrl": "https://mlabs.city/",
+      "titlePatterns": ["\\bMLabs\\b"],
+      "vendorPatterns": ["MLabs"],
+      "catalystUsernames": ["mlabs"]
+    },
+    {
+      "id": "mesh-sidan",
+      "name": "MeshJS / SIDAN Lab",
+      "kind": "Company",
+      "website": "https://meshjs.dev/",
+      "evidenceUrl": "https://meshjs.dev/",
+      "titlePatterns": ["\\bMeshJS\\b", "\\bMesh SDK\\b", "SIDAN Lab", "\\bSIDAN\\b"],
+      "vendorPatterns": ["Mesh", "SIDAN"],
+      "catalystUsernames": ["meshjs", "sidanlab", "jinglescode", "hinsonsidan"]
+    },
+    {
+      "id": "lido-nation",
+      "name": "Lido Nation",
+      "kind": "Company",
+      "website": "https://www.lidonation.com/",
+      "evidenceUrl": "https://www.lidonation.com/",
+      "titlePatterns": ["Lido Nation", "Catalyst Explorer"],
+      "vendorPatterns": ["Lido Nation"],
+      "catalystUsernames": ["lidonation", "darlington"]
+    },
+    {
+      "id": "nmkr",
+      "name": "NMKR",
+      "kind": "Company",
+      "website": "https://www.nmkr.io/",
+      "evidenceUrl": "https://www.nmkr.io/",
+      "titlePatterns": ["\\bNMKR\\b"],
+      "vendorPatterns": ["NMKR"],
+      "catalystUsernames": ["nmkr", "patricktobler"]
+    },
+    {
+      "id": "dcspark",
+      "name": "dcSpark",
+      "kind": "Company",
+      "website": "https://www.dcspark.io/",
+      "evidenceUrl": "https://www.dcspark.io/",
+      "titlePatterns": ["\\bdcSpark\\b"],
+      "vendorPatterns": ["dcSpark"],
+      "catalystUsernames": ["dcspark", "sebastien.guillemot"]
+    },
+    {
+      "id": "minswap",
+      "name": "Minswap Labs",
+      "kind": "Protocol",
+      "website": "https://minswap.org/",
+      "evidenceUrl": "https://minswap.org/",
+      "titlePatterns": ["\\bMinswap\\b"],
+      "vendorPatterns": ["Minswap"],
+      "catalystUsernames": ["minswap"]
+    },
+    {
+      "id": "liqwid",
+      "name": "Liqwid Labs",
+      "kind": "Protocol",
+      "website": "https://v2.liqwid.finance/",
+      "evidenceUrl": "https://v2.liqwid.finance/",
+      "titlePatterns": ["\\bLiqwid\\b"],
+      "vendorPatterns": ["Liqwid"],
+      "catalystUsernames": ["liqwid", "liqwidlabs"]
+    },
+    {
+      "id": "fluidtokens",
+      "name": "FluidTokens",
+      "kind": "Protocol",
+      "website": "https://fluidtokens.com/",
+      "evidenceUrl": "https://fluidtokens.com/",
+      "titlePatterns": ["FluidTokens", "Fluid Tokens"],
+      "vendorPatterns": ["FluidTokens"],
+      "catalystUsernames": ["fluidtokens", "raulf"]
+    },
+    {
+      "id": "indigo",
+      "name": "Indigo Labs",
+      "kind": "Protocol",
+      "website": "https://indigoprotocol.io/",
+      "evidenceUrl": "https://indigoprotocol.io/",
+      "titlePatterns": ["Indigo Protocol", "Indigo Labs"],
+      "vendorPatterns": ["Indigo"],
+      "catalystUsernames": ["indigolabs", "indigo"]
+    },
+    {
+      "id": "anzens",
+      "name": "Anzens / EMURGO",
+      "kind": "Company",
+      "website": "https://www.anzens.com/",
+      "evidenceUrl": "https://www.anzens.com/",
+      "titlePatterns": ["\\bAnzens\\b", "\\bEMURGO\\b"],
+      "vendorPatterns": ["Anzens", "EMURGO"],
+      "catalystUsernames": ["anzens", "emurgo"]
+    },
+    {
+      "id": "wanchain",
+      "name": "Wanchain",
+      "kind": "Company",
+      "website": "https://www.wanchain.org/",
+      "evidenceUrl": "https://www.wanchain.org/",
+      "titlePatterns": ["\\bWanchain\\b", "\\bWanBridge\\b"],
+      "vendorPatterns": ["Wanchain"],
+      "catalystUsernames": ["wanchain"]
+    },
+    {
+      "id": "midgard-labs",
+      "name": "Midgard Labs",
+      "kind": "Company",
+      "website": "https://midgardlabs.io/",
+      "evidenceUrl": "https://midgardlabs.io/",
+      "titlePatterns": ["Midgard Labs"],
+      "vendorPatterns": ["Midgard Labs"],
+      "catalystUsernames": ["midgardlabs"]
+    },
+    {
+      "id": "vacuumlabs",
+      "name": "Vacuumlabs / NuFi",
+      "kind": "Company",
+      "website": "https://vacuumlabs.com/",
+      "evidenceUrl": "https://vacuumlabs.com/",
+      "titlePatterns": ["Vacuumlabs", "\\bNuFi\\b"],
+      "vendorPatterns": ["Vacuumlabs", "NuFi"],
+      "catalystUsernames": ["vacuumlabs", "nufi"]
+    },
+    {
+      "id": "gimbalabs",
+      "name": "Gimbalabs / Andamio",
+      "kind": "Organisation",
+      "website": "https://gimbalabs.com/",
+      "evidenceUrl": "https://gimbalabs.com/",
+      "titlePatterns": ["\\bGimbalabs\\b", "\\bAndamio\\b"],
+      "vendorPatterns": ["Gimbalabs", "Andamio"],
+      "catalystUsernames": ["gimbalabs", "jamesdunseith", "andamio"]
+    },
+    {
+      "id": "clarity",
+      "name": "Clarity / Clear Contracts",
+      "kind": "Company",
+      "website": "https://www.clarity.community/",
+      "evidenceUrl": "https://www.clarity.community/",
+      "titlePatterns": ["\\bClarity DAO\\b", "\\bClarity Protocol\\b", "Clear Contracts"],
+      "vendorPatterns": ["Clarity"],
+      "catalystUsernames": ["clarity", "loganp"]
+    }
+  ]
+}

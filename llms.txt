@@ -1,0 +1,23 @@
+# cardanotreasury.io — Cardano Treasury & Catalyst Public Record
+
+> Independent, MIT open-source public accountability ledger for Cardano Treasury funding. Connects every enacted & active CIP-1694 Treasury Withdrawal, every Sundae/Intersect on-chain Vendor Contract & milestone payout, and every milestone-tracked Project Catalyst proposal (Fund 9 through Fund 14 & Pilot 2026) into a single, 100% itemized, searchable index of Entities, People, and Proposals. Maintained by @iamwilco. No sponsors; identical public sources and methods apply to every entity and person.
+
+## Machine-Readable Datasets
+
+- Macro Treasury, CIP-1694 Actions, Intersect Contracts & Catalyst Fund Summary: https://www.cardanotreasury.io/data/treasury.json
+- Searchable People, Entities & Itemized Proposal Directory: https://www.cardanotreasury.io/data/directory.json
+- Open-Source Auditable Entity Alias Map (PRs welcome): https://www.cardanotreasury.io/config/entities.json
+- Open-Source Repository: https://github.com/iamwilco/cardanotreasury
+
+## Methodological Principles
+
+1. **100% Itemized Proof:** Every total displayed for an entity or person reconciles exactly to the itemized list of underlying proposals linked directly to Cardanoscan, treasury.sundae.fi, milestones.projectcatalyst.io, and projectcatalyst.io.
+2. **Authorized vs. Disbursed:** Enacted CIP-1694 withdrawals are authorizations, not final spend. On-chain Sundae/Intersect milestone withdrawals, recipient stake-account balances, and Catalyst `funds_distributed` figures are tracked separately.
+3. **No Silent Drops or Double-Counting:** Shared / multi-author proposals and co-proposer attributions are tracked explicitly rather than silently dropped or attributed as sole personal receipts.
+4. **No Currency Mixing:** ADA-denominated and USD-denominated Catalyst funds (e.g. Fund 9 USD vs. Fund 10+ ADA) are never summed into one blended figure.
+5. **No Fuzzy Identity Merging:** People and entities are attributed strictly by official source IDs (IdeaScale submitter ID, CIP-108 author, Intersect vendor label, stake address) unless explicitly mapped with public evidence in `config/entities.json`.
+
+## Data Sources & Refresh Cadence
+
+- Refreshed automatically every 6 hours via GitHub Actions (`scripts/build-data.mjs`, verified by `scripts/validate-data.mjs`; zero API keys, zero npm runtime dependencies).
+- Sources: Koios (Cardano L1 treasury totals, CIP-1694 proposals, voting summaries, recipient `/account_info`), Sundae/Intersect Treasury GraphQL (`api.treasury.sundae.fi/graphql`), Official Project Catalyst Milestone Module (`milestones.projectcatalyst.io`), Official Project Catalyst (`projectcatalyst.io`), and DefiLlama (historical ADA/USD enactment prices).

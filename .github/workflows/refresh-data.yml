@@ -1,0 +1,37 @@
+name: Data refresh (every 6 hours)
+
+on:
+  schedule:
+    - cron: "30 */6 * * *"   # 00:30, 06:30, 12:30, 18:30 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: treasury-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build treasury & directory datasets
+        run: node scripts/build-data.mjs
+      - name: Validate itemized reconciliation & invariants
+        run: node scripts/validate-data.mjs
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- data/ && [ -z "$(git ls-files --others --exclude-standard -- data/)" ]; then
+            echo "No change"; exit 0
+          fi
+          git config user.name "cardanotreasury-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/treasury.json data/directory.json data/catalyst-people-cache.json
+          git commit -m "Data refresh $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push

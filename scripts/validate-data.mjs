@@ -1,0 +1,126 @@
+#!/usr/bin/env node
+// Automated pre-commit & CI invariant verification for cardanotreasury.io.
+// Proves every entity total and person total reconciles 100% to its itemized proposals.
+
+import { readFile } from "node:fs/promises";
+import assert from "node:assert/strict";
+
+const TREASURY_PATH = new URL("../data/treasury.json", import.meta.url);
+const DIRECTORY_PATH = new URL("../data/directory.json", import.meta.url);
+const ENTITIES_CFG_PATH = new URL("../config/entities.json", import.meta.url);
+
+let failures = 0;
+function check(name, fn) {
+  try {
+    fn();
+    console.log(`PASS ${name}`);
+  } catch (e) {
+    failures++;
+    console.error(`FAIL ${name}: ${e.message}`);
+  }
+}
+
+function assertFinite(obj, path = "root") {
+  if (typeof obj === "number") {
+    assert.ok(Number.isFinite(obj), `Non-finite number at ${path}: ${obj}`);
+    return;
+  }
+  if (Array.isArray(obj)) obj.forEach((v, i) => assertFinite(v, `${path}[${i}]`));
+  else if (obj && typeof obj === "object") {
+    for (const [k, v] of Object.entries(obj)) assertFinite(v, `${path}.${k}`);
+  }
+}
+
+const treasury = JSON.parse(await readFile(TREASURY_PATH, "utf8"));
+const dir = JSON.parse(await readFile(DIRECTORY_PATH, "utf8"));
+const cfg = JSON.parse(await readFile(ENTITIES_CFG_PATH, "utf8"));
+
+check("Schema & timestamps valid across treasury.json and directory.json", () => {
+  assert.ok(!Number.isNaN(Date.parse(treasury.generatedAt)), "Invalid treasury.generatedAt");
+  assert.equal(treasury.generatedAt, dir.generatedAt, "Timestamp mismatch between treasury.json and directory.json");
+  assert.ok(treasury.macro?.treasuryBalanceAda > 1e8, "Unexpected treasuryBalanceAda");
+  assert.ok(treasury.cip1694?.enactedCount >= 50, "Too few enacted CIP-1694 withdrawals");
+  const resolvedTitles = (treasury.cip1694?.enacted || []).filter((p) => p.title && p.title !== p.id).length;
+  assert.ok(resolvedTitles >= 60, `Too few CIP-1694 enacted proposals with resolved titles (${resolvedTitles}/${treasury.cip1694.enactedCount})`);
+  assert.ok(treasury.intersect?.projectCount >= 40, "Too few Intersect/Sundae contracts");
+  assert.ok(treasury.catalyst?.proposalCount >= 1000, "Too few Catalyst milestone proposals");
+});
+
+check("Zero NaN / Infinity values in treasury.json & directory.json", () => {
+  assertFinite(treasury);
+  assertFinite(dir);
+});
+
+const propById = new Map(dir.proposals.map((p) => [p.id, p]));
+
+check("Unique proposal IDs & valid HTTPS source URLs", () => {
+  assert.equal(propById.size, dir.proposals.length, "Duplicate proposal IDs in directory.json");
+  for (const p of dir.proposals) {
+    assert.ok(["cip1694", "intersect", "catalyst"].includes(p.rail), `Invalid rail: ${p.rail}`);
+    assert.ok(["ADA", "USD"].includes(p.currency), `Invalid currency on ${p.id}: ${p.currency}`);
+    assert.ok(String(p.sourceUrl || "").startsWith("https://"), `Non-HTTPS sourceUrl on ${p.id}`);
+  }
+});
+
+check("100% Itemized Entity Total Reconciliation (zero hidden math, zero Intersect double-counting)", () => {
+  assert.ok(dir.entities.length >= 15, "Expected >= 15 matched entities");
+  for (const e of dir.entities) {
+    const cipSum = e.cip1694.proposalIds.reduce((s, id) => s + propById.get(id).awarded, 0);
+    assert.equal(e.cip1694.enactedAda, cipSum, `CIP-1694 mismatch on ${e.id}`);
+    assert.equal(e.cip1694.directAda + e.cip1694.sharedAda, cipSum, `CIP-1694 direct+shared mismatch on ${e.id}`);
+
+    const interCon = e.intersect.proposalIds.reduce((s, id) => s + propById.get(id).awarded, 0);
+    const interDis = e.intersect.proposalIds.reduce((s, id) => s + (propById.get(id).disbursed || 0), 0);
+    assert.equal(e.intersect.contractedAda, interCon, `Intersect contracted mismatch on ${e.id}`);
+    assert.equal(e.intersect.disbursedAda, interDis, `Intersect disbursed mismatch on ${e.id}`);
+
+    const catAda = e.catalyst.proposalIds.filter((id) => propById.get(id).currency === "ADA").reduce((s, id) => s + propById.get(id).awarded, 0);
+    const catUsd = e.catalyst.proposalIds.filter((id) => propById.get(id).currency === "USD").reduce((s, id) => s + propById.get(id).awarded, 0);
+    assert.equal(e.catalyst.awardedAda, catAda, `Catalyst ADA mismatch on ${e.id}`);
+    assert.equal(e.catalyst.awardedUsd, catUsd, `Catalyst USD mismatch on ${e.id}`);
+
+    assert.equal(e.directAdaAwarded, e.cip1694.directAda + catAda, `directAdaAwarded must equal sole CIP-1694 + Catalyst ADA on ${e.id}`);
+    assert.equal(e.proposalCount, e.proposalIds.length, `proposalCount mismatch on ${e.id}`);
+  }
+});
+
+check("100% Itemized People Total Reconciliation (exact source IDs, ADA vs USD separated)", () => {
+  assert.ok(dir.people.length >= 500, `Expected >= 500 indexed people, got ${dir.people.length}`);
+  for (const person of dir.people) {
+    assert.equal(person.proposalCount, person.proposalIds.length, `proposalCount mismatch on ${person.id}`);
+    assert.equal(person.soloOrLeadCount + person.coProposerCount, person.proposalCount, `Role count mismatch on ${person.id}`);
+    const cipAda = person.proposalIds.filter((id) => propById.get(id).rail === "cip1694").reduce((s, id) => s + propById.get(id).awarded, 0);
+    const catAda = person.proposalIds.filter((id) => propById.get(id).rail === "catalyst" && propById.get(id).currency === "ADA").reduce((s, id) => s + propById.get(id).awarded, 0);
+    const catUsd = person.proposalIds.filter((id) => propById.get(id).rail === "catalyst" && propById.get(id).currency === "USD").reduce((s, id) => s + propById.get(id).awarded, 0);
+    assert.equal(person.cip1694Ada, cipAda, `Person CIP-1694 ADA mismatch on ${person.id}`);
+    assert.equal(person.catalystAdaAwarded, catAda, `Person Catalyst ADA mismatch on ${person.id}`);
+    assert.equal(person.catalystUsdAwarded, catUsd, `Person Catalyst USD mismatch on ${person.id}`);
+  }
+});
+
+check("Catalyst currency totals & Intersect contract totals match macro summary", () => {
+  const catAda = dir.proposals.filter((p) => p.rail === "catalyst" && p.currency === "ADA").reduce((s, p) => s + p.awarded, 0);
+  const catUsd = dir.proposals.filter((p) => p.rail === "catalyst" && p.currency === "USD").reduce((s, p) => s + p.awarded, 0);
+  assert.equal(treasury.catalyst.totalBudgetAda, catAda, "Catalyst macro ADA total mismatch");
+  assert.equal(treasury.catalyst.totalBudgetUsd, catUsd, "Catalyst macro USD total mismatch");
+
+  const interCon = dir.proposals.filter((p) => p.rail === "intersect").reduce((s, p) => s + p.awarded, 0);
+  const interDis = dir.proposals.filter((p) => p.rail === "intersect").reduce((s, p) => s + (p.disbursed || 0), 0);
+  assert.equal(treasury.intersect.totalContractedAda, interCon, "Intersect macro contracted total mismatch");
+  assert.equal(treasury.intersect.totalDisbursedAda, interDis, "Intersect macro disbursed total mismatch");
+});
+
+check("config/entities.json valid HTTPS evidence & unique IDs", () => {
+  const seen = new Set();
+  for (const e of cfg.entities) {
+    assert.ok(e.id && !seen.has(e.id), `Duplicate or missing entity id: ${e.id}`);
+    seen.add(e.id);
+    assert.ok(String(e.evidenceUrl || "").startsWith("https://"), `Non-HTTPS evidenceUrl on ${e.id}`);
+  }
+});
+
+if (failures > 0) {
+  console.error(`\nValidation failed with ${failures} error(s).`);
+  process.exit(1);
+}
+console.log("\nAll cardanotreasury.io data & reconciliation invariants PASSED.");
