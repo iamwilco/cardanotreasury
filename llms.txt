@@ -1,12 +1,12 @@
-# cardanotreasury.io — Cardano Treasury & Catalyst Public Record
+# treasury.cardanodefi.io — Cardano Treasury & Catalyst Public Record
 
 > Independent, MIT open-source public accountability ledger for Cardano Treasury funding. Connects every enacted & active CIP-1694 Treasury Withdrawal, every Sundae/Intersect on-chain Vendor Contract & milestone payout, and every milestone-tracked Project Catalyst proposal (Fund 9 through Fund 14 & Pilot 2026) into a single, 100% itemized, searchable index of Entities, People, and Proposals. Maintained by @iamwilco. No sponsors; identical public sources and methods apply to every entity and person.
 
 ## Machine-Readable Datasets
 
-- Macro Treasury, CIP-1694 Actions, Intersect Contracts & Catalyst Fund Summary: https://www.cardanotreasury.io/data/treasury.json
-- Searchable People, Entities & Itemized Proposal Directory: https://www.cardanotreasury.io/data/directory.json
-- Open-Source Auditable Entity Alias Map (PRs welcome): https://www.cardanotreasury.io/config/entities.json
+- Macro Treasury, CIP-1694 Actions, Intersect Contracts & Catalyst Fund Summary: https://treasury.cardanodefi.io/data/treasury.json
+- Searchable People, Entities & Itemized Proposal Directory: https://treasury.cardanodefi.io/data/directory.json
+- Open-Source Auditable Entity Alias Map (PRs welcome): https://treasury.cardanodefi.io/config/entities.json
 - Open-Source Repository: https://github.com/iamwilco/cardanotreasury
 
 ## Methodological Principles

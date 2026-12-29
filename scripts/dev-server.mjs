@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Local static development server for cardanotreasury.io (strictly bound to 127.0.0.1).
+// Local static development server for treasury.cardanodefi.io (strictly bound to 127.0.0.1).
 import http from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
@@ -50,5 +50,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`cardanotreasury.io dev server running at http://${HOST}:${PORT}/`);
+  console.log(`treasury.cardanodefi.io dev server running at http://${HOST}:${PORT}/`);
 });

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Automated pre-commit & CI invariant verification for cardanotreasury.io.
+// Automated pre-commit & CI invariant verification for treasury.cardanodefi.io.
 // Proves every entity total and person total reconciles 100% to its itemized proposals.
 
 import { readFile } from "node:fs/promises";
@@ -123,4 +123,4 @@ if (failures > 0) {
   console.error(`\nValidation failed with ${failures} error(s).`);
   process.exit(1);
 }
-console.log("\nAll cardanotreasury.io data & reconciliation invariants PASSED.");
+console.log("\nAll treasury.cardanodefi.io data & reconciliation invariants PASSED.");

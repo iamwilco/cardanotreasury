@@ -1,5 +1,5 @@
 {
-  "_note": "Open-source, PR-auditable entity resolution map for cardanotreasury.io. Every match uses explicit, verifiable public identifiers (exact Catalyst usernames/submitter IDs, exact CIP-1694 proposal IDs, or exact title/vendor prefixes). Zero fuzzy auto-merging. Submit a GitHub PR with a public source link to add or correct an entity.",
+  "_note": "Open-source, PR-auditable entity resolution map for treasury.cardanodefi.io. Every match uses explicit, verifiable public identifiers (exact Catalyst usernames/submitter IDs, exact CIP-1694 proposal IDs, or exact title/vendor prefixes). Zero fuzzy auto-merging. Submit a GitHub PR with a public source link to add or correct an entity.",
   "entities": [
     {
       "id": "input-output",

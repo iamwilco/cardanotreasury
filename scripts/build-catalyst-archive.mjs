@@ -12,7 +12,7 @@ async function fetchNextData(url, tries = 3) {
     try {
       const r = await fetch(url, {
         signal: AbortSignal.timeout(15000),
-        headers: { "user-agent": "cardanotreasury.io-archive" },
+        headers: { "user-agent": "treasury.cardanodefi.io-archive" },
       });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const html = await r.text();

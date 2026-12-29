@@ -1,4 +1,4 @@
-# cardanotreasury.io
+# treasury.cardanodefi.io
 
 Open-source, verifiable public record of Cardano Treasury funding — unifying **CIP-1694 on-chain Treasury Withdrawals**, **Intersect / Sundae Labs on-chain Vendor Contracts & milestone disbursements**, and **Project Catalyst funded proposals & milestones (Fund 9 – Pilot 2026)** with full **People, Entity, and Proposal search**.
 

@@ -7,7 +7,7 @@ export const compact = (n, currency = 'ADA') =>
   (currency === 'USD' ? '$' : '₳') + n.toLocaleString('en-US', {notation: 'compact', maximumFractionDigits: 2})
 export const pct = (value, total) => total ? fmt(value / total * 100, 1) + '%' : '—'
 export const stamp = date => date.slice(0, 16).replace('T', ' ') + ' UTC'
-export const site = 'https://www.cardanotreasury.io'
+export const site = 'https://treasury.cardanodefi.io'
 export const github = 'https://github.com/iamwilco/cardanotreasury'
 
 const paths = {

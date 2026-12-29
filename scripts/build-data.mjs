@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds data/treasury.json and data/directory.json for cardanotreasury.io.
+// Builds data/treasury.json and data/directory.json for treasury.cardanodefi.io.
 // 100% public, zero-API-key, zero-npm-dependency pipeline combining:
 //   1. Koios API (Cardano L1 treasury balance, CIP-1694 enacted & active withdrawals, recipient balances)
 //   2. Sundae / Intersect Treasury GraphQL (api.treasury.sundae.fi/graphql — vendor contracts & milestones)
@@ -34,7 +34,7 @@ async function getJSON(url, tries = 4, headers = {}) {
     try {
       const res = await fetch(url, {
         signal: AbortSignal.timeout(15000),
-        headers: { accept: "application/json", "user-agent": "cardanotreasury.io-pipeline", ...headers },
+        headers: { accept: "application/json", "user-agent": "treasury.cardanodefi.io-pipeline", ...headers },
       });
       if (res.status === 429 || res.status >= 500) throw new Error(`HTTP ${res.status}`);
       if (!res.ok) throw new Error(`HTTP ${res.status} ${url}`);
@@ -55,7 +55,7 @@ async function postJSON(url, body, tries = 4, headers = {}) {
         headers: {
           "content-type": "application/json",
           accept: "application/json",
-          "user-agent": "cardanotreasury.io-pipeline",
+          "user-agent": "treasury.cardanodefi.io-pipeline",
           ...headers,
         },
         body: JSON.stringify(body),
@@ -103,7 +103,7 @@ async function fetchSafeAnchorJson(rawUrl, maxBytes = 256 * 1024) {
   const r = await fetch(u.toString(), {
     redirect: "error",
     signal: AbortSignal.timeout(5000),
-    headers: { accept: "application/json", "user-agent": "cardanotreasury.io-pipeline" },
+    headers: { accept: "application/json", "user-agent": "treasury.cardanodefi.io-pipeline" },
   });
   if (!r.ok || !r.body) return null;
   const reader = r.body.getReader();
@@ -486,7 +486,7 @@ async function fetchSupaAll(table, select) {
         apikey: SUPA_ANON_KEY,
         authorization: `Bearer ${SUPA_ANON_KEY}`,
         Range: `${offset}-${offset + 999}`,
-        "user-agent": "cardanotreasury.io-pipeline",
+        "user-agent": "treasury.cardanodefi.io-pipeline",
       },
     });
     if (!res.ok && res.status !== 206) throw new Error(`Supabase ${table} HTTP ${res.status}`);
@@ -503,7 +503,7 @@ async function fetchCatalystPageMeta(url) {
   try {
     const r = await fetch(url, {
       signal: AbortSignal.timeout(10000),
-      headers: { "user-agent": "cardanotreasury.io-pipeline" },
+      headers: { "user-agent": "treasury.cardanodefi.io-pipeline" },
     });
     if (!r.ok) return null;
     const html = await r.text();

@@ -24,7 +24,7 @@ function recordCard(model, hit) {
   ])
   const roles = person ? ` · ${r.soloOrLeadCount} lead or solo · ${r.coProposerCount} co-proposer` : ''
   return {title: `${r.proposalCount} ${r.proposalCount === 1 ? 'proposal' : 'proposals'}${roles}`, value: title, rows,
-    source: 'cardanotreasury.io/data/directory.json',
+    source: 'treasury.cardanodefi.io/data/directory.json',
     note: 'CIP-1694 shows authorizations. Other rows show paid / budget. ' +
       (person ? 'Team totals do not indicate personal payments.' : 'Shared amounts are full actions. Keep rails separate.')}
 }
@@ -38,7 +38,7 @@ function pageCard(model, view) {
   ]
   const coverage = [['Enacted actions', fmt(cip.enactedCount)], ['Intersect contracts', fmt(inter.projectCount)],
     ['Catalyst projects', fmt(cat.proposalCount)], ['With an entity match', fmt(counts.proposals - counts.unmappedProposals)]]
-  const source = 'cardanotreasury.io/data/directory.json'
+  const source = 'treasury.cardanodefi.io/data/directory.json'
   const note = 'CIP-1694 authorizes withdrawals. These funds also finance Intersect contracts. Keep totals separate.'
   return {
     overview: {title: 'Treasury balance', value: money(macro.treasuryBalanceAda), rows: [
@@ -113,7 +113,7 @@ export async function exportCard(model, view, key) {
   text(card.note, 576, 19, {ink: 'muted'})
   rule(605)
   text(card.source, 646, 19, {ink: 'muted', max: 780})
-  text('cardanotreasury.io', 646, 21, {right: true})
+  text('treasury.cardanodefi.io', 646, 21, {right: true})
   const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
