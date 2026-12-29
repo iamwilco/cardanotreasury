@@ -26,6 +26,7 @@ const SHELLEY_START = 1596059091;
 const EPOCH_LEN = 432000;
 const epochStart = (e) => SHELLEY_START + (e - SHELLEY_EPOCH) * EPOCH_LEN;
 const toDay = (t) => new Date(Number(t) * 1000).toISOString().slice(0, 10);
+const cleanTitle = (s) => String(s || "").replace(/â‚ł/g, "₳").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- HTTP helpers ----------
@@ -753,7 +754,7 @@ async function fetchCatalyst() {
       fund: fund?.title || "Catalyst",
       fundSlug: fund?.slug || "cat",
       challenge: ch?.title || null,
-      title: String(p.title || "").trim(),
+      title: cleanTitle(p.title),
       currency: cur,
       budget,
       distributed,

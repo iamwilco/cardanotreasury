@@ -220,7 +220,8 @@ main>.series .hint{margin:10px 0 0}
 .filters svg{position:absolute;left:12px;top:12px;color:var(--muted)}
 .filters input,.filters select{height:42px;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:0 10px;max-width:100%}
 .filters input{padding-left:38px;width:100%}
-.filters select{min-width:144px}
+.filters select{min-width:144px;appearance:none;-webkit-appearance:none;padding-right:30px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23616976' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center}
+[data-theme=dark] .filters select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23adb6c5' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 .filters button{min-height:40px;padding-inline:8px}
 .results-bar,.pager,.mobile-sort{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--muted);flex-wrap:wrap}
 .results-bar{justify-content:space-between;margin:14px 0 8px;min-height:26px}
@@ -385,7 +386,8 @@ dialog::backdrop{background:#0c132a66}
   .bar-value{letter-spacing:-.07em}
   .metric .number{font-size:16px}
   .mobile-sort{display:flex;gap:4px}
-  .mobile-sort select{border:none;background-color:var(--bg);color:var(--ink);height:42px;max-width:40vw}
+  .mobile-sort select{border:none;background-color:var(--bg);color:var(--ink);height:42px;max-width:40vw;appearance:none;-webkit-appearance:none;padding:0 18px 0 4px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23616976' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 2px center}
+  [data-theme=dark] .mobile-sort select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23adb6c5' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
   .mobile-sort button{width:32px;min-height:38px;color:var(--blue);font-size:18px}
   .pager button{min-height:42px}
   .results-bar{gap:2px}
