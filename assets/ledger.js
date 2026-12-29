@@ -159,6 +159,9 @@ function show(next, redraw = false) {
     panel.scrollTop = state.top
   }
   window.scrollTo(0, state.y)
+  if (previous?.view !== view && Object.hasOwn(pages, view)) {
+    window.va?.('pageview', {path: view === 'overview' ? '/' : '/' + view})
+  }
 }
 
 function push(next) {
