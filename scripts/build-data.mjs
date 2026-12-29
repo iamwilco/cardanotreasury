@@ -102,7 +102,7 @@ async function fetchSafeAnchorJson(rawUrl, maxBytes = 256 * 1024) {
   }
   const r = await fetch(u.toString(), {
     redirect: "error",
-    signal: AbortSignal.timeout(5000),
+    signal: AbortSignal.timeout(8000),
     headers: { accept: "application/json", "user-agent": "treasury.cardanodefi.io-pipeline" },
   });
   if (!r.ok || !r.body) return null;
@@ -119,7 +119,7 @@ async function fetchSafeAnchorJson(rawUrl, maxBytes = 256 * 1024) {
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 
-const IPFS_GWS = ["https://gateway.pinata.cloud/ipfs/", "https://dweb.link/ipfs/", "https://ipfs.io/ipfs/"];
+const IPFS_GWS = ["https://ipfs.io/ipfs/", "https://gateway.pinata.cloud/ipfs/", "https://ipfs.filebase.io/ipfs/"];
 async function resolveAnchorMeta(url) {
   if (!url) return null;
   const candidates = url.startsWith("ipfs://")
@@ -147,11 +147,34 @@ async function resolveAnchorMeta(url) {
 async function fetchMacro() {
   const [tipArr, totalsArr, adaResp] = await Promise.all([
     getJSON("https://api.koios.rest/api/v1/tip"),
-    getJSON("https://api.koios.rest/api/v1/totals?order=epoch_no.desc&limit=2"),
+    getJSON("https://api.koios.rest/api/v1/totals?order=epoch_no.desc&limit=74"),
     getJSON("https://coins.llama.fi/prices/current/coingecko:cardano").catch(() => null),
   ]);
   const tip = tipArr[0];
   const tot = totalsArr[0];
+  const sortedAsc = [...totalsArr]
+    .filter((r) => r && r.epoch_no != null && r.treasury != null)
+    .sort((a, b) => Number(a.epoch_no) - Number(b.epoch_no));
+  const treasuryHistory = [];
+  for (let i = 0; i < sortedAsc.length; i++) {
+    const cur = sortedAsc[i];
+    const prev = i > 0 ? sortedAsc[i - 1] : null;
+    const treasuryAda = Math.round(Number(cur.treasury) / 1e6);
+    const reservesAda = Math.round(Number(cur.reserves || 0) / 1e6);
+    const prevAda = prev ? Math.round(Number(prev.treasury) / 1e6) : null;
+    treasuryHistory.push({
+      epoch: Number(cur.epoch_no),
+      date: toDay(epochStart(Number(cur.epoch_no))),
+      treasuryAda,
+      reservesAda,
+      netChangeAda: prevAda != null ? treasuryAda - prevAda : null,
+    });
+  }
+  // Keep latest 73 epochs (~1 full year) so the oldest point also has netChangeAda
+  const history1y = treasuryHistory.length > 73 ? treasuryHistory.slice(-73) : treasuryHistory;
+  const treasuryChange1yAda = history1y.length >= 2
+    ? history1y[history1y.length - 1].treasuryAda - history1y[0].treasuryAda
+    : null;
   return {
     epoch: tip.epoch_no,
     era: tip.era,
@@ -161,6 +184,8 @@ async function fetchMacro() {
     reservesAda: Math.round(Number(tot.reserves) / 1e6),
     circulationAda: Math.round(Number(tot.circulation) / 1e6),
     adaPriceUsd: adaResp?.coins?.["coingecko:cardano"]?.price ?? null,
+    treasuryChange1yAda,
+    treasuryHistory: history1y,
     source: "Koios (/tip, /totals) + DefiLlama Coins",
   };
 }
@@ -337,6 +362,84 @@ async function fetchCip1694(prevCip) {
     activeStale = false;
   } catch {}
 
+  // Historical Rejected / Expired CIP-1694 Treasury Withdrawals (never counted as awarded)
+  let rejectedOrExpired = prevCip?.rejectedOrExpired || [];
+  let rejectedStale = true;
+  try {
+    const nonEnacted = await getJSON(
+      "https://api.koios.rest/api/v1/proposal_list?proposal_type=eq.TreasuryWithdrawals&enacted_epoch=is.null&select=proposal_id,proposed_epoch,expiration,expired_epoch,dropped_epoch,ratified_epoch,withdrawal,meta_url,meta_hash,meta_json"
+    );
+    const prevRejById = new Map((prevCip?.rejectedOrExpired || []).map((p) => [p.id, p]));
+    const historical = (nonEnacted || []).filter((p) => p.expired_epoch != null || p.dropped_epoch != null);
+    const rejList = [];
+    for (const p of historical) {
+      const prevItem = prevRejById.get(p.proposal_id);
+      let rawTitle = p.meta_json?.body?.title?.trim() || null;
+      let authors = Array.isArray(p.meta_json?.authors)
+        ? p.meta_json.authors.map((a) => (typeof a?.name === "string" ? a.name.trim() : "")).filter(Boolean)
+        : [];
+      if (!rawTitle && prevItem && prevItem.rawTitle && prevItem.rawTitle !== p.proposal_id) {
+        rawTitle = prevItem.rawTitle;
+        if (!authors.length && Array.isArray(prevItem.authors)) authors = prevItem.authors;
+      }
+      if (!rawTitle && p.meta_url) {
+        const meta = await resolveAnchorMeta(p.meta_url);
+        if (meta?.title) rawTitle = meta.title;
+        if (!authors.length && meta?.authors?.length) authors = meta.authors;
+      }
+      rawTitle = rawTitle || p.proposal_id;
+
+      let votes = prevItem?.votes || null;
+      if (!votes) {
+        try {
+          const vs = await getJSON(`https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=${p.proposal_id}`, 2);
+          const v = vs?.[0];
+          if (v) {
+            votes = {
+              drepYesPct: v.drep_yes_pct != null ? Number(v.drep_yes_pct) : null,
+              drepYesCast: v.drep_yes_votes_cast != null ? Number(v.drep_yes_votes_cast) : null,
+              drepNoCast: v.drep_no_votes_cast != null ? Number(v.drep_no_votes_cast) : null,
+              drepAbstainCast: v.drep_abstain_votes_cast != null ? Number(v.drep_abstain_votes_cast) : null,
+              ccYesPct: v.committee_yes_pct != null ? Number(v.committee_yes_pct) : null,
+              ccYesCast: v.committee_yes_votes_cast != null ? Number(v.committee_yes_votes_cast) : null,
+              ccNoCast: v.committee_no_votes_cast != null ? Number(v.committee_no_votes_cast) : null,
+            };
+          }
+        } catch {}
+        await sleep(90);
+      }
+
+      const ada = Math.round((p.withdrawal || []).reduce((s, w) => s + Number(w.amount || 0), 0) / 1e6);
+      const endEpoch = p.expired_epoch ?? p.dropped_epoch ?? p.expiration ?? p.proposed_epoch;
+      const drepPassedThreshold = votes?.drepYesPct != null ? votes.drepYesPct >= 67 : null;
+      const ccRejected = votes?.ccNoCast != null && votes.ccNoCast > 0 && (votes.ccYesPct == null || votes.ccYesPct < 67);
+      rejList.push({
+        id: p.proposal_id,
+        title: rawTitle.replace(/^Withdraw [₳\d,]+(?: ada)? for /i, ""),
+        rawTitle,
+        proposedEpoch: p.proposed_epoch,
+        expiredEpoch: p.expired_epoch ?? null,
+        droppedEpoch: p.dropped_epoch ?? null,
+        date: endEpoch ? toDay(epochStart(endEpoch)) : null,
+        outcome: p.expired_epoch != null ? "Expired" : "Dropped",
+        ada,
+        authors,
+        recipientStake: p.withdrawal?.[0]?.stake_address || null,
+        metaUrl: p.meta_url || null,
+        metaHash: p.meta_hash || null,
+        cardanoscanUrl: `https://cardanoscan.io/govAction/${p.proposal_id}`,
+        votes,
+        drepPassedThreshold,
+        ccRejected,
+      });
+    }
+    rejList.sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.ada - a.ada);
+    rejectedOrExpired = rejList;
+    rejectedStale = false;
+  } catch {}
+
+  const totalRejectedOrExpiredAda = rejectedOrExpired.reduce((s, p) => s + p.ada, 0);
+
   return {
     enactedCount: enacted.length,
     totalEnactedAda,
@@ -344,6 +447,10 @@ async function fetchCip1694(prevCip) {
     enacted,
     active,
     activeStale,
+    rejectedOrExpiredCount: rejectedOrExpired.length,
+    totalRejectedOrExpiredAda,
+    rejectedOrExpired,
+    rejectedStale,
     recipients,
     recipientSummary: {
       uniqueAccounts: recipients.length,
@@ -379,6 +486,7 @@ async function fetchIntersectContracts() {
   const rawInstances = resp?.data?.instances || [];
   const contracts = [];
   const instances = [];
+  const monthlyMap = new Map();
 
   for (const inst of rawInstances) {
     let instTotalAda = 0, instDisbursedAda = 0, instCancelledAda = 0;
@@ -396,6 +504,11 @@ async function fetchIntersectContracts() {
           msWithdrawn++;
           const ts = Number(m.withdrawnAt?.unixMilli || 0);
           if (ts > lastWithdrawnMs) lastWithdrawnMs = ts;
+          const monthKey = ts > 0 ? new Date(ts).toISOString().slice(0, 7) : "Undated";
+          const mCur = monthlyMap.get(monthKey) || { month: monthKey, lovelace: 0, milestonesWithdrawn: 0 };
+          mCur.lovelace += lovelace;
+          mCur.milestonesWithdrawn += 1;
+          monthlyMap.set(monthKey, mCur);
         } else if (m.status === "Cancelled") {
           cancelledAda += ada;
           msCancelled++;
@@ -460,6 +573,14 @@ async function fetchIntersectContracts() {
   const totalMilestones = contracts.reduce((s, c) => s + c.milestonesTotal, 0);
   const withdrawnMilestones = contracts.reduce((s, c) => s + c.milestonesWithdrawn, 0);
 
+  const monthlyDisbursed = [...monthlyMap.values()]
+    .map((m) => ({
+      month: m.month,
+      ada: Math.round(m.lovelace / 1e6),
+      milestonesWithdrawn: m.milestonesWithdrawn,
+    }))
+    .sort((a, b) => a.month.localeCompare(b.month));
+
   return {
     instanceCount: instances.length,
     projectCount: contracts.length,
@@ -469,6 +590,7 @@ async function fetchIntersectContracts() {
     totalRemainingAda: Math.max(0, totalContractedAda - totalDisbursedAda - totalCancelledAda),
     totalMilestones,
     withdrawnMilestones,
+    monthlyDisbursed,
     instances,
     contracts,
     note: "On-chain Sundae/Intersect Treasury Contracts are funded from enacted CIP-1694 Treasury Withdrawals and are tracked separately to avoid double-counting against CIP-1694 enacted totals.",
@@ -477,10 +599,11 @@ async function fetchIntersectContracts() {
 }
 
 // ---------- 4. Project Catalyst Milestones + People Submitters (Official Supabase + projectcatalyst.io) ----------
-async function fetchSupaAll(table, select) {
+async function fetchSupaAll(table, select, extraFilter = "") {
   const rows = [];
   for (let offset = 0; offset < 25000; offset += 1000) {
-    const res = await fetch(`${SUPA_URL}/${table}?select=${encodeURIComponent(select)}&order=id.asc`, {
+    const qs = `select=${encodeURIComponent(select)}&order=id.asc${extraFilter ? `&${extraFilter}` : ""}`;
+    const res = await fetch(`${SUPA_URL}/${table}?${qs}`, {
       signal: AbortSignal.timeout(20000),
       headers: {
         apikey: SUPA_ANON_KEY,
@@ -532,14 +655,36 @@ async function fetchCatalystPageMeta(url) {
 }
 
 async function fetchCatalyst() {
-  const [funds, challenges, proposals] = await Promise.all([
+  const [funds, challenges, proposals, poas, poaSignoffs] = await Promise.all([
     fetchSupaAll("funds", "id,title,slug,created_at"),
     fetchSupaAll("challenges", "id,title,fund_id"),
     fetchSupaAll("proposals", "id,project_id,title,url,challenge_id,budget,milestones_qty,funds_distributed,starting_date,currency,status"),
+    fetchSupaAll("poas", "id,proposal_id,som_id,created_at"),
+    fetchSupaAll("signoffs", "id,poa_id,created_at", "poa_id=not.is.null"),
   ]);
 
   const fundById = new Map(funds.map((f) => [f.id, f]));
   const challengeById = new Map(challenges.map((c) => [c.id, c]));
+
+  // Map live PoA submissions & official PoA sign-offs per Milestone Module proposal_id
+  const poaById = new Map();
+  const poaStatsByProp = new Map(); // proposal_id -> { signedSoms: Set, lastActivity: string }
+  for (const poa of poas) {
+    poaById.set(poa.id, poa);
+    const cur = poaStatsByProp.get(poa.proposal_id) || { signedSoms: new Set(), lastActivity: "" };
+    const d = String(poa.created_at || "").slice(0, 10);
+    if (d && d > cur.lastActivity) cur.lastActivity = d;
+    poaStatsByProp.set(poa.proposal_id, cur);
+  }
+  for (const so of poaSignoffs) {
+    const poa = poaById.get(so.poa_id);
+    if (!poa) continue;
+    const cur = poaStatsByProp.get(poa.proposal_id) || { signedSoms: new Set(), lastActivity: "" };
+    if (poa.som_id != null) cur.signedSoms.add(poa.som_id);
+    const d = String(so.created_at || "").slice(0, 10);
+    if (d && d > cur.lastActivity) cur.lastActivity = d;
+    poaStatsByProp.set(poa.proposal_id, cur);
+  }
 
   // Load incremental cache of projectcatalyst.io submitters/people metadata
   let cache = {};
@@ -576,16 +721,31 @@ async function fetchCatalyst() {
   }
 
   // Map published status accurately (keep published Completed status distinct from fullyDistributed)
+  const nowMs = Date.now();
   const liveItems = proposals.map((p) => {
     const ch = challengeById.get(p.challenge_id);
     const fund = ch ? fundById.get(ch.fund_id) : null;
     const extra = cache[String(p.project_id)] || {};
+    const poaStat = poaStatsByProp.get(p.id);
     const cur = String(p.currency || "ada").toUpperCase() === "USD" ? "USD" : "ADA";
     const budget = Math.round(Number(p.budget || 0));
     const distributed = Math.round(Number(p.funds_distributed || 0));
     const isCompleted = extra.projectStatus === "Completed" || (!extra.projectStatus && (p.status === 3 || p.status === 1));
     const status = extra.projectStatus || (isCompleted ? "Completed" : (distributed > 0 ? "In progress" : "Active"));
+    const isCancelled = status === "Cancelled";
     const date = p.starting_date ? String(p.starting_date).slice(0, 10) : (fund?.created_at ? String(fund.created_at).slice(0, 10) : null);
+    const milestonesTotal = Number(p.milestones_qty || 0);
+    const signedCount = poaStat ? poaStat.signedSoms.size : 0;
+    const milestonesDone = isCompleted
+      ? milestonesTotal
+      : (milestonesTotal > 0 ? Math.min(signedCount, milestonesTotal) : signedCount);
+    const lastActivityDate = [poaStat?.lastActivity || "", String(extra.completedDate || "").slice(0, 10), date || ""]
+      .filter(Boolean)
+      .sort()
+      .pop() || null;
+    const stalledMonths = (!isCompleted && !isCancelled && lastActivityDate)
+      ? Math.max(0, Math.floor((nowMs - Date.parse(lastActivityDate)) / (30.4375 * 86400000)))
+      : null;
     return {
       id: `cat:${p.project_id}`,
       projectId: p.project_id,
@@ -597,10 +757,14 @@ async function fetchCatalyst() {
       currency: cur,
       budget,
       distributed,
-      milestonesTotal: Number(p.milestones_qty || 0),
+      milestonesDone,
+      milestonesTotal,
       completed: isCompleted,
+      cancelled: isCancelled,
       status,
       date,
+      lastActivityDate,
+      stalledMonths,
       url: p.url || `https://milestones.projectcatalyst.io/projects/${p.project_id}`,
       milestonesUrl: `https://milestones.projectcatalyst.io/projects/${p.project_id}`,
       reportUrl: extra.reportUrl || null,
@@ -617,7 +781,15 @@ async function fetchCatalyst() {
   try {
     const arch = JSON.parse(await readFile(F2_F8_ARCHIVE_PATH, "utf8"));
     const liveIds = new Set(liveItems.map((i) => String(i.projectId)));
-    archiveItems = (arch.items || []).filter((i) => !liveIds.has(String(i.projectId)));
+    archiveItems = (arch.items || [])
+      .filter((i) => !liveIds.has(String(i.projectId)))
+      .map((i) => ({
+        ...i,
+        milestonesDone: i.completed ? (i.milestonesTotal || 0) : null,
+        cancelled: i.status === "Cancelled",
+        lastActivityDate: i.date || null,
+        stalledMonths: null,
+      }));
     archiveFunds = arch.fundSummaries || [];
   } catch {}
 
@@ -633,6 +805,9 @@ async function fetchCatalyst() {
     const adaSel = sel.filter((i) => i.currency === "ADA");
     const usdSel = sel.filter((i) => i.currency === "USD");
     const completed = sel.filter((i) => i.completed).length;
+    const cancelled = sel.filter((i) => i.cancelled).length;
+    const active = sel.length - completed - cancelled;
+    const stalled = sel.filter((i) => i.stalledMonths != null && i.stalledMonths >= 6).length;
     return {
       id: f.id,
       title: f.title,
@@ -640,6 +815,9 @@ async function fetchCatalyst() {
       date: f.date,
       proposalCount: sel.length,
       completedCount: completed,
+      cancelledCount: cancelled,
+      activeCount: active,
+      stalledCount: stalled,
       completionPct: sel.length ? Number(((completed / sel.length) * 100).toFixed(1)) : 0,
       budgetAda: adaSel.reduce((s, i) => s + i.budget, 0),
       distributedAda: adaSel.reduce((s, i) => s + i.distributed, 0),
@@ -650,11 +828,21 @@ async function fetchCatalyst() {
 
   const adaItems = items.filter((i) => i.currency === "ADA");
   const usdItems = items.filter((i) => i.currency === "USD");
+  const completedCount = items.filter((i) => i.completed).length;
+  const cancelledCount = items.filter((i) => i.cancelled).length;
+  const activeCount = items.length - completedCount - cancelledCount;
+  const stalledCount = items.filter((i) => i.stalledMonths != null && i.stalledMonths >= 6).length;
+  const closeoutReportCount = items.filter((i) => Boolean(i.reportUrl)).length;
 
   return {
     fundCount: fundRows.length,
     proposalCount: items.length,
-    completedCount: items.filter((i) => i.completed).length,
+    completedCount,
+    cancelledCount,
+    activeCount,
+    stalledCount,
+    closeoutReportCount,
+    poaSignoffsIndexed: poaSignoffs.length,
     totalBudgetAda: adaItems.reduce((s, i) => s + i.budget, 0),
     totalDistributedAda: adaItems.reduce((s, i) => s + i.distributed, 0),
     totalBudgetUsd: usdItems.reduce((s, i) => s + i.budget, 0),
@@ -662,9 +850,9 @@ async function fetchCatalyst() {
     funds: fundRows,
     items,
     note: archiveItems.length
-      ? "Covers all Project Catalyst funds from Fund 2 through Fund 14 and Pilot 2026 (Funds 2–8 archived from projectcatalyst.io; Fund 9–Pilot 2026 live via Milestone Module). USD-denominated (F2–F9) and ADA-denominated (F10+) awards are strictly separated."
+      ? "Covers all Project Catalyst funds from Fund 2 through Fund 14 and Pilot 2026 (Funds 2–8 archived from projectcatalyst.io; Fund 9–Pilot 2026 live via Milestone Module with official PoA milestone sign-offs). USD-denominated (F2–F9) and ADA-denominated (F10+) awards are strictly separated."
       : "Covers all milestone-tracked Project Catalyst funds (Fund 9 through Fund 14 and Pilot 2026). Fund 9 USD-denominated awards and Fund 10+ ADA-denominated awards are strictly separated.",
-    source: "Official Project Catalyst Milestone Module (milestones.projectcatalyst.io) + projectcatalyst.io",
+    source: "Official Project Catalyst Milestone Module (milestones.projectcatalyst.io — proposals, poas, signoffs) + projectcatalyst.io",
   };
 }
 
@@ -714,6 +902,10 @@ function buildDirectory({ cip1694, intersect, catalyst, entitiesCfg }) {
         catalystUsdAwarded: 0,
         catalystUsdDistributed: 0,
         completedCount: 0,
+        cancelledCount: 0,
+        activeCount: 0,
+        stalledCount: 0,
+        closeoutReportCount: 0,
       });
     }
     return peopleMap.get(id);
@@ -815,6 +1007,12 @@ function buildDirectory({ cip1694, intersect, catalyst, entitiesCfg }) {
           person.catalystUsdDistributed += c.distributed;
         }
         if (c.completed) person.completedCount += 1;
+        else if (c.cancelled) person.cancelledCount += 1;
+        else {
+          person.activeCount += 1;
+          if (c.stalledMonths != null && c.stalledMonths >= 6) person.stalledCount += 1;
+        }
+        if (c.reportUrl) person.closeoutReportCount += 1;
       }
     }
     proposals.push({
@@ -823,13 +1021,17 @@ function buildDirectory({ cip1694, intersect, catalyst, entitiesCfg }) {
       period: c.fund,
       challenge: c.challenge,
       date: c.date,
+      lastActivityDate: c.lastActivityDate || null,
+      stalledMonths: c.stalledMonths ?? null,
       title: c.title,
       currency: c.currency,
       awarded: c.budget,
       disbursed: c.distributed,
       status: c.status,
       completed: c.completed,
-      milestonesDone: c.completed ? c.milestonesTotal : null,
+      cancelled: Boolean(c.cancelled),
+      hasCloseoutReport: Boolean(c.reportUrl),
+      milestonesDone: c.milestonesDone ?? (c.completed ? c.milestonesTotal : null),
       milestonesTotal: c.milestonesTotal,
       entityIds,
       peopleIds,
@@ -891,15 +1093,28 @@ function buildDirectory({ cip1694, intersect, catalyst, entitiesCfg }) {
         milestonesTotal: inter.reduce((s, p) => s + (p.milestonesTotal || 0), 0),
         proposalIds: inter.map((p) => p.id),
       },
-      catalyst: {
-        count: cat.length,
-        awardedAda: catAwardedAda,
-        distributedAda: catDistributedAda,
-        awardedUsd: catAwardedUsd,
-        distributedUsd: catDistributedUsd,
-        completedCount: cat.filter((p) => p.completed).length,
-        proposalIds: cat.map((p) => p.id),
-      },
+      catalyst: (() => {
+        const comp = cat.filter((p) => p.completed).length;
+        const canc = cat.filter((p) => p.cancelled).length;
+        const act = cat.length - comp - canc;
+        const stalled = cat.filter((p) => p.stalledMonths != null && p.stalledMonths >= 6).length;
+        const reports = cat.filter((p) => p.hasCloseoutReport).length;
+        const resolved = comp + canc;
+        return {
+          count: cat.length,
+          awardedAda: catAwardedAda,
+          distributedAda: catDistributedAda,
+          awardedUsd: catAwardedUsd,
+          distributedUsd: catDistributedUsd,
+          completedCount: comp,
+          cancelledCount: canc,
+          activeCount: act,
+          stalledCount: stalled,
+          closeoutReportCount: reports,
+          completionRatePct: resolved > 0 ? Number(((comp / resolved) * 100).toFixed(1)) : null,
+          proposalIds: cat.map((p) => p.id),
+        };
+      })(),
       sharedProposalIds: sharedIds,
       peopleIds: [...peopleSet],
       proposalIds: matched.map((p) => p.id),
@@ -925,11 +1140,21 @@ function buildDirectory({ cip1694, intersect, catalyst, entitiesCfg }) {
       catalystUsdAwarded: p.catalystUsdAwarded,
       catalystUsdDistributed: p.catalystUsdDistributed,
       completedCount: p.completedCount,
+      cancelledCount: p.cancelledCount,
+      activeCount: p.activeCount,
+      stalledCount: p.stalledCount,
+      closeoutReportCount: p.closeoutReportCount,
+      completionRatePct: (p.completedCount + p.cancelledCount) > 0
+        ? Number(((p.completedCount / (p.completedCount + p.cancelledCount)) * 100).toFixed(1))
+        : null,
       proposalIds: p.proposalIds,
       soloOrLeadIds: p.soloOrLeadIds,
       coProposerIds: p.coProposerIds,
     }))
     .sort((a, b) => (b.cip1694Ada + b.catalystAdaAwarded) - (a.cip1694Ada + a.catalystAdaAwarded) || b.proposalCount - a.proposalCount);
+
+  const cipAll = proposals.filter((p) => p.rail === "cip1694");
+  const interAll = proposals.filter((p) => p.rail === "intersect");
 
   return {
     counts: {
@@ -937,6 +1162,10 @@ function buildDirectory({ cip1694, intersect, catalyst, entitiesCfg }) {
       entities: entities.length,
       people: people.length,
       unmappedProposals: proposals.filter((p) => p.entityIds.length === 0).length,
+      cip1694Mapped: cipAll.filter((p) => p.entityIds.length > 0).length,
+      cip1694Total: cipAll.length,
+      intersectMapped: interAll.filter((p) => p.entityIds.length > 0).length,
+      intersectTotal: interAll.length,
     },
     methodology: {
       itemizedRule: "Every entity and person total equals the exact sum of its listed proposalIds. No proposals are silently dropped.",
@@ -959,9 +1188,9 @@ const startedAt = new Date().toISOString();
 
 const [macro, cip1694, intersect, catalyst] = await Promise.all([
   fetchMacro().then((r) => { console.log(`ok   macro (epoch ${r.epoch}, treasury ₳${(r.treasuryBalanceAda / 1e9).toFixed(2)}B)`); return r; }),
-  fetchCip1694(prevTreasury.cip1694).then((r) => { console.log(`ok   cip1694 (${r.enactedCount} enacted, ${r.active.length} active)`); return r; }),
-  fetchIntersectContracts().then((r) => { console.log(`ok   intersect (${r.projectCount} vendor contracts, ₳${(r.totalDisbursedAda / 1e6).toFixed(1)}M disbursed)`); return r; }),
-  fetchCatalyst().then((r) => { console.log(`ok   catalyst (${r.proposalCount} proposals across ${r.fundCount} funds)`); return r; }),
+  fetchCip1694(prevTreasury.cip1694).then((r) => { console.log(`ok   cip1694 (${r.enactedCount} enacted, ${r.active.length} active, ${r.rejectedOrExpiredCount} expired/dropped)`); return r; }),
+  fetchIntersectContracts().then((r) => { console.log(`ok   intersect (${r.projectCount} vendor contracts, ₳${(r.totalDisbursedAda / 1e6).toFixed(1)}M disbursed across ${r.monthlyDisbursed.length} months)`); return r; }),
+  fetchCatalyst().then((r) => { console.log(`ok   catalyst (${r.proposalCount} proposals across ${r.fundCount} funds, ${r.poaSignoffsIndexed} PoA sign-offs, ${r.cancelledCount} cancelled, ${r.stalledCount} stalled >=6m)`); return r; }),
 ]);
 
 const directory = buildDirectory({ cip1694, intersect, catalyst, entitiesCfg });
@@ -977,6 +1206,11 @@ const treasuryOut = {
     fundCount: catalyst.fundCount,
     proposalCount: catalyst.proposalCount,
     completedCount: catalyst.completedCount,
+    cancelledCount: catalyst.cancelledCount,
+    activeCount: catalyst.activeCount,
+    stalledCount: catalyst.stalledCount,
+    closeoutReportCount: catalyst.closeoutReportCount,
+    poaSignoffsIndexed: catalyst.poaSignoffsIndexed,
     totalBudgetAda: catalyst.totalBudgetAda,
     totalDistributedAda: catalyst.totalDistributedAda,
     totalBudgetUsd: catalyst.totalBudgetUsd,

@@ -1,0 +1,26 @@
+{
+  "_note": "Public release and methodology changelog for treasury.cardanodefi.io. Every change to data pipelines, entity mappings, or views is logged here.",
+  "entries": [
+    {
+      "date": "2026-12-29",
+      "version": "1.2",
+      "category": "Data",
+      "title": "Delivery track records, rejected CIP-1694 actions, historical balances and 120+ entities",
+      "details": "Added delivery and cancellation metrics (Completed, Cancelled, Active, Close-out reports, completion rate) to every entity and person record; integrated live Project Catalyst Proof-of-Achievement (PoA) milestone sign-offs, last activity dates, and stalled-project detection from the Catalyst Milestone Module; added all historical rejected and expired CIP-1694 Treasury Withdrawals with final DRep and Constitutional Committee tallies; added 1-year epoch-by-epoch Cardano treasury balance history and monthly Intersect on-chain disbursed cashflows; closed remaining unmapped on-chain CIP-1694 and Intersect records; expanded audited config/entities.json beyond 120 entities; and added this public changelog."
+    },
+    {
+      "date": "2026-12-29",
+      "version": "1.1",
+      "category": "Data",
+      "title": "Complete Project Catalyst archive (Funds 2–Pilot 2026), 78 entities and canonical domain",
+      "details": "Archived 1,003 permanently closed Project Catalyst Funds 2–8 proposals from projectcatalyst.io alongside live Fund 9–Pilot 2026 milestone records (2,301 itemized proposals and 1,411 people in total); expanded audited entities to 78 with verified cardanodefi.io protocol cross-links; aligned Catalyst completed status strictly to published projectStatus; and deployed live on treasury.cardanodefi.io."
+    },
+    {
+      "date": "2026-12-29",
+      "version": "1.0",
+      "category": "Launch",
+      "title": "Initial Cardano Treasury Accountability Ledger release",
+      "details": "Launched treasury.cardanodefi.io combining three verifiable public funding rails — CIP-1694 on-chain Treasury Withdrawals (Koios), Intersect / Sundae on-chain vendor contracts (GraphQL), and Project Catalyst milestones — with 100% itemized reconciliation, zero Intersect double-counting, ADA vs. USD separation, universal ⌘K search, connected inspection drawers, and publication-ready PNG share cards."
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 const TREASURY_PATH = new URL("../data/treasury.json", import.meta.url);
 const DIRECTORY_PATH = new URL("../data/directory.json", import.meta.url);
 const ENTITIES_CFG_PATH = new URL("../config/entities.json", import.meta.url);
+const CHANGELOG_PATH = new URL("../config/changelog.json", import.meta.url);
 
 let failures = 0;
 function check(name, fn) {
@@ -34,6 +35,7 @@ function assertFinite(obj, path = "root") {
 const treasury = JSON.parse(await readFile(TREASURY_PATH, "utf8"));
 const dir = JSON.parse(await readFile(DIRECTORY_PATH, "utf8"));
 const cfg = JSON.parse(await readFile(ENTITIES_CFG_PATH, "utf8"));
+const changelog = JSON.parse(await readFile(CHANGELOG_PATH, "utf8"));
 
 check("Schema & timestamps valid across treasury.json and directory.json", () => {
   assert.ok(!Number.isNaN(Date.parse(treasury.generatedAt)), "Invalid treasury.generatedAt");
@@ -44,6 +46,13 @@ check("Schema & timestamps valid across treasury.json and directory.json", () =>
   assert.ok(resolvedTitles >= 60, `Too few CIP-1694 enacted proposals with resolved titles (${resolvedTitles}/${treasury.cip1694.enactedCount})`);
   assert.ok(treasury.intersect?.projectCount >= 40, "Too few Intersect/Sundae contracts");
   assert.ok(treasury.catalyst?.proposalCount >= 1000, "Too few Catalyst milestone proposals");
+  assert.ok(Array.isArray(treasury.macro?.treasuryHistory) && treasury.macro.treasuryHistory.length >= 60, "Expected >= 60 epochs of treasury history");
+  for (let i = 1; i < treasury.macro.treasuryHistory.length; i++) {
+    assert.ok(treasury.macro.treasuryHistory[i].epoch > treasury.macro.treasuryHistory[i - 1].epoch, "treasuryHistory epochs must be strictly ascending");
+  }
+  assert.ok(Array.isArray(treasury.cip1694?.rejectedOrExpired) && treasury.cip1694.rejectedOrExpired.length >= 20, "Expected >= 20 historical rejected/expired CIP-1694 withdrawals");
+  assert.ok(Array.isArray(treasury.intersect?.monthlyDisbursed) && treasury.intersect.monthlyDisbursed.length >= 3, "Expected monthlyDisbursed breakdown");
+  assert.ok(treasury.catalyst?.poaSignoffsIndexed >= 1000, "Expected >= 1,000 indexed Catalyst PoA sign-offs");
 });
 
 check("Zero NaN / Infinity values in treasury.json & directory.json", () => {
@@ -81,6 +90,16 @@ check("100% Itemized Entity Total Reconciliation (zero hidden math, zero Interse
 
     assert.equal(e.directAdaAwarded, e.cip1694.directAda + catAda, `directAdaAwarded must equal sole CIP-1694 + Catalyst ADA on ${e.id}`);
     assert.equal(e.proposalCount, e.proposalIds.length, `proposalCount mismatch on ${e.id}`);
+
+    const catProps = e.catalyst.proposalIds.map((id) => propById.get(id));
+    const comp = catProps.filter((p) => p.completed).length;
+    const canc = catProps.filter((p) => p.cancelled).length;
+    const act = catProps.length - comp - canc;
+    assert.equal(e.catalyst.completedCount, comp, `Entity completedCount mismatch on ${e.id}`);
+    assert.equal(e.catalyst.cancelledCount, canc, `Entity cancelledCount mismatch on ${e.id}`);
+    assert.equal(e.catalyst.activeCount, act, `Entity activeCount mismatch on ${e.id}`);
+    const expRate = (comp + canc) > 0 ? Number(((comp / (comp + canc)) * 100).toFixed(1)) : null;
+    assert.equal(e.catalyst.completionRatePct, expRate, `Entity completionRatePct mismatch on ${e.id}`);
   }
 });
 
@@ -95,6 +114,12 @@ check("100% Itemized People Total Reconciliation (exact source IDs, ADA vs USD s
     assert.equal(person.cip1694Ada, cipAda, `Person CIP-1694 ADA mismatch on ${person.id}`);
     assert.equal(person.catalystAdaAwarded, catAda, `Person Catalyst ADA mismatch on ${person.id}`);
     assert.equal(person.catalystUsdAwarded, catUsd, `Person Catalyst USD mismatch on ${person.id}`);
+    const pCat = person.proposalIds.map((id) => propById.get(id)).filter((p) => p.rail === "catalyst");
+    const pComp = pCat.filter((p) => p.completed).length;
+    const pCanc = pCat.filter((p) => p.cancelled).length;
+    assert.equal(person.completedCount, pComp, `Person completedCount mismatch on ${person.id}`);
+    assert.equal(person.cancelledCount, pCanc, `Person cancelledCount mismatch on ${person.id}`);
+    assert.equal(person.activeCount, pCat.length - pComp - pCanc, `Person activeCount mismatch on ${person.id}`);
   }
 });
 
@@ -108,6 +133,21 @@ check("Catalyst currency totals & Intersect contract totals match macro summary"
   const interDis = dir.proposals.filter((p) => p.rail === "intersect").reduce((s, p) => s + (p.disbursed || 0), 0);
   assert.equal(treasury.intersect.totalContractedAda, interCon, "Intersect macro contracted total mismatch");
   assert.equal(treasury.intersect.totalDisbursedAda, interDis, "Intersect macro disbursed total mismatch");
+  const monthlySum = treasury.intersect.monthlyDisbursed.reduce((s, m) => s + m.ada, 0);
+  assert.ok(Math.abs(monthlySum - interDis) <= treasury.intersect.projectCount, `Monthly disbursed sum (${monthlySum}) diverged from totalDisbursedAda (${interDis})`);
+});
+
+check("v1.2 coverage, rejected-proposal isolation & public changelog", () => {
+  assert.ok(dir.entities.length >= 115, `Expected >= 115 matched entities, got ${dir.entities.length}`);
+  assert.equal(dir.counts.cip1694Mapped, dir.counts.cip1694Total, `Expected 100% CIP-1694 coverage (${dir.counts.cip1694Mapped}/${dir.counts.cip1694Total})`);
+  assert.equal(dir.counts.intersectMapped, dir.counts.intersectTotal, `Expected 100% Intersect coverage (${dir.counts.intersectMapped}/${dir.counts.intersectTotal})`);
+  for (const r of treasury.cip1694.rejectedOrExpired) {
+    assert.ok(!propById.has(r.id), `Rejected/expired CIP-1694 ${r.id} must NOT appear in awarded directory.proposals`);
+  }
+  assert.ok(Array.isArray(changelog.entries) && changelog.entries.length >= 3, "config/changelog.json must have >= 3 entries");
+  for (const e of changelog.entries) {
+    assert.ok(e.date && e.version && e.category && e.title && e.details, `Incomplete changelog entry: ${JSON.stringify(e)}`);
+  }
 });
 
 check("config/entities.json valid HTTPS evidence & unique IDs", () => {
