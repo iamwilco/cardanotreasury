@@ -7,7 +7,8 @@
       "kind": "Company",
       "website": "https://iohk.io/",
       "evidenceUrl": "https://treasury.sundae.fi/",
-      "titlePatterns": ["^IOG\\b", "^IOR\\b", "^IOE\\b", "^IO\\s*[:&]", "Input Output", "^Cardano Vision Work Program", "^Mithril Protocol", "Catalyst FC - Catalyst 2025", "IOG Catalyst Team"],
+      "cip1694Ids": ["gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqyxzxz7k"],
+      "titlePatterns": ["^IOG\\b", "^IOR\\b", "^IOE\\b", "^IO\\s*[:&]", "Input Output", "^Cardano Vision Work Program", "^Mithril Protocol", "Catalyst FC - Catalyst 2025", "IOG Catalyst Team", "Blockfrost Platform community budget"],
       "vendorPatterns": ["^IOG$", "^IOR$", "Input Output"],
       "catalystUsernames": ["iohk", "iog", "inputoutput", "catalystteam"]
     },
@@ -692,13 +693,13 @@
     },
     {
       "id": "blockfrost",
-      "name": "Five Binaries (Blockfrost)",
+      "name": "Five Binaries",
       "kind": "Company",
-      "website": "https://blockfrost.io/",
+      "website": "https://fivebinaries.com/",
       "evidenceUrl": "https://projectcatalyst.io/",
-      "titlePatterns": ["Blockfrost", "Five Binaries"],
-      "vendorPatterns": ["Blockfrost", "Five Binaries"],
-      "catalystUsernames": ["blockfrost", "fivebinaries"]
+      "titlePatterns": ["Five Binaries"],
+      "vendorPatterns": ["Five Binaries"],
+      "catalystUsernames": ["mmahut", "fivebinaries"]
     },
     {
       "id": "koios",
