@@ -26,7 +26,7 @@ const SHELLEY_START = 1596059091;
 const EPOCH_LEN = 432000;
 const epochStart = (e) => SHELLEY_START + (e - SHELLEY_EPOCH) * EPOCH_LEN;
 const toDay = (t) => new Date(Number(t) * 1000).toISOString().slice(0, 10);
-const cleanTitle = (s) => String(s || "").replace(/â‚ł/g, "₳").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").trim();
+const cleanTitle = (s) => String(s || "").replace(/â‚ł/g, "₳").replace(/â€ś/g, "“").replace(/â€ť/g, "”").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- HTTP helpers ----------
@@ -777,20 +777,28 @@ async function fetchCatalyst() {
   });
 
   // Merge permanently closed Funds 2–8 static archive (if present) without duplicating any live projectId
+  // Exclude Catalyst Challenge Setting proposals (next-fund category budget pools, not grants paid to proposers)
   let archiveItems = [];
   let archiveFunds = [];
+  let challengeSettingsExcluded = 0;
   try {
     const arch = JSON.parse(await readFile(F2_F8_ARCHIVE_PATH, "utf8"));
     const liveIds = new Set(liveItems.map((i) => String(i.projectId)));
-    archiveItems = (arch.items || [])
-      .filter((i) => !liveIds.has(String(i.projectId)))
-      .map((i) => ({
+    const rawArch = (arch.items || []).filter((i) => !liveIds.has(String(i.projectId)));
+    for (const i of rawArch) {
+      if (/challenge setting/i.test(i.challenge || "")) {
+        challengeSettingsExcluded++;
+        continue;
+      }
+      archiveItems.push({
         ...i,
+        title: cleanTitle(i.title),
         milestonesDone: i.completed ? (i.milestonesTotal || 0) : null,
         cancelled: i.status === "Cancelled",
         lastActivityDate: i.date || null,
         stalledMonths: null,
-      }));
+      });
+    }
     archiveFunds = arch.fundSummaries || [];
   } catch {}
 
@@ -844,6 +852,7 @@ async function fetchCatalyst() {
     stalledCount,
     closeoutReportCount,
     poaSignoffsIndexed: poaSignoffs.length,
+    challengeSettingsExcluded,
     totalBudgetAda: adaItems.reduce((s, i) => s + i.budget, 0),
     totalDistributedAda: adaItems.reduce((s, i) => s + i.distributed, 0),
     totalBudgetUsd: usdItems.reduce((s, i) => s + i.budget, 0),
@@ -851,7 +860,7 @@ async function fetchCatalyst() {
     funds: fundRows,
     items,
     note: archiveItems.length
-      ? "Covers all Project Catalyst funds from Fund 2 through Fund 14 and Pilot 2026 (Funds 2–8 archived from projectcatalyst.io; Fund 9–Pilot 2026 live via Milestone Module with official PoA milestone sign-offs). USD-denominated (F2–F9) and ADA-denominated (F10+) awards are strictly separated."
+      ? `Covers all Project Catalyst funds from Fund 2 through Fund 14 and Pilot 2026 (Funds 2–8 archived from projectcatalyst.io; Fund 9–Pilot 2026 live via Milestone Module with official PoA milestone sign-offs). Excludes ${challengeSettingsExcluded} Fund 4–8 Challenge Setting category pool proposals (next-fund pool budgets, not direct proposer grants). USD-denominated (F2–F9) and ADA-denominated (F10+) awards are strictly separated.`
       : "Covers all milestone-tracked Project Catalyst funds (Fund 9 through Fund 14 and Pilot 2026). Fund 9 USD-denominated awards and Fund 10+ ADA-denominated awards are strictly separated.",
     source: "Official Project Catalyst Milestone Module (milestones.projectcatalyst.io — proposals, poas, signoffs) + projectcatalyst.io",
   };
@@ -866,18 +875,21 @@ function buildDirectory({ cip1694, intersect, catalyst, entitiesCfg }) {
     vendorRes: (e.vendorPatterns || []).map((p) => new RegExp(p, "i")),
     userSet: new Set((e.catalystUsernames || []).map((u) => u.toLowerCase())),
     cipSet: new Set(e.cip1694Ids || []),
+    excludeSet: new Set(e.excludeProposalIds || []),
   }));
 
-  const matchEntities = ({ title = "", vendorName = "", cipId = "", submitters = [], authors = [] }) => {
+  const matchEntities = ({ id = "", title = "", vendorName = "", cipId = "", submitters = [], authors = [] }) => {
     const matched = new Set();
+    const keyId = id || cipId;
     for (const r of rules) {
+      if (keyId && r.excludeSet.has(keyId)) continue;
       if (cipId && r.cipSet.has(cipId)) { matched.add(r.id); continue; }
       if (vendorName && r.vendorRes.some((re) => re.test(vendorName))) { matched.add(r.id); continue; }
       if (title && r.titleRes.some((re) => re.test(title))) { matched.add(r.id); continue; }
       if (submitters.some((s) => (s.username && r.userSet.has(s.username.toLowerCase())) || r.vendorRes.some((re) => re.test(s.name)))) {
         matched.add(r.id); continue;
       }
-      if (authors.some((a) => r.vendorRes.some((re) => re.test(a)))) { matched.add(r.id); continue; }
+      if (authors.some((a) => r.vendorRes.some((re) => re.test(a.replace(/<[^>]+>/g, "").trim())))) { matched.add(r.id); continue; }
     }
     return [...matched];
   };
@@ -918,7 +930,7 @@ function buildDirectory({ cip1694, intersect, catalyst, entitiesCfg }) {
   ]);
   // A. Enacted CIP-1694 proposals
   for (const p of cip1694.enacted) {
-    const allMatched = matchEntities({ title: p.rawTitle, cipId: p.id, authors: p.authors });
+    const allMatched = matchEntities({ id: p.id, title: p.rawTitle, cipId: p.id, authors: p.authors });
     // If Intersect is co-listed as administrator alongside a specific vendor entity, track it as administrator rather than sole beneficiary
     const intersectAdmin = allMatched.includes("intersect-mbo") && allMatched.length > 1 && !/^intersect\b/i.test(p.title);
     const entityIds = intersectAdmin ? allMatched.filter((id) => id !== "intersect-mbo") : allMatched;
@@ -963,7 +975,7 @@ function buildDirectory({ cip1694, intersect, catalyst, entitiesCfg }) {
 
   // B. Intersect / Sundae on-chain vendor contracts
   for (const c of intersect.contracts) {
-    const entityIds = matchEntities({ title: c.label, vendorName: c.vendorName || "" });
+    const entityIds = matchEntities({ id: c.id, title: c.label, vendorName: c.vendorName || "" });
     proposals.push({
       id: c.id,
       rail: "intersect",
@@ -988,7 +1000,7 @@ function buildDirectory({ cip1694, intersect, catalyst, entitiesCfg }) {
 
   // C. Catalyst milestone-tracked proposals (Fund 9 – Pilot 2026)
   for (const c of catalyst.items) {
-    const entityIds = matchEntities({ title: c.title, submitters: c.submitters });
+    const entityIds = matchEntities({ id: c.id, title: c.title, submitters: c.submitters });
     const peopleIds = [];
     for (let idx = 0; idx < c.submitters.length; idx++) {
       const s = c.submitters[idx];
@@ -1212,6 +1224,7 @@ const treasuryOut = {
     stalledCount: catalyst.stalledCount,
     closeoutReportCount: catalyst.closeoutReportCount,
     poaSignoffsIndexed: catalyst.poaSignoffsIndexed,
+    challengeSettingsExcluded: catalyst.challengeSettingsExcluded,
     totalBudgetAda: catalyst.totalBudgetAda,
     totalDistributedAda: catalyst.totalDistributedAda,
     totalBudgetUsd: catalyst.totalBudgetUsd,

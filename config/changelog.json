@@ -3,6 +3,13 @@
   "entries": [
     {
       "date": "2026-12-29",
+      "version": "1.2.1",
+      "category": "Accuracy",
+      "title": "Forensic entity attribution audit & Challenge Setting pool exclusion",
+      "details": "Excluded 64 Fund 4–8 Project Catalyst Challenge Setting category pool proposals ($29.92M in next-fund category budgets, not direct proposer grants) to eliminate double-counting; separated Five Binaries (38 Catalyst proposals) from post-acquisition IOG Blockfrost Platform budgets and third-party Blockfrost proposals; re-attributed 14 vendor-specific CIP-1694 withdrawals from Intersect MBO to their verified Sundae-contract vendors (Cardano Foundation, Anzens/EMURGO, IOG, Flowdesk, Supplyoneers, Eryx, NFTCDN, Go Maestro, Vacuumlabs, TxPipe, and Midgard Labs); removed third-party title-mention false positives across NMKR, PRAGMA/Amaru, Anastasia Labs/Midgard Labs, OpShin, MeshJS, Gimbalabs, and Aiken; and normalized remaining Fund 9 title encoding artifacts."
+    },
+    {
+      "date": "2026-12-29",
       "version": "1.2",
       "category": "Data",
       "title": "Delivery track records, rejected CIP-1694 actions, historical balances and 120+ entities",

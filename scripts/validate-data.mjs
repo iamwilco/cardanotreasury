@@ -141,6 +141,10 @@ check("v1.2 coverage, rejected-proposal isolation & public changelog", () => {
   assert.ok(dir.entities.length >= 115, `Expected >= 115 matched entities, got ${dir.entities.length}`);
   assert.equal(dir.counts.cip1694Mapped, dir.counts.cip1694Total, `Expected 100% CIP-1694 coverage (${dir.counts.cip1694Mapped}/${dir.counts.cip1694Total})`);
   assert.equal(dir.counts.intersectMapped, dir.counts.intersectTotal, `Expected 100% Intersect coverage (${dir.counts.intersectMapped}/${dir.counts.intersectTotal})`);
+  const csLeft = dir.proposals.filter((p) => /challenge setting/i.test(p.challenge || ""));
+  assert.equal(csLeft.length, 0, `Challenge Setting pool proposals must be excluded from direct grant totals (found ${csLeft.length})`);
+  const mojibakeLeft = dir.proposals.filter((p) => /â‚|â€[śť]|&lt;|&gt;|&amp;/.test(p.title || ""));
+  assert.equal(mojibakeLeft.length, 0, `Mojibake / raw HTML entities found in proposal titles (${mojibakeLeft.length})`);
   for (const r of treasury.cip1694.rejectedOrExpired) {
     assert.ok(!propById.has(r.id), `Rejected/expired CIP-1694 ${r.id} must NOT appear in awarded directory.proposals`);
   }

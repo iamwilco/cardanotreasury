@@ -45,7 +45,7 @@ for (const fNum of FUNDS) {
   const launchDate = challenges[0]?.fund?.launchDate ? String(challenges[0].fund.launchDate).slice(0, 10) : null;
 
   for (const ch of challenges) {
-    if (!ch.slug) continue;
+    if (!ch.slug || /challenge setting/i.test(ch.name || "")) continue;
     const chData = await fetchNextData(`https://projectcatalyst.io/funds/${fNum}/${ch.slug}`);
     const projs = chData?.challenge?.projects || [];
     for (const p of projs) {
