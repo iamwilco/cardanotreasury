@@ -14,6 +14,7 @@ import net from "node:net";
 const TREASURY_OUT = new URL("../data/treasury.json", import.meta.url);
 const DIRECTORY_OUT = new URL("../data/directory.json", import.meta.url);
 const PEOPLE_CACHE_PATH = new URL("../data/catalyst-people-cache.json", import.meta.url);
+const F2_F8_ARCHIVE_PATH = new URL("../data/catalyst-f2-f8-archive.json", import.meta.url);
 const ENTITIES_CFG_PATH = new URL("../config/entities.json", import.meta.url);
 
 const SUPA_URL = "https://hutbpqoulajxnzwykvrf.supabase.co/rest/v1";
@@ -574,15 +575,15 @@ async function fetchCatalyst() {
     console.log(`ok   catalyst-people-cache (${Object.keys(cache).length} proposals cached, ${enriched} newly enriched)`);
   }
 
-  // Map status codes from Catalyst Milestone Module: 0 = in progress, 1/3 = completed (also cross-check projectStatus / distributed >= budget)
-  const items = proposals.map((p) => {
+  // Map published status accurately (keep published Completed status distinct from fullyDistributed)
+  const liveItems = proposals.map((p) => {
     const ch = challengeById.get(p.challenge_id);
     const fund = ch ? fundById.get(ch.fund_id) : null;
     const extra = cache[String(p.project_id)] || {};
     const cur = String(p.currency || "ada").toUpperCase() === "USD" ? "USD" : "ADA";
     const budget = Math.round(Number(p.budget || 0));
     const distributed = Math.round(Number(p.funds_distributed || 0));
-    const isCompleted = p.status === 3 || p.status === 1 || extra.projectStatus === "Completed" || (budget > 0 && distributed >= budget);
+    const isCompleted = extra.projectStatus === "Completed" || (!extra.projectStatus && (p.status === 3 || p.status === 1));
     const status = extra.projectStatus || (isCompleted ? "Completed" : (distributed > 0 ? "In progress" : "Active"));
     const date = p.starting_date ? String(p.starting_date).slice(0, 10) : (fund?.created_at ? String(fund.created_at).slice(0, 10) : null);
     return {
@@ -610,8 +611,24 @@ async function fetchCatalyst() {
     };
   });
 
-  // Fund-level breakdown (strictly separating ADA vs USD currencies)
-  const fundRows = funds.map((f) => {
+  // Merge permanently closed Funds 2–8 static archive (if present) without duplicating any live projectId
+  let archiveItems = [];
+  let archiveFunds = [];
+  try {
+    const arch = JSON.parse(await readFile(F2_F8_ARCHIVE_PATH, "utf8"));
+    const liveIds = new Set(liveItems.map((i) => String(i.projectId)));
+    archiveItems = (arch.items || []).filter((i) => !liveIds.has(String(i.projectId)));
+    archiveFunds = arch.fundSummaries || [];
+  } catch {}
+
+  const items = [...archiveItems, ...liveItems];
+
+  // Fund-level breakdown (Fund 2 through Fund 14 + Pilot 2026, strictly separating ADA vs USD)
+  const allFundMeta = [
+    ...archiveFunds.map((f) => ({ id: f.fundNum, title: f.title, slug: f.slug, date: f.date || null })),
+    ...funds.map((f) => ({ id: f.id + 100, title: f.title, slug: f.slug, date: String(f.created_at || "").slice(0, 10) })),
+  ];
+  const fundRows = allFundMeta.map((f) => {
     const sel = items.filter((i) => i.fundSlug === f.slug);
     const adaSel = sel.filter((i) => i.currency === "ADA");
     const usdSel = sel.filter((i) => i.currency === "USD");
@@ -620,7 +637,7 @@ async function fetchCatalyst() {
       id: f.id,
       title: f.title,
       slug: f.slug,
-      date: String(f.created_at || "").slice(0, 10),
+      date: f.date,
       proposalCount: sel.length,
       completedCount: completed,
       completionPct: sel.length ? Number(((completed / sel.length) * 100).toFixed(1)) : 0,
@@ -644,7 +661,9 @@ async function fetchCatalyst() {
     totalDistributedUsd: usdItems.reduce((s, i) => s + i.distributed, 0),
     funds: fundRows,
     items,
-    note: "Covers all milestone-tracked Project Catalyst funds (Fund 9 through Fund 14 and Pilot 2026). Fund 9 USD-denominated awards and Fund 10+ ADA-denominated awards are strictly separated.",
+    note: archiveItems.length
+      ? "Covers all Project Catalyst funds from Fund 2 through Fund 14 and Pilot 2026 (Funds 2–8 archived from projectcatalyst.io; Fund 9–Pilot 2026 live via Milestone Module). USD-denominated (F2–F9) and ADA-denominated (F10+) awards are strictly separated."
+      : "Covers all milestone-tracked Project Catalyst funds (Fund 9 through Fund 14 and Pilot 2026). Fund 9 USD-denominated awards and Fund 10+ ADA-denominated awards are strictly separated.",
     source: "Official Project Catalyst Milestone Module (milestones.projectcatalyst.io) + projectcatalyst.io",
   };
 }
@@ -849,6 +868,7 @@ function buildDirectory({ cip1694, intersect, catalyst, entitiesCfg }) {
       id: r.id,
       name: r.name,
       kind: r.kind,
+      cardanodefiSlug: r.cardanodefiSlug || null,
       verifiedMapping: true,
       website: r.website,
       evidenceUrl: r.evidenceUrl,

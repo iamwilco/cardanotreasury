@@ -7,7 +7,7 @@
       "kind": "Company",
       "website": "https://iohk.io/",
       "evidenceUrl": "https://treasury.sundae.fi/",
-      "titlePatterns": ["^IOG\\b", "^IOR\\b", "^IOE\\b", "Input Output", "^Cardano Vision Work Program"],
+      "titlePatterns": ["^IOG\\b", "^IOR\\b", "^IOE\\b", "^IO\\s*[:&]", "Input Output", "^Cardano Vision Work Program", "^Mithril Protocol"],
       "vendorPatterns": ["^IOG$", "^IOR$", "Input Output"],
       "catalystUsernames": ["iohk", "iog", "inputoutput"]
     },
@@ -27,9 +27,29 @@
       "kind": "Organisation",
       "website": "https://www.intersectmbo.org/",
       "evidenceUrl": "https://www.intersectmbo.org/",
-      "titlePatterns": ["^Intersect\\b", "Intersect MBO", "Intersect's"],
+      "titlePatterns": ["^Intersect\\b", "Intersect MBO", "Intersect's", "^OSC\\s*-", "^Open Source Committee", "^Product Committee"],
       "vendorPatterns": ["Intersect"],
       "catalystUsernames": ["intersectmbo", "intersect"]
+    },
+    {
+      "id": "alphagrowth",
+      "name": "AlphaGrowth (Cardano PRIME)",
+      "kind": "Company",
+      "website": "https://alphagrowth.io/",
+      "evidenceUrl": "https://cardanoscan.io/govAction/gov_action122wue2k65qq8gmpz795z2axt8apka6ay6xt3pwg8jxj5yfkujmtsqvlfpu7",
+      "titlePatterns": ["AlphaGrowth", "Cardano PRIME"],
+      "vendorPatterns": ["AlphaGrowth"],
+      "catalystUsernames": ["alphagrowth"]
+    },
+    {
+      "id": "draper-dragon-orion",
+      "name": "Draper Dragon / Orion Fund",
+      "kind": "Company",
+      "website": "https://draperdragon.com/",
+      "evidenceUrl": "https://cardanoscan.io/",
+      "titlePatterns": ["Draper Dragon", "Orion Fund"],
+      "vendorPatterns": ["Draper Dragon", "Orion"],
+      "catalystUsernames": []
     },
     {
       "id": "tweag",
@@ -40,6 +60,26 @@
       "titlePatterns": ["\\bTweag\\b"],
       "vendorPatterns": ["Tweag"],
       "catalystUsernames": ["tweag"]
+    },
+    {
+      "id": "rainfire-dao",
+      "name": "Rainfire DAO (Cardano Builder DAO)",
+      "kind": "DAO / Collective",
+      "website": "https://treasury.sundae.fi/",
+      "evidenceUrl": "https://treasury.sundae.fi/",
+      "titlePatterns": ["Rainfire DAO", "Cardano Builder DAO"],
+      "vendorPatterns": ["Rainfire"],
+      "catalystUsernames": []
+    },
+    {
+      "id": "5am-earth",
+      "name": "5am.earth Foundation",
+      "kind": "Organisation",
+      "website": "https://5am.earth/",
+      "evidenceUrl": "https://treasury.sundae.fi/",
+      "titlePatterns": ["5am\\.earth"],
+      "vendorPatterns": ["5am.earth"],
+      "catalystUsernames": []
     },
     {
       "id": "blink-labs",
@@ -63,11 +103,11 @@
     },
     {
       "id": "harmonic-labs",
-      "name": "Harmonic Labs (HLabs)",
+      "name": "Harmonic Laboratories (HLabs)",
       "kind": "Company",
       "website": "https://www.harmoniclabs.tech/",
       "evidenceUrl": "https://www.harmoniclabs.tech/",
-      "titlePatterns": ["Harmonic Labs", "\\bHLabs\\b", "\\bplu-ts\\b"],
+      "titlePatterns": ["Harmonic Labs", "Harmonic Laboratories", "\\bHLabs\\b", "\\bplu-ts\\b", "\\bGerolamo\\b", "^Pebble & Ecosystem"],
       "vendorPatterns": ["Harmonic"],
       "catalystUsernames": ["harmoniclabs", "michelenucci"]
     },
@@ -85,6 +125,7 @@
       "id": "sundae-labs",
       "name": "Sundae Labs",
       "kind": "Company",
+      "cardanodefiSlug": "sundaeswap",
       "website": "https://sundae.fi/",
       "evidenceUrl": "https://treasury.sundae.fi/",
       "titlePatterns": ["Sundae Labs", "SundaeSwap"],
@@ -100,16 +141,6 @@
       "titlePatterns": ["\\bEternl\\b", "Tastenkunst"],
       "vendorPatterns": ["Eternl", "Tastenkunst"],
       "catalystUsernames": ["eternl", "tastenkunst"]
-    },
-    {
-      "id": "alphagrowth",
-      "name": "AlphaGrowth (Cardano PRIME)",
-      "kind": "Company",
-      "website": "https://alphagrowth.io/",
-      "evidenceUrl": "https://cardanoscan.io/govAction/gov_action122wue2k65qq8gmpz795z2axt8apka6ay6xt3pwg8jxj5yfkujmtsqvlfpu7",
-      "titlePatterns": ["AlphaGrowth", "Cardano PRIME"],
-      "vendorPatterns": ["AlphaGrowth"],
-      "catalystUsernames": ["alphagrowth"]
     },
     {
       "id": "pragma",
@@ -179,12 +210,285 @@
       "evidenceUrl": "https://www.dcspark.io/",
       "titlePatterns": ["\\bdcSpark\\b"],
       "vendorPatterns": ["dcSpark"],
-      "catalystUsernames": ["dcspark", "sebastien.guillemot"]
+      "catalystUsernames": ["dcspark", "sebastien.guillemot", "nicoarqueros"]
+    },
+    {
+      "id": "snek",
+      "name": "Snek Foundation / Snek Labs",
+      "kind": "Organisation",
+      "website": "https://www.snek.com/",
+      "evidenceUrl": "https://treasury.sundae.fi/",
+      "titlePatterns": ["Snek Foundation", "Snek Labs", "\\bSnek\\b"],
+      "vendorPatterns": ["Snek"],
+      "catalystUsernames": ["snek"]
+    },
+    {
+      "id": "flowdesk",
+      "name": "Flowdesk",
+      "kind": "Company",
+      "website": "https://www.flowdesk.co/",
+      "evidenceUrl": "https://treasury.sundae.fi/",
+      "titlePatterns": ["\\bFlowdesk\\b"],
+      "vendorPatterns": ["Flowdesk"],
+      "catalystUsernames": []
+    },
+    {
+      "id": "se7en-labs",
+      "name": "Se7en Labs",
+      "kind": "Company",
+      "website": "https://cardanoscan.io/",
+      "evidenceUrl": "https://cardanoscan.io/",
+      "titlePatterns": ["Se7en Labs"],
+      "vendorPatterns": ["Se7en Labs"],
+      "catalystUsernames": []
+    },
+    {
+      "id": "iagon",
+      "name": "Iagon",
+      "kind": "Company",
+      "website": "https://iagon.com/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["\\bIagon\\b"],
+      "vendorPatterns": ["Iagon"],
+      "catalystUsernames": ["iagon"]
+    },
+    {
+      "id": "optim-finance",
+      "name": "Optim Finance",
+      "kind": "Protocol",
+      "website": "https://optim.finance/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["Optim Finance", "\\bOptim\\b.*Cardano"],
+      "vendorPatterns": ["Optim"],
+      "catalystUsernames": ["pipaw", "optimfinance"]
+    },
+    {
+      "id": "splash-spectrum",
+      "name": "Spectrum Labs / Splash Protocol",
+      "kind": "Protocol",
+      "cardanodefiSlug": "splash-protocol",
+      "website": "https://splash.trade/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["Spectrum Labs", "Spectrum Finance", "Splash Protocol"],
+      "vendorPatterns": ["Spectrum", "Splash"],
+      "catalystUsernames": ["spectrumlabs", "splash"]
+    },
+    {
+      "id": "zengate",
+      "name": "zenGate Global (Palmyra)",
+      "kind": "Company",
+      "website": "https://zengate.global/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["zenGate", "\\bPalmyra\\b"],
+      "vendorPatterns": ["zenGate"],
+      "catalystUsernames": ["zengate", "zengate global"]
+    },
+    {
+      "id": "atrium-lab",
+      "name": "Atrium Lab",
+      "kind": "Company",
+      "website": "https://atrium.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["Atrium Lab", "\\bAtrium\\b"],
+      "vendorPatterns": ["Atrium"],
+      "catalystUsernames": ["bigpey", "atrium"]
+    },
+    {
+      "id": "xerberus",
+      "name": "Xerberus",
+      "kind": "Company",
+      "website": "https://xerberus.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["\\bXerberus\\b"],
+      "vendorPatterns": ["Xerberus"],
+      "catalystUsernames": ["xersimp", "xerberus"]
+    },
+    {
+      "id": "rare-evo",
+      "name": "Rare Evo / Rare Network",
+      "kind": "Company",
+      "website": "https://rareevo.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["Rare Evo", "Rare Network"],
+      "vendorPatterns": ["Rare Evo"],
+      "catalystUsernames": ["rareevo"]
+    },
+    {
+      "id": "rosen-bridge",
+      "name": "Rosen Bridge",
+      "kind": "Protocol",
+      "website": "https://rosen.tech/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["Rosen Bridge"],
+      "vendorPatterns": ["Rosen Bridge"],
+      "catalystUsernames": ["rosenbridge"]
+    },
+    {
+      "id": "socious",
+      "name": "Socious",
+      "kind": "Company",
+      "website": "https://socious.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["\\bSocious\\b"],
+      "vendorPatterns": ["Socious"],
+      "catalystUsernames": ["seirayun", "socious"]
+    },
+    {
+      "id": "muesliswap",
+      "name": "MuesliSwap",
+      "kind": "Protocol",
+      "cardanodefiSlug": "muesliswap",
+      "website": "https://muesliswap.com/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["MuesliSwap"],
+      "vendorPatterns": ["MuesliSwap"],
+      "catalystUsernames": ["muesliswap"]
+    },
+    {
+      "id": "wolfram",
+      "name": "Wolfram Blockchain Labs",
+      "kind": "Company",
+      "website": "https://www.wolframblockchainlabs.com/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["Wolfram"],
+      "vendorPatterns": ["Wolfram"],
+      "catalystUsernames": ["wolfram.blockchain.labs"]
+    },
+    {
+      "id": "strica",
+      "name": "Strica (Cardanoscan / Typhon)",
+      "kind": "Company",
+      "website": "https://strica.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["\\bStrica\\b", "Cardanoscan", "Typhon Wallet"],
+      "vendorPatterns": ["Strica"],
+      "catalystUsernames": ["ashish.strica", "strica"]
+    },
+    {
+      "id": "newm",
+      "name": "NEWM",
+      "kind": "Company",
+      "website": "https://newm.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["\\bNEWM\\b"],
+      "vendorPatterns": ["NEWM"],
+      "catalystUsernames": ["projectnewm", "newm"]
+    },
+    {
+      "id": "maestro",
+      "name": "Go Maestro",
+      "kind": "Company",
+      "website": "https://www.gomaestro.org/",
+      "evidenceUrl": "https://treasury.sundae.fi/",
+      "titlePatterns": ["GO MAESTRO", "\\bMaestro\\b"],
+      "vendorPatterns": ["Maestro"],
+      "catalystUsernames": ["maestro", "gomaestro"]
+    },
+    {
+      "id": "zkfold",
+      "name": "zkFold",
+      "kind": "Company",
+      "website": "https://zkfold.io/",
+      "evidenceUrl": "https://treasury.sundae.fi/",
+      "titlePatterns": ["\\bzkFold\\b"],
+      "vendorPatterns": ["zkFold"],
+      "catalystUsernames": ["zkfold"]
+    },
+    {
+      "id": "lantr-scalus",
+      "name": "Lantr (Scalus)",
+      "kind": "Company",
+      "website": "https://scalus.org/",
+      "evidenceUrl": "https://treasury.sundae.fi/",
+      "titlePatterns": ["\\bLantr\\b", "\\bScalus\\b"],
+      "vendorPatterns": ["Lantr"],
+      "catalystUsernames": ["lantr", "scalus"]
+    },
+    {
+      "id": "nftcdn",
+      "name": "NFTCDN",
+      "kind": "Company",
+      "website": "https://nftcdn.io/",
+      "evidenceUrl": "https://treasury.sundae.fi/",
+      "titlePatterns": ["\\bNFTCDN\\b"],
+      "vendorPatterns": ["NFTCDN"],
+      "catalystUsernames": ["nftcdn"]
+    },
+    {
+      "id": "eryx",
+      "name": "Cooperativa de Trabajo Eryx",
+      "kind": "Company",
+      "website": "https://eryx.co/",
+      "evidenceUrl": "https://treasury.sundae.fi/",
+      "titlePatterns": ["\\bEryx\\b"],
+      "vendorPatterns": ["Eryx"],
+      "catalystUsernames": ["eryx"]
+    },
+    {
+      "id": "pycardano",
+      "name": "PyCardano (FAIR IO)",
+      "kind": "Company",
+      "website": "https://pycardano.readthedocs.io/",
+      "evidenceUrl": "https://treasury.sundae.fi/",
+      "titlePatterns": ["PyCardano"],
+      "vendorPatterns": ["PyCardano"],
+      "catalystUsernames": ["pycardano"]
+    },
+    {
+      "id": "opshin",
+      "name": "OpShin",
+      "kind": "Organisation",
+      "website": "https://opshin.dev/",
+      "evidenceUrl": "https://treasury.sundae.fi/",
+      "titlePatterns": ["\\bOpShin\\b"],
+      "vendorPatterns": ["OpShin"],
+      "catalystUsernames": ["opshin"]
+    },
+    {
+      "id": "adastat",
+      "name": "AdaStat",
+      "kind": "Company",
+      "website": "https://adastat.net/",
+      "evidenceUrl": "https://treasury.sundae.fi/",
+      "titlePatterns": ["AdaStat"],
+      "vendorPatterns": ["AdaStat"],
+      "catalystUsernames": ["adastat"]
+    },
+    {
+      "id": "bloxbean",
+      "name": "BloxBean (Yaci Store)",
+      "kind": "Company",
+      "website": "https://bloxbean.com/",
+      "evidenceUrl": "https://treasury.sundae.fi/",
+      "titlePatterns": ["BloxBean", "Yaci Store"],
+      "vendorPatterns": ["BloxBean"],
+      "catalystUsernames": ["bloxbean", "satya"]
+    },
+    {
+      "id": "vellum-labs",
+      "name": "Vellum Labs (Cexplorer)",
+      "kind": "Company",
+      "website": "https://cexplorer.io/",
+      "evidenceUrl": "https://treasury.sundae.fi/",
+      "titlePatterns": ["Vellum Labs", "\\bCexplorer\\b"],
+      "vendorPatterns": ["Vellum Labs"],
+      "catalystUsernames": ["vellumlabs", "cexplorer"]
+    },
+    {
+      "id": "supplyoneers",
+      "name": "Supplyoneers FZ-LLC",
+      "kind": "Company",
+      "website": "https://treasury.sundae.fi/",
+      "evidenceUrl": "https://treasury.sundae.fi/",
+      "titlePatterns": ["Supplyoneers"],
+      "vendorPatterns": ["Supplyoneers"],
+      "catalystUsernames": []
     },
     {
       "id": "minswap",
       "name": "Minswap Labs",
       "kind": "Protocol",
+      "cardanodefiSlug": "minswap",
       "website": "https://minswap.org/",
       "evidenceUrl": "https://minswap.org/",
       "titlePatterns": ["\\bMinswap\\b"],
@@ -195,6 +499,7 @@
       "id": "liqwid",
       "name": "Liqwid Labs",
       "kind": "Protocol",
+      "cardanodefiSlug": "liqwid",
       "website": "https://v2.liqwid.finance/",
       "evidenceUrl": "https://v2.liqwid.finance/",
       "titlePatterns": ["\\bLiqwid\\b"],
@@ -205,6 +510,7 @@
       "id": "fluidtokens",
       "name": "FluidTokens",
       "kind": "Protocol",
+      "cardanodefiSlug": "fluidtokens",
       "website": "https://fluidtokens.com/",
       "evidenceUrl": "https://fluidtokens.com/",
       "titlePatterns": ["FluidTokens", "Fluid Tokens"],
@@ -215,6 +521,7 @@
       "id": "indigo",
       "name": "Indigo Labs",
       "kind": "Protocol",
+      "cardanodefiSlug": "indigo",
       "website": "https://indigoprotocol.io/",
       "evidenceUrl": "https://indigoprotocol.io/",
       "titlePatterns": ["Indigo Protocol", "Indigo Labs"],
@@ -222,9 +529,21 @@
       "catalystUsernames": ["indigolabs", "indigo"]
     },
     {
+      "id": "wingriders",
+      "name": "WingRiders",
+      "kind": "Protocol",
+      "cardanodefiSlug": "wingriders",
+      "website": "https://www.wingriders.com/",
+      "evidenceUrl": "https://www.wingriders.com/",
+      "titlePatterns": ["WingRiders"],
+      "vendorPatterns": ["WingRiders"],
+      "catalystUsernames": ["wingriders"]
+    },
+    {
       "id": "anzens",
       "name": "Anzens / EMURGO",
       "kind": "Company",
+      "cardanodefiSlug": "usda",
       "website": "https://www.anzens.com/",
       "evidenceUrl": "https://www.anzens.com/",
       "titlePatterns": ["\\bAnzens\\b", "\\bEMURGO\\b"],
@@ -280,6 +599,298 @@
       "titlePatterns": ["\\bClarity DAO\\b", "\\bClarity Protocol\\b", "Clear Contracts"],
       "vendorPatterns": ["Clarity"],
       "catalystUsernames": ["clarity", "loganp"]
+    },
+    {
+      "id": "orcfax",
+      "name": "Orcfax",
+      "kind": "Protocol",
+      "website": "https://orcfax.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["\\bOrcfax\\b"],
+      "vendorPatterns": ["Orcfax"],
+      "catalystUsernames": ["orcfax"]
+    },
+    {
+      "id": "charli3",
+      "name": "Charli3",
+      "kind": "Protocol",
+      "website": "https://charli3.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["\\bCharli3\\b"],
+      "vendorPatterns": ["Charli3"],
+      "catalystUsernames": ["charli3"]
+    },
+    {
+      "id": "genius-yield",
+      "name": "Genius Yield",
+      "kind": "Protocol",
+      "website": "https://www.geniusyield.co/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["Genius Yield", "Genius X"],
+      "vendorPatterns": ["Genius Yield"],
+      "catalystUsernames": ["geniusyield"]
+    },
+    {
+      "id": "butane",
+      "name": "Butane Protocol",
+      "kind": "Protocol",
+      "website": "https://butane.dev/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["\\bButane\\b"],
+      "vendorPatterns": ["Butane"],
+      "catalystUsernames": ["butane"]
+    },
+    {
+      "id": "metera",
+      "name": "Metera Protocol",
+      "kind": "Protocol",
+      "website": "https://meteraprotocol.com/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["\\bMetera\\b"],
+      "vendorPatterns": ["Metera"],
+      "catalystUsernames": ["metera"]
+    },
+    {
+      "id": "jpg-store",
+      "name": "JPG Store",
+      "kind": "Company",
+      "website": "https://www.jpg.store/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["JPG Store", "jpg\\.store"],
+      "vendorPatterns": ["JPG Store"],
+      "catalystUsernames": ["jpgstore"]
+    },
+    {
+      "id": "book-io",
+      "name": "Book.io / STUFF.io",
+      "kind": "Company",
+      "website": "https://book.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["Book\\.io", "STUFF\\.io"],
+      "vendorPatterns": ["Book.io"],
+      "catalystUsernames": ["bookio"]
+    },
+    {
+      "id": "dexhunter",
+      "name": "DexHunter",
+      "kind": "Company",
+      "website": "https://www.dexhunter.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["DexHunter"],
+      "vendorPatterns": ["DexHunter"],
+      "catalystUsernames": ["dexhunter"]
+    },
+    {
+      "id": "taptools",
+      "name": "TapTools",
+      "kind": "Company",
+      "website": "https://www.taptools.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["TapTools"],
+      "vendorPatterns": ["TapTools"],
+      "catalystUsernames": ["taptools"]
+    },
+    {
+      "id": "blockfrost",
+      "name": "Five Binaries (Blockfrost)",
+      "kind": "Company",
+      "website": "https://blockfrost.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["Blockfrost", "Five Binaries"],
+      "vendorPatterns": ["Blockfrost", "Five Binaries"],
+      "catalystUsernames": ["blockfrost", "fivebinaries"]
+    },
+    {
+      "id": "koios",
+      "name": "Koios / Guild Operators",
+      "kind": "DAO / Collective",
+      "website": "https://www.koios.rest/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["\\bKoios\\b", "Guild Operators"],
+      "vendorPatterns": ["Koios"],
+      "catalystUsernames": ["koios", "rdlrt"]
+    },
+    {
+      "id": "vespr",
+      "name": "VESPR Wallet",
+      "kind": "Company",
+      "website": "https://vespr.xyz/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["\\bVESPR\\b"],
+      "vendorPatterns": ["VESPR"],
+      "catalystUsernames": ["vespr"]
+    },
+    {
+      "id": "gero-wallet",
+      "name": "Gero Wallet",
+      "kind": "Company",
+      "website": "https://gerowallet.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["GeroWallet", "Gero Wallet"],
+      "vendorPatterns": ["Gero"],
+      "catalystUsernames": ["gerowallet"]
+    },
+    {
+      "id": "vyfinance",
+      "name": "VyFinance",
+      "kind": "Protocol",
+      "cardanodefiSlug": "vyfinance",
+      "website": "https://vyfi.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["VyFinance", "\\bVyFi\\b"],
+      "vendorPatterns": ["VyFinance"],
+      "catalystUsernames": ["vyfinance"]
+    },
+    {
+      "id": "lenfi",
+      "name": "Lenfi (Aada)",
+      "kind": "Protocol",
+      "cardanodefiSlug": "lenfi",
+      "website": "https://lenfi.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["\\bLenfi\\b", "\\bAada Finance\\b"],
+      "vendorPatterns": ["Lenfi"],
+      "catalystUsernames": ["lenfi", "aada"]
+    },
+    {
+      "id": "encoin",
+      "name": "ENCOINS",
+      "kind": "Protocol",
+      "website": "https://encoins.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["\\bENCOINS\\b"],
+      "vendorPatterns": ["ENCOINS"],
+      "catalystUsernames": ["encoins"]
+    },
+    {
+      "id": "ada-handle",
+      "name": "ADA Handle (Kora Labs)",
+      "kind": "Company",
+      "website": "https://adahandle.com/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["ADA Handle", "Kora Labs"],
+      "vendorPatterns": ["ADA Handle", "Kora Labs"],
+      "catalystUsernames": ["adahandle", "koralabs"]
+    },
+    {
+      "id": "anvil",
+      "name": "Ada Anvil",
+      "kind": "Company",
+      "website": "https://ada-anvil.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["Ada Anvil", "\\bAnvil\\b.*Cardano"],
+      "vendorPatterns": ["Ada Anvil"],
+      "catalystUsernames": ["adaanvil", "anvil"]
+    },
+    {
+      "id": "snapbrillia",
+      "name": "Snapbrillia",
+      "kind": "Company",
+      "website": "https://snapbrillia.com/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["Snapbrillia"],
+      "vendorPatterns": ["Snapbrillia"],
+      "catalystUsernames": ["snapbrillia"]
+    },
+    {
+      "id": "wada",
+      "name": "WADA",
+      "kind": "Organisation",
+      "website": "https://www.wada.org/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["\\bWADA\\b"],
+      "vendorPatterns": ["WADA"],
+      "catalystUsernames": ["wada"]
+    },
+    {
+      "id": "photrek",
+      "name": "Photrek",
+      "kind": "Company",
+      "website": "https://photrek.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["\\bPhotrek\\b"],
+      "vendorPatterns": ["Photrek"],
+      "catalystUsernames": ["photrek"]
+    },
+    {
+      "id": "emurgo-cardano-spot",
+      "name": "Cardano Spot",
+      "kind": "Company",
+      "website": "https://cardanospot.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["Cardano Spot"],
+      "vendorPatterns": ["Cardano Spot"],
+      "catalystUsernames": ["cardanospot"]
+    },
+    {
+      "id": "world-mobile",
+      "name": "World Mobile",
+      "kind": "Company",
+      "website": "https://worldmobile.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["World Mobile"],
+      "vendorPatterns": ["World Mobile"],
+      "catalystUsernames": ["worldmobile"]
+    },
+    {
+      "id": "cornucopias",
+      "name": "Cornucopias",
+      "kind": "Company",
+      "website": "https://cornucopias.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["Cornucopias"],
+      "vendorPatterns": ["Cornucopias"],
+      "catalystUsernames": ["cornucopias"]
+    },
+    {
+      "id": "aiken",
+      "name": "Aiken",
+      "kind": "Organisation",
+      "website": "https://aiken-lang.org/",
+      "evidenceUrl": "https://aiken-lang.org/",
+      "titlePatterns": ["\\bAiken\\b.*smart contract", "^Aiken\\b"],
+      "vendorPatterns": ["Aiken"],
+      "catalystUsernames": ["aiken"]
+    },
+    {
+      "id": "bodega",
+      "name": "Bodega Market",
+      "kind": "Protocol",
+      "website": "https://bodegamarket.io/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["Bodega Market", "\\bBodega\\b"],
+      "vendorPatterns": ["Bodega"],
+      "catalystUsernames": ["bodega"]
+    },
+    {
+      "id": "cardano-cube",
+      "name": "CardanoCube",
+      "kind": "Company",
+      "website": "https://www.cardanocube.com/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["CardanoCube"],
+      "vendorPatterns": ["CardanoCube"],
+      "catalystUsernames": ["cardanocube"]
+    },
+    {
+      "id": "catalyst-swarm",
+      "name": "Catalyst Swarm",
+      "kind": "DAO / Collective",
+      "website": "https://catalystswarm.com/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["Catalyst Swarm"],
+      "vendorPatterns": ["Catalyst Swarm"],
+      "catalystUsernames": ["catalystswarm", "felixweber"]
+    },
+    {
+      "id": "sustainable-ada",
+      "name": "Sustainable ADA",
+      "kind": "Organisation",
+      "website": "https://sustainableada.com/",
+      "evidenceUrl": "https://projectcatalyst.io/",
+      "titlePatterns": ["Sustainable ADA"],
+      "vendorPatterns": ["Sustainable ADA"],
+      "catalystUsernames": ["sustainableada", "raz"]
     }
   ]
 }
