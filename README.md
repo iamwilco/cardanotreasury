@@ -1,6 +1,6 @@
 # treasury.cardanodefi.io
 
-Open-source, verifiable public record of Cardano Treasury funding — unifying **CIP-1694 on-chain Treasury Withdrawals**, **Intersect / Sundae Labs on-chain Vendor Contracts & milestone disbursements**, and **Project Catalyst funded proposals & milestones (Fund 9 – Pilot 2026)** with full **People, Entity, and Proposal search**.
+Open-source, verifiable public record of Cardano Treasury funding — unifying **CIP-1694 on-chain Treasury Withdrawals**, **Intersect / Sundae Labs on-chain Vendor Contracts & milestone disbursements**, and **Project Catalyst funded proposals & milestones (Fund 2 – Pilot 2026)** with full **People, Entity, and Proposal search**.
 
 Every displayed total reconciles line-by-line to its exact underlying proposals and public source links. Zero npm runtime dependencies, zero API keys, MIT-licensed code.
 
@@ -8,7 +8,11 @@ Every displayed total reconciles line-by-line to its exact underlying proposals 
 
 Press **⌘K** or **Ctrl+K** to find a name, proposal, address or vendor code. Choose a result to inspect it. Browser Back and Forward move between connected records while preserving the table. Select a headline figure to copy the full value with its source, or use **PNG** to download a summary.
 
-The proposal explorer lists funded records. Search also finds pending treasury withdrawals, which are excluded from enacted totals. In Catalyst, **Completed** filters by published status. **Counted complete** matches the fund totals, which also include projects with recorded milestone completion or full distribution.
+The proposal explorer defaults to funded records. Choose **CIP-1694** to inspect active actions and final votes on expired or dropped requests. Those records are searchable and excluded from all funded totals. Entity profiles with an audited protocol mapping link to live markets on cardanodefi.io.
+
+In **Project Catalyst**, select a fund to inspect individual projects, milestones, activity dates and available reports. Stalled projects have at least six months without recorded activity and remain part of the active count. Fund completion uses all projects in the fund. Person and entity delivery rates use only resolved projects, calculated as completed ÷ (completed + cancelled).
+
+Inspect the treasury history on **Overview** and monthly disbursements on **Intersect contracts** with the pointer or arrow keys. Press Enter to copy the selected value with its source, or select the chart’s **PNG** button for a 2400 × 1350 image. The **Changelog** reads directly from [config/changelog.json](config/changelog.json).
 
 ## Architecture
 
@@ -26,7 +30,7 @@ node scripts/dev-server.mjs
 
 Open `http://127.0.0.1:8000/`. The frontend loads both snapshots locally as a matching pair. No build step is required.
 
-Run `node --test scripts/test-frontend.mjs` to check the search index, itemized profile amounts, author roles, quarters and fund totals against the bundled data.
+Run `node scripts/validate-data.mjs && node --test scripts/test-frontend.mjs` to check snapshot integrity, the changelog, search, funding isolation, profile totals, delivery rates and historical series.
 
 To rebuild and validate the datasets:
 

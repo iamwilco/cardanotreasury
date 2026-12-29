@@ -16,6 +16,7 @@ const paths = {
   chain:'M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2',
   out:'M6 18 18 6M7 6h11v11',
   menu:'M3 6h18M3 12h18M3 18h18',
+  changelog:'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2',
   overview:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   rails:'m2 7 10-5 10 5-10 5z M2 12l10 5 10-5M2 17l10 5 10-5',
   contracts:'M5 21V3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2z M9 10h6M9 14h4',
@@ -46,14 +47,19 @@ const price = 'https://coins.llama.fi/prices/current/coingecko:cardano'
 export const definitions = {
   snapshot: ['Data sources', 'This snapshot joins public records by proposal, author and vendor IDs. The pipeline checks the itemized amounts before publishing. Each provider may update on a different schedule.',
     [site + '/data/treasury.json', directory, koios + 'tip', withdrawals, sundae, milestones, catalyst, github + '/blob/main/scripts/build-data.mjs']],
-  balance: ['Treasury balance', 'ADA held by the Cardano treasury at the latest recorded epoch. The dollar estimate uses the ADA price at the time of the snapshot.', [koios + 'totals?order=epoch_no.desc&limit=2', price]],
+  balance: ['Treasury balance', 'ADA held by the Cardano treasury at the latest recorded epoch. The dollar estimate uses the ADA price at the time of the snapshot.', [koios + 'totals?order=epoch_no.desc&limit=74', price]],
+  history: ['Treasury balance · 1 year', 'Each point shows the on-chain treasury balance for one epoch. The one-year change compares the first and last balances shown. Use the arrow keys to inspect epochs and Enter to copy the selected figure.', [koios + 'totals?order=epoch_no.desc&limit=74']],
+  monthly: ['Monthly disbursements', 'Each bar shows ADA withdrawn from Intersect contracts in that month. The count is the number of milestones paid. Monthly and contract amounts are rounded independently to whole ADA. Use the arrow keys to inspect months and Enter to copy.', [sundae, 'https://treasury.sundae.fi/']],
+  votes: ['Governance votes', 'DRep Yes is the share of voting power in support. CC Yes / No counts Constitutional Committee votes cast. The threshold note marks at least 67% DRep support with a committee No vote and insufficient committee approval. Votes are final for expired or dropped actions. A dash means no value is available or no ADA was requested.', [site + '/data/treasury.json', koios + 'proposal_voting_summary']],
   price: ['ADA price', 'The estimated value of one ADA in US dollars at the time of the snapshot.', [price]],
   cip1694: ['CIP-1694 withdrawals', 'An enacted withdrawal authorizes a transfer from the treasury. Final spending requires separate evidence. Each quarter groups actions by enactment date and excludes pending requests.', [withdrawals, koios + 'account_info']],
   intersect: ['Intersect contracts', 'Vendors withdraw funds as they meet contract milestones. Enacted CIP-1694 withdrawals fund these contracts, so counting both would count the same money twice. The remaining amount excludes cancelled commitments.', [sundae, 'https://treasury.sundae.fi/']],
-  catalyst: ['Project Catalyst', 'Awards are project budgets. Distributed funds are payments recorded in the milestone module. The ledger counts a project as complete if the milestone tracker or project page records completion, or the full budget has been distributed. The published project status may differ. Fund 9 uses USD and later funds use ADA.', [milestones, catalyst]],
+  catalyst: ['Project Catalyst', 'Awards are project budgets. Distributed funds are recorded payments. Completion follows published project status. Funds 2–9 use USD and later funds use ADA. Fund completion shows completed projects as a share of all projects in that fund.', [milestones, catalyst]],
+  delivery: ['Catalyst delivery', 'Completion rate = Completed ÷ (Completed + Cancelled). Active projects are excluded, including stalled projects. A dash means there are no resolved grants. Counts cover the whole team’s Catalyst projects. Close-out reports count records flagged by the source, even if a link is unavailable.', [directory, milestones, catalyst]],
+  poa: ['Proof of Achievement', 'PoA milestones show signed-off milestones against the planned total. Completed projects count all planned milestones. Last activity uses the latest recorded sign-off, completion or start date. Stalled projects are active with at least six months without recorded activity. Funds 2–8 have archive dates only and no milestone tracking.', [milestones, catalyst, directory]],
   entities: ['Funded entities', 'A direct authorization names one mapped entity. A shared authorization shows the full action for each linked entity. Never sum shared amounts across entities. Public evidence connects names to proposals.', [directory, github + '/blob/main/config/entities.json']],
   people: ['People and roles', 'The first listed author or submitter counts as lead or solo. Others count as co-proposers. Amounts cover whole projects and do not measure personal income. Completed counts refer to Catalyst projects.', [directory, catalyst, withdrawals]],
-  proposals: ['Proposal explorer', 'Each row is an enacted withdrawal, a vendor contract or a Catalyst award. Intersect uses money authorized through CIP-1694. Compare these records separately. A dash means a payment figure does not apply or is unavailable. For Catalyst, “Counted complete” includes full distributions and recorded milestone completions even if the project page lists a different status.', [directory, withdrawals, sundae, milestones]]
+  proposals: ['Proposal explorer', 'The funded ledger includes enacted withdrawals, vendor contracts and Catalyst awards. Intersect uses money authorized through CIP-1694. Compare these records separately. The CIP-1694 tabs also show active and expired or dropped actions, excluded from all funded totals.', [directory, withdrawals, sundae, milestones]]
 }
 
 export function link(raw, label) {
@@ -68,18 +74,16 @@ export function link(raw, label) {
 }
 
 export function proofLinks(p) {
-  const primary = {cip1694: 'Cardanoscan', intersect: 'Sundae', catalyst: 'Milestones'}[p.rail]
+  const primary = {cip1694: 'Cardanoscan', intersect: 'Sundae',
+    catalyst: p.sourceUrl?.includes('milestones.projectcatalyst.io') ? 'Milestones' : 'Project'}[p.rail]
   // The pipeline can supply a fallback project page or multiple report URLs.
-  const extra = (p.reportUrl || '').trim().split(/\s+/).map(url => {
-    if (!url || url === p.sourceUrl) return ''
-    let label = {cip1694: 'Metadata', intersect: 'Contract', catalyst: 'Close-out report'}[p.rail]
-    if (p.rail === 'catalyst') {
-      if (/^https:\/\/((app\.)?projectcatalyst\.io|cardano\.ideascale\.com)\//i.test(url)) label = 'Project'
-      if (url.startsWith('https://www.youtube.com/')) label = 'Video'
-    }
+  const extra = (p.reportUrl || '').trim().split(/\s+/).map((url, i) => {
+    if (!url || (url === p.sourceUrl && !p.hasCloseoutReport)) return ''
+    const label = {cip1694: 'Metadata', intersect: 'Contract',
+      catalyst: !p.hasCloseoutReport ? 'Project' : i ? 'Video' : 'Close-out report'}[p.rail]
     return link(url, label)
   }).join('')
-  const missing = p.rail === 'catalyst' && p.completed && !extra && p.reportUrl !== p.sourceUrl
+  const missing = p.hasCloseoutReport && !extra
   return `<div class="proof">${link(p.sourceUrl, primary)}${extra}${missing ? '<small>Report unavailable</small>' : ''}</div>`
 }
 
@@ -100,14 +104,30 @@ export function amount(label, n, source, currency = 'ADA', short = false) {
   return figure(label, money(n, currency), source, short ? compact(n, currency) : money(n, currency))
 }
 
-export function status({status: word, completed}) {
+export function status({status: word, stalledMonths}) {
   const [tone, symbol] = ({
     Completed: ['up', '✓'], Cancelled: ['down', '×'], 'Closed (partial/cancelled)': ['warning', '◩'],
-    Enacted: ['blue', '✓'], 'In progress': ['blue', '◐'], Active: ['blue', '●']
+    Enacted: ['blue', '✓'], 'In progress': ['blue', '◐'], Active: ['blue', '●'],
+    Expired: ['muted', '○'], Dropped: ['muted', '×']
   })[word] || ['muted', '○']
-  const counted = completed && word !== 'Completed' ? '<small class="up">✓ Counted complete</small>' : ''
-  return `<span class="status ${tone}">${symbol} ${esc(word)}</span>${counted}`
+  const stalled = stalledMonths >= 6 ? `<small class="warning">△ Stalled · ${stalledMonths}m</small>` : ''
+  return `<span class="status ${tone}">${symbol} ${esc(word)}</span>${stalled}`
 }
+
+export function delivery(profile, short = false) {
+  const m = profile.catalyst || profile
+  const counts = `${m.completedCount} done / ${m.cancelledCount} cancelled`
+  const display = short ? m.completedCount + ' / ' + m.cancelledCount : counts
+  if (m.completionRatePct == null) return '<span class="muted">— · ' + display + '</span>'
+  const rate = fmt(m.completionRatePct, 1) + '%'
+  return figure(profile.name + ' · Catalyst delivery', rate + ' · ' + counts, 'delivery', rate) +
+    `<span class="delivery-counts"> · ${display}</span>`
+}
+
+export const poa = p => p.milestonesTotal ? (p.milestonesDone ?? '—') + ' / ' + p.milestonesTotal : '—'
+export const drepVote = p => p.votes?.drepYesPct == null ? '—' : fmt(p.votes.drepYesPct, 2) + '%'
+export const ccVotes = p => (p.votes?.ccYesCast ?? '—') + ' / ' + (p.votes?.ccNoCast ?? '—')
+export const voteNote = p => p.drepPassedThreshold && p.ccRejected ? '<small>DRep ≥67% · CC No</small>' : ''
 
 export const pngButton = `<button class="png" data-png title="Download share card" aria-label="Download PNG share card">${icon('download')} PNG</button>`
 

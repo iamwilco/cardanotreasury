@@ -1,5 +1,5 @@
 import {itemize, railNames, roleFor} from './model.mjs'
-import {amount, esc, fmt, icon, info, inspect, link, money, pngButton, progress, proofLinks, status} from './ui.js'
+import {amount, ccVotes, delivery, drepVote, esc, figure, fmt, icon, info, inspect, link, money, pngButton, poa, progress, proofLinks, status, voteNote} from './ui.js'
 
 const item = (name, value) => `<div class="row"><span>${name}</span><div>${value}</div></div>`
 const groupLabels = {
@@ -21,8 +21,7 @@ function connections(model, ids, type, proposalId) {
 
 function overviewTotals(profile, groups, person) {
   const count = person ? `<div class="roles">
-    <span><b>${profile.soloOrLeadCount}</b> Lead / solo</span><span><b>${profile.coProposerCount}</b> Co-proposer</span>
-    <span><b>${profile.completedCount}</b> Completed</span></div>` : ''
+    <span><b>${profile.soloOrLeadCount}</b> Lead / solo</span><span><b>${profile.coProposerCount}</b> Co-proposer</span></div>` : ''
   const lines = groups.map(g => {
     const name = groupLabels[g.key]
     const prefix = (person ? 'Team projects · ' : '') + profile.name + ' · ' + name
@@ -62,10 +61,23 @@ function ledgerGroup(g, person) {
   </section>`
 }
 
+function trackRecord(profile) {
+  const m = profile.catalyst || profile
+  const count = (name, value) => figure(profile.name + ' · Catalyst ' + name, fmt(value), 'delivery')
+  return `<section class="delivery"><h3>Catalyst delivery ${info('delivery')}</h3>
+    ${item('Completion rate', delivery(profile))}
+    ${item('Active', count('active', m.activeCount))}
+    ${item('Of which stalled (≥6m)', count('stalled', m.stalledCount))}
+    ${item('Close-out reports', count('close-out reports', m.closeoutReportCount))}
+  </section>`
+}
+
 function profileDetails(model, profile, person) {
   const groups = itemize(model, profile)
-  const links = person ? '' : `<div class="links">${link(profile.website, 'Website')}${link(profile.evidenceUrl, 'Mapping evidence')}</div>`
-  return links + attribution(groups, person) + overviewTotals(profile, groups, person) +
+  const markets = !person && profile.cardanodefiSlug ?
+    link('https://www.cardanodefi.io/?inspect=' + encodeURIComponent(profile.cardanodefiSlug), 'Inspect live TVL & markets on cardanodefi.io') : ''
+  const links = person ? '' : `<div class="links">${link(profile.website, 'Website')}${link(profile.evidenceUrl, 'Mapping evidence')}${markets}</div>`
+  return links + attribution(groups, person) + overviewTotals(profile, groups, person) + trackRecord(profile) +
     groups.map(g => ledgerGroup(g, person && profile)).join('') +
     (person ? connections(model, profile.entityIds, 'entity') : connections(model, profile.peopleIds, 'person'))
 }
@@ -76,9 +88,20 @@ function address(label, code, value = '') {
     <button data-address="${esc(code)}" title="Find proposals for this address">${esc(code)} ${icon('search')}</button></div>`
 }
 
+function sourced(p, label, value) {
+  return value === '—' ? value : figure(p.title + ' · ' + label, value, p.sourceUrl)
+}
+
 function actionInfo(model, p) {
   const action = model.actions.get(p.id)
-  if (!action) return item('Expires', 'Epoch ' + p.expirationEpoch) + address('Requested recipient', p.recipientStake)
+  if (p.stage) {
+    const final = p.stage === 'expired' ? 'Final ' : ''
+    return (p.expirationEpoch ? item('Expires', 'Epoch ' + p.expirationEpoch) : '') +
+      item(final + 'DRep Yes', sourced(p, final + 'DRep Yes', drepVote(p)) + voteNote(p)) +
+      item(final + 'CC Yes / No', sourced(p, final + 'CC Yes / No', ccVotes(p))) +
+      (p.authors.length ? item('Authors', esc(p.authors.join(', '))) : '') +
+      address('Requested recipient', p.recipientStake)
+  }
   return item('Enacted', esc(action.date)) +
     (p.administeredByIntersect ? item('Administrator', 'Intersect') : '') +
     action.recipients.map(r => address('Recipient stake address', r.stakeAddress, money(r.ada))).join('')
@@ -96,28 +119,28 @@ function contractInfo(c) {
 function catalystInfo(p) {
   return item('Challenge', esc(p.challenge)) + item('Project ID', esc(p.id.slice(4))) +
     (p.date ? item('Start date', esc(p.date)) : '') +
-    item('Planned milestones', p.milestonesTotal) +
-    (p.completed && p.status !== 'Completed' ?
-      '<p>The ledger counts this project as complete based on the milestone record or full distribution. Its published status differs.</p>' : '')
+    item('PoA milestones ' + info('poa'), sourced(p, 'PoA milestones', poa(p))) +
+    item('Last activity', sourced(p, 'Last activity', p.lastActivityDate || '—'))
 }
 
 function proposalDetails(model, p) {
-  const pending = p.status === 'Proposed'
+  const requested = p.stage != null
   const note = {
-    cip1694: pending ? 'This request is still pending and excluded from enacted totals.' :
+    cip1694: requested ? 'This action is excluded from enacted withdrawals and all funding totals.' :
       'Enactment authorizes a withdrawal. The amount does not prove final spending.',
     intersect: 'CIP-1694 withdrawals fund this contract. Counting both stages would count the same money twice.',
     catalyst: 'Figures cover the whole project. The milestone tracker records how much has been distributed to date.'
   }[p.rail]
-  const label = pending ? 'Requested' : stages[p.rail]
+  const label = requested ? 'Requested' : stages[p.rail]
+  const value = requested ? p.ada : p.awarded
   const detail = p.rail === 'cip1694' ? actionInfo(model, p) :
     p.rail === 'intersect' ? contractInfo(model.contracts.get(p.id)) : catalystInfo(p)
   const team = p.peopleIds.length > 1 ? '<p>Roles follow source order. Team amounts do not establish individual payments.</p>' : ''
   return `${proofLinks(p)}<p>${note}</p>
     <section>
-      <h3>${esc(p.period)} ${info(p.rail)}</h3>
+      <h3>${esc(p.period)} ${info(requested ? 'votes' : p.rail)}</h3>
       ${item('Status', status(p))}
-      ${item(label, amount(p.title + ' · ' + label, pending ? p.ada : p.awarded, p.sourceUrl, p.currency))}
+      ${item(label, value == null ? 'No ADA request' : amount(p.title + ' · ' + label, value, p.sourceUrl, p.currency))}
       ${p.disbursed == null ? '' : item(payments[p.rail], amount(p.title + ' · ' + payments[p.rail], p.disbursed, p.sourceUrl, p.currency))}
       ${detail}
     </section>

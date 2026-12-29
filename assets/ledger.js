@@ -1,4 +1,5 @@
-import {buildLedger, completionFilter, railNames} from './model.mjs'
+import {buildLedger, loadChangelog, railNames} from './model.mjs'
+import {bindCharts} from './charts.js'
 import {$, definitions, esc, figure, fmt, icon, link, site, stamp} from './ui.js'
 import {initialFilters, pages, renderView, results} from './views.js'
 import {drawer} from './inspect.js'
@@ -48,7 +49,7 @@ function navItem(key) {
 
 function updateNav() {
   const active = state.view === 'proposals' && state.filters.group === 'cip1694' ? 'cip1694' : state.view
-  const dock = active === 'overview' ? active : rails.includes(active) ? 'rails' : 'directory'
+  const dock = active === 'changelog' ? 'menu' : active === 'overview' ? active : rails.includes(active) ? 'rails' : 'directory'
   for (const el of document.querySelectorAll('[data-nav]')) {
     if (el.dataset.nav === (el.closest('#dock') ? dock : active)) el.setAttribute('aria-current', 'page')
     else el.removeAttribute('aria-current')
@@ -57,7 +58,7 @@ function updateNav() {
 
 function header() {
   $('#views').innerHTML = navigation(['overview', 'search']) + navigation(directory, 'Directory') +
-    navigation(rails, 'Funding rails') + navigation(['sources', 'defi'])
+    navigation(rails, 'Funding rails') + navigation(['sources', 'changelog', 'defi'])
   $('#dock').innerHTML = ['overview', 'search', 'directory', 'rails', 'menu'].map(navItem).join('')
   const {macro, generatedAt} = model.treasury
   const price = macro.adaPriceUsd ? 'ADA ' + figure('ADA price', '$' + macro.adaPriceUsd, 'price', '$' + fmt(macro.adaPriceUsd, 4)) : ''
@@ -85,7 +86,7 @@ function showInfo(key) {
 function showMenu(key) {
   const theme = `<button data-theme-action>${$('#theme').innerHTML}${$('#theme').title}</button>`
   const contents = key === 'directory' ? navigation(directory) : key === 'rails' ? navigation(rails) :
-    navigation(['sources', 'defi']) + theme
+    navigation(['sources', 'changelog', 'defi']) + theme
   openSheet(names[key], contents, true)
   updateNav()
 }
@@ -124,7 +125,12 @@ function path(s) {
     if (Object.hasOwn(railNames, f.group)) query.set('rail', f.group)
     if (f.fund) query.set('fund', f.fund)
     if (f.quarter) query.set('quarter', f.quarter)
-    if (f.status === completionFilter) query.set('completed', '1')
+    if (f.status === 'Completed') query.set('completed', '1')
+    if (f.group === 'cip1694' && f.stage !== 'enacted') query.set('stage', f.stage)
+  }
+  if (s.view === 'catalyst' && f.group !== 'funds') {
+    query.set('group', f.group)
+    if (f.fund) query.set('fund', f.fund)
   }
   if (s.key) query.set('inspect', s.key)
   return '/' + (query.size ? '?' + query.toString().replaceAll('%3A', ':') : '') + '#' + s.view
@@ -134,6 +140,11 @@ function save() {
   state.y = window.scrollY
   state.top = panel.scrollTop
   history.replaceState(state, '', path(state))
+}
+
+function render() {
+  main.innerHTML = renderView(model, state.view, state.filters)
+  bindCharts(main, model.treasury)
 }
 
 function show(next, redraw = false) {
@@ -146,7 +157,7 @@ function show(next, redraw = false) {
   const {view, key, depth, filters} = state
   if (!key) panel.close()
   if (redraw || previous?.view !== view || JSON.stringify(previous?.filters) !== JSON.stringify(filters)) {
-    main.innerHTML = renderView(model, view, filters)
+    render()
     if (previous && !key) main.focus({preventScroll: true})
   }
   updateNav()
@@ -191,7 +202,7 @@ function restore() {
 
 function refresh(full = false) {
   const {view, filters} = state
-  if (full) main.innerHTML = renderView(model, view, filters)
+  if (full) render()
   else $('#ledger-results').innerHTML = results(model, view, filters)
   updateNav()
   save()
@@ -201,10 +212,9 @@ function filter(input) {
   const f = state.filters
   f[input.dataset.filter] = input.value
   f.page = 0
-  if (input.dataset.filter === 'fund' && input.value) {
+  if (state.view === 'proposals' && input.dataset.filter === 'fund' && input.value) {
     f.group = 'catalyst'
-    const validStatus = f.status === completionFilter ||
-      model.directory.proposals.some(p => p.rail === 'catalyst' && p.status === f.status)
+    const validStatus = model.directory.proposals.some(p => p.rail === 'catalyst' && p.status === f.status)
     if (!validStatus) f.status = ''
     refresh(true)
     $('[data-filter=fund]').focus({preventScroll: true})
@@ -258,18 +268,29 @@ function onClick(event) {
   if ('permalink' in d) return copy(site + path(state), 'Link copied')
   if (d.copy) return copy(citation(d, model.treasury.generatedAt, path(state)), 'Copied with source')
   if ('png' in d) {
-    exportCard(model, state.view, state.key).catch(() => toast('Could not export this PNG. Please retry.'))
+    const chart = button.closest('[data-chart]')?.dataset
+    exportCard(model, state.view, state.key, chart).catch(() => toast('Could not export this PNG. Please retry.'))
     return
   }
   const f = state.filters
-  if ('reset' in d || d.group) {
-    state.filters = initialFilters(state.view)
-    if (d.group) {
-      state.filters.group = d.group
+  if ('reset' in d || d.group || d.stage) {
+    const params = new URLSearchParams()
+    if (d.stage) {
+      params.set('rail', 'cip1694')
+      params.set('stage', d.stage)
+    }
+    if (state.view === 'catalyst' && d.group) {
+      params.set('group', d.group)
+      params.set('fund', f.fund)
+    }
+    state.filters = initialFilters(state.view, params)
+    if ((d.group || d.stage) && d.group !== 'funds') {
+      if (d.group) state.filters.group = d.group
       state.filters.query = f.query
     }
     refresh(true)
-    main.querySelector(d.group ? '[data-group="' + d.group + '"]' : 'input')?.focus({preventScroll: true})
+    const focus = d.stage ? '[data-stage="' + d.stage + '"]' : d.group ? '[data-group="' + d.group + '"]' : 'input'
+    main.querySelector(focus)?.focus({preventScroll: true})
   } else if (d.sort) {
     const mobile = button.closest('.mobile-sort')
     f.desc = f.sort === d.sort ? !f.desc : !['name', 'title', 'source', 'status', 'id'].includes(d.sort)
@@ -292,7 +313,11 @@ async function read(file) {
 
 async function start() {
   try {
-    model = buildLedger(...await Promise.all([read('treasury'), read('directory')]))
+    const [treasury, directory, changelog] = await Promise.all([
+      read('treasury'), read('directory'), loadChangelog().catch(() => null)
+    ])
+    model = buildLedger(treasury, directory)
+    model.changelog = changelog
   } catch {
     main.innerHTML = '<h1>Snapshot unavailable</h1><p>Both data files must load and share the same timestamp. <button data-retry>Try again</button></p>'
     $('[data-retry]').addEventListener('click', () => location.reload())
@@ -306,10 +331,10 @@ async function start() {
   main.addEventListener('change', e => { if (e.target.matches('select[data-filter]')) filter(e.target) })
   panel.addEventListener('cancel', e => { e.preventDefault(); dismiss() })
   window.addEventListener('popstate', event => {
-    if (event.state?.view) show(event.state)
+    if (event.state?.filters?.stage) show(event.state)
     else restore()
   })
-  if (history.state?.view) show(history.state)
+  if (history.state?.filters?.stage) show(history.state)
   else restore()
 }
 

@@ -1,5 +1,6 @@
 import {itemize, railNames} from './model.mjs'
-import {definitions, fmt, money, site, stamp} from './ui.js'
+import {ccVotes, definitions, drepVote, fmt, money, poa, site, stamp} from './ui.js'
+import {geometry, series} from './charts.js'
 
 export function citation(data, date, path) {
   const url = definitions[data.source]?.[2][0] || data.source
@@ -10,12 +11,16 @@ function recordCard(model, hit) {
   const {row: r, title, group} = hit
   if (r.rail) {
     const action = r.rail === 'cip1694'
-    const stage = r.status === 'Proposed' ? 'Requested' : action ? 'Authorized' : r.rail === 'intersect' ? 'Contracted' : 'Awarded'
-    const rows = [[stage, money(r.awarded ?? r.ada, r.currency)]]
+    const stage = r.stage ? 'Requested' : action ? 'Authorized' : r.rail === 'intersect' ? 'Contracted' : 'Awarded'
+    const value = r.stage ? r.ada : r.awarded
+    const rows = [[stage, value == null ? 'No ADA request' : money(value, r.currency)]]
     if (r.disbursed != null) rows.push([r.rail === 'intersect' ? 'Disbursed' : 'Distributed', money(r.disbursed, r.currency)])
     rows.push(['Status', r.status], ['Period', r.period])
+    if (r.stage) rows.push(['DRep Yes', drepVote(r)], ['CC Yes / No', ccVotes(r)])
+    if (r.rail === 'catalyst') rows.push(['PoA milestones', poa(r)], ['Last activity', r.lastActivityDate || '—'])
     return {title: railNames[r.rail], value: title, rows, source: new URL(r.sourceUrl).hostname,
-      note: action ? 'Authorization and final spending are separate stages.' : r.rail === 'intersect' ?
+      note: r.stage ? 'Excluded from enacted withdrawals and funding totals.' :
+        action ? 'Authorization and final spending are separate stages.' : r.rail === 'intersect' ?
         'CIP-1694 withdrawals fund these contracts.' : 'Figures cover the whole project.'}
   }
   const person = group === 'person'
@@ -23,6 +28,9 @@ function recordCard(model, hit) {
     g.title, g.disbursed == null ? money(g.awarded) : money(g.disbursed, g.currency) + ' / ' + money(g.awarded, g.currency)
   ])
   const roles = person ? ` · ${r.soloOrLeadCount} lead or solo · ${r.coProposerCount} co-proposer` : ''
+  const m = r.catalyst || r
+  if (m.completionRatePct != null) rows.push(['Catalyst delivery · resolved grants',
+    `${m.completionRatePct}% · ${m.completedCount} done / ${m.cancelledCount} cancelled`])
   return {title: `${r.proposalCount} ${r.proposalCount === 1 ? 'proposal' : 'proposals'}${roles}`, value: title, rows,
     source: 'treasury.cardanodefi.io/data/directory.json',
     note: 'CIP-1694 shows authorizations. Other rows show paid / budget. ' +
@@ -53,8 +61,8 @@ function pageCard(model, view) {
     entities: {title: 'Entity coverage', value: fmt(counts.entities) + ' funded entities',
       rows: [['All proposals', fmt(counts.proposals)], coverage[3], ['Unmapped', fmt(counts.unmappedProposals)]],
       source, note: 'A shared action can appear under multiple entities.'},
-    catalyst: {title: 'Project Catalyst', value: fmt(cat.completedCount) + ' of ' + fmt(cat.proposalCount) + ' counted complete',
-      rows: catalystRows, source: 'milestones.projectcatalyst.io', note: 'Fund 9 uses USD. Later funds use ADA.'},
+    catalyst: {title: 'Project Catalyst', value: fmt(cat.completedCount) + ' of ' + fmt(cat.proposalCount) + ' completed',
+      rows: catalystRows, source: 'milestones.projectcatalyst.io', note: 'Funds 2–9 use USD. Later funds use ADA.'},
     contracts: {title: 'Intersect vendor contracts', value: money(inter.totalContractedAda) + ' contracted',
       rows: [['Disbursed', money(inter.totalDisbursedAda)], ['Cancelled', money(inter.totalCancelledAda)],
         ['Remaining', money(inter.totalRemainingAda)], ['Milestones withdrawn', inter.withdrawnMilestones + ' / ' + inter.totalMilestones]],
@@ -62,9 +70,42 @@ function pageCard(model, view) {
   }[view]
 }
 
-export async function exportCard(model, view, key) {
+function drawSeries(ctx, card, text, color) {
+  const {monthly, selected} = card
+  const h = 235
+  const {left, right, grid, dates, path, coords} = geometry(card, 1092, h, 18)
+  const point = card.points[selected], {x, y} = coords[selected]
+  text(point.date + ' · ' + point.detail, 211, 21, {mono: true, ink: 'muted', right: true, max: 535})
+  ctx.save()
+  ctx.translate(54, 260)
+  for (const {label, y} of grid) {
+    text(label, y + 6, 18, {mono: true, ink: 'muted', x: 0})
+    ctx.fillStyle = color('rule')
+    ctx.fillRect(left, y, right - left, 1)
+  }
+  for (const {label, x} of dates) text(label, h + 32, 18, {mono: true, ink: 'muted', x})
+  ctx.strokeStyle = color('axis')
+  ctx.setLineDash([4, 5])
+  ctx.stroke(new Path2D(`M${x} 0V${h}`))
+  ctx.setLineDash([])
+  ctx.lineWidth = 3
+  ctx.lineJoin = 'round'
+  ctx.strokeStyle = ctx.fillStyle = color('blue')
+  if (monthly) ctx.fill(new Path2D(path))
+  else ctx.stroke(new Path2D(path))
+  ctx.beginPath()
+  ctx.arc(x, y, 6, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+}
+
+export async function exportCard(model, view, key, chart) {
   const hit = model.index.get(key)
-  const card = hit ? recordCard(model, hit) : pageCard(model, view)
+  const card = chart ? series(model.treasury, chart.chart) : hit ? recordCard(model, hit) : pageCard(model, view)
+  if (chart) {
+    card.selected = Number(chart.selected)
+    card.value = money(card.points[card.selected].value)
+  }
   const style = getComputedStyle(document.documentElement)
   const color = key => style.getPropertyValue('--' + key).trim()
   const logo = new Image()
@@ -102,9 +143,10 @@ export async function exportCard(model, view, key) {
   text(stamp(model.treasury.generatedAt), 51, 20, {right: true, mono: true, ink: 'muted'})
   rule(88)
   text(card.title, 144, 29)
-  text(card.value, 221, hit ? 45 : 60, {mono: !hit, ink: 'blue'})
-  const step = 272 / card.rows.length
-  card.rows.forEach(([label, value], i) => {
+  text(card.value, 221, hit ? 45 : 60, {mono: !hit, ink: 'blue', max: chart ? 530 : 1092})
+  if (chart) drawSeries(ctx, card, text, color)
+  card.rows?.forEach(([label, value], i) => {
+    const step = 272 / card.rows.length
     const y = 265 + i * step
     rule(y)
     text(label, y + step / 2 + 9, 25, {max: 585})
@@ -117,7 +159,7 @@ export async function exportCard(model, view, key) {
   const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
-  anchor.download = 'cardano-treasury-' + (hit ? hit.group : view) + '.png'
+  anchor.download = 'cardano-treasury-' + (chart?.chart || (hit ? hit.group : view)) + '.png'
   anchor.href = url
   anchor.click()
   setTimeout(() => URL.revokeObjectURL(url), 30000)

@@ -1,4 +1,25 @@
-export const completionFilter = 'Counted complete'
+export const catalystFilters = {funds: 'Funds', all: 'All projects', completed: 'Completed',
+  active: 'Active', stalled: 'Stalled (≥6m)', cancelled: 'Cancelled'}
+
+export function catalystMatches(p, filter) {
+  if (p.rail !== 'catalyst') return false
+  if (filter === 'completed') return p.completed
+  if (filter === 'cancelled') return p.cancelled
+  if (filter === 'active') return !p.completed && !p.cancelled
+  if (filter === 'stalled') return p.stalledMonths >= 6
+  return filter === 'all'
+}
+
+export async function loadChangelog(request = fetch) {
+  const response = await request('./config/changelog.json')
+  if (!response.ok) throw Error('Changelog unavailable')
+  const {entries} = await response.json()
+  if (!Array.isArray(entries) || !entries.length || !entries.every(entry =>
+    ['date', 'version', 'category', 'title', 'details'].every(key => typeof entry[key] === 'string' && entry[key].trim())
+  )) throw Error('Invalid changelog')
+  return entries
+}
+
 export const railNames = {cip1694: 'CIP-1694', intersect: 'Intersect Contracts', catalyst: 'Catalyst'}
 export const searchGroups = {
   entity: 'Entities', person: 'People', cip1694: 'CIP-1694 Actions',
@@ -24,14 +45,13 @@ export function buildLedger(treasury, directory) {
   const contracts = byId(treasury.intersect.contracts)
   const actions = byId(treasury.cip1694.enacted)
 
-  // Search also covers pending withdrawals. Keep them out of every funded count and sum.
-  const pending = treasury.cip1694.active
-    .filter(a => a.type === 'TreasuryWithdrawals' && !proposal.has(a.id))
-    .map(a => ({
-      ...a, rail: 'cip1694', period: 'Epoch ' + a.proposedEpoch, status: 'Proposed',
-      sourceUrl: a.cardanoscanUrl, reportUrl: a.metaUrl, entityIds: [], peopleIds: []
-    }))
-  for (const row of pending) proposal.set(row.id, row)
+  // Only the search index and governance tabs include actions outside the funded ledger.
+  const governance = (rows, stage) => rows.filter(a => !proposal.has(a.id)).map(a => ({
+    ...a, stage, rail: 'cip1694', period: a.date || 'Epoch ' + a.proposedEpoch, status: a.outcome || 'Active',
+    sourceUrl: a.cardanoscanUrl, reportUrl: a.metaUrl, entityIds: [], peopleIds: []
+  }))
+  const pending = governance(treasury.cip1694.active, 'active')
+  const expired = governance(treasury.cip1694.rejectedOrExpired, 'expired')
 
   const index = new Map()
   function add(type, row, extra) {
@@ -45,11 +65,11 @@ export function buildLedger(treasury, directory) {
   }
   for (const e of entities) add('entity', e, [e.kind, e.website])
   for (const p of people) add('person', p, [p.username && '@' + p.username, p.source])
-  for (const p of [...proposals, ...pending]) {
+  for (const p of [...proposals, ...pending, ...expired]) {
     const action = actions.get(p.id)
     const contract = contracts.get(p.id)
     add('proposal', p, [
-      p.period, railNames[p.rail], p.challenge, p.recipientStake, p.vendorAddress, action?.rawTitle,
+      p.period, p.status, railNames[p.rail], p.challenge, p.recipientStake, p.vendorAddress, action?.rawTitle || p.rawTitle,
       contract?.projectCode, contract?.vendorName, contract?.instanceId,
       ...(action?.recipients.map(r => r.stakeAddress) ?? []),
       ...(action?.authors ?? p.authors ?? []),
@@ -57,7 +77,14 @@ export function buildLedger(treasury, directory) {
       ...p.peopleIds.flatMap(id => [person.get(id).name, person.get(id).username])
     ])
   }
-  return {treasury, directory, entity, person, proposal, contracts, actions, index, pending}
+  const reports = new Map()
+  for (const p of proposals) {
+    if (p.hasCloseoutReport) reports.set(p.period, (reports.get(p.period) || 0) + 1)
+  }
+  const funds = treasury.catalyst.funds.map(f => ({
+    ...f, closeoutReportCount: f.closeoutReportCount ?? reports.get(f.title) ?? 0
+  }))
+  return {treasury, directory, entity, person, proposal, contracts, actions, index, pending, expired, funds}
 }
 
 export function matches(text, words) {

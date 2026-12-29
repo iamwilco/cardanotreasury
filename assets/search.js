@@ -5,7 +5,8 @@ function describe({row, group}, model) {
   if (group === 'person') return [row.source, row.username && '@' + row.username, row.id]
   if (group === 'entity') return [row.kind, row.proposalCount + ' proposals']
   if (group === 'intersect') return [model.contracts.get(row.id).projectCode, row.status]
-  return [row.period, row.status, row.id]
+  if (group === 'cip1694') return [row.status, row.period, row.id.slice(0, 12) + '…' + row.id.slice(-6)]
+  return [row.status, row.period, row.id]
 }
 
 export function setupSearch(model, inspect) {
