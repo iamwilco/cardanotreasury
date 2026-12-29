@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Cardano Treasury</title>
+  <meta name="description" content="Trace Cardano treasury authorizations, Intersect contracts and Catalyst awards to individual proposals, people and public records.">
+  <link rel="canonical" href="https://www.cardanotreasury.io/">
+  <link rel="icon" href="assets/cardano-starburst-blue.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/cardano-starburst-white.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+  <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="assets/preferences.js"></script>
+  <link rel="stylesheet" href="assets/ledger.css">
+  <script type="module" src="assets/ledger.js"></script>
+</head>
+<body class="ledger">
+  <a class="skip" href="#content">Skip to data</a>
+  <aside id="rail" aria-label="Ledger index">
+    <a class="brand" href="#overview" aria-label="Cardano Treasury">Cardano Treasury</a>
+    <nav id="views" aria-label="Ledger navigation"></nav>
+  </aside>
+  <header class="wrap">
+    <a class="brand" href="#overview">Cardano Treasury</a>
+    <button id="collapse" aria-controls="rail" aria-label="Collapse navigation"></button>
+    <div id="ticker"></div>
+    <button id="updated" data-info="snapshot" aria-haspopup="dialog"></button>
+    <button id="theme" aria-label="Toggle dark theme"></button>
+  </header>
+  <nav id="dock" aria-label="Mobile navigation"></nav>
+  <main id="content" class="wrap" tabindex="-1">
+    <p role="status">Loading the treasury ledger…</p>
+    <noscript>Enable JavaScript to explore the ledger or open the data files below.</noscript>
+  </main>
+  <footer class="wrap">
+    <div>Maintained by <a href="https://x.com/iamwilco" target="_blank" rel="noopener">@iamwilco</a> ·
+      <a href="https://github.com/iamwilco/cardanotreasury/blob/main/LICENSE" target="_blank" rel="noopener">MIT open-source</a> · No sponsors ·
+      Same public sources and methods apply to every entity and person ·
+      <a href="https://github.com/iamwilco/cardanotreasury/pulls" target="_blank" rel="noopener">Corrections via GitHub PR</a></div>
+    <div class="links">
+      <button data-info="snapshot">Data sources</button>
+      <a href="data/treasury.json" target="_blank" rel="noopener">treasury.json ↗</a>
+      <a href="data/directory.json" target="_blank" rel="noopener">directory.json ↗</a>
+      <a href="https://cardanodefi.io" target="_blank" rel="noopener">cardanodefi.io ↗</a>
+    </div>
+  </footer>
+  <dialog id="entity" aria-labelledby="entity-name"></dialog>
+  <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+  <dialog id="palette" aria-label="Search Cardano Treasury">
+    <div class="search-field">
+      <input id="query" type="text" role="combobox" aria-label="Search the ledger" aria-autocomplete="list"
+        aria-expanded="true" aria-controls="results" placeholder="Search names, proposals, addresses or codes" enterkeyhint="go"
+        autocomplete="off" autocapitalize="none" spellcheck="false">
+      <button data-close aria-label="Close search">Esc</button>
+    </div>
+    <div id="results" role="listbox" aria-label="Search results"></div>
+    <div class="search-help"><span id="result-count" role="status"></span><span>↑ ↓ Navigate　↵ Open</span></div>
+  </dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>
