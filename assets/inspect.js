@@ -82,10 +82,12 @@ function profileDetails(model, profile, person) {
     (person ? connections(model, profile.entityIds, 'entity') : connections(model, profile.peopleIds, 'person'))
 }
 
-function address(label, code, value = '') {
+function address(label, code, value = '', recipient) {
   if (!code) return ''
   return `<div class="address"><div>${label}<b>${value}</b></div>
-    <button data-address="${esc(code)}" title="Find proposals for this address">${esc(code)} ${icon('search')}</button></div>`
+    ${recipient?.label ? `<strong>${esc(recipient.label)}</strong>` : ''}
+    <button data-address="${esc(code)}" title="Find proposals for this address">${esc(code)} ${icon('search')}</button>
+    ${link(recipient?.dreptalkUrl, 'View on DRepTalk')}</div>`
 }
 
 function sourced(p, label, value) {
@@ -100,11 +102,11 @@ function actionInfo(model, p) {
       item(final + 'DRep Yes', sourced(p, final + 'DRep Yes', drepVote(p)) + voteNote(p)) +
       item(final + 'CC Yes / No', sourced(p, final + 'CC Yes / No', ccVotes(p))) +
       (p.authors.length ? item('Authors', esc(p.authors.join(', '))) : '') +
-      address('Requested recipient', p.recipientStake)
+      address('Requested recipient', p.recipientStake, '', model.recipients.get(p.recipientStake))
   }
   return item('Enacted', esc(action.date)) +
     (p.administeredByIntersect ? item('Administrator', 'Intersect') : '') +
-    action.recipients.map(r => address('Recipient stake address', r.stakeAddress, money(r.ada))).join('')
+    action.recipients.map(r => address('Recipient stake address', r.stakeAddress, money(r.ada), model.recipients.get(r.stakeAddress))).join('')
 }
 
 function contractInfo(c) {

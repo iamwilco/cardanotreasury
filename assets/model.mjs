@@ -44,6 +44,7 @@ export function buildLedger(treasury, directory) {
   const proposal = byId(proposals)
   const contracts = byId(treasury.intersect.contracts)
   const actions = byId(treasury.cip1694.enacted)
+  const recipients = new Map(treasury.cip1694.recipients.map(r => [r.stakeAddress, r]))
 
   // Only the search index and governance tabs include actions outside the funded ledger.
   const governance = (rows, stage) => rows.filter(a => !proposal.has(a.id)).map(a => ({
@@ -68,10 +69,11 @@ export function buildLedger(treasury, directory) {
   for (const p of [...proposals, ...pending, ...expired]) {
     const action = actions.get(p.id)
     const contract = contracts.get(p.id)
+    const stakes = action ? action.recipients.map(r => r.stakeAddress) : [p.recipientStake]
     add('proposal', p, [
-      p.period, p.status, railNames[p.rail], p.challenge, p.recipientStake, p.vendorAddress, action?.rawTitle || p.rawTitle,
+      p.period, p.status, railNames[p.rail], p.challenge, p.vendorAddress, action?.rawTitle || p.rawTitle,
       contract?.projectCode, contract?.vendorName, contract?.instanceId,
-      ...(action?.recipients.map(r => r.stakeAddress) ?? []),
+      ...stakes.flatMap(stake => [stake, recipients.get(stake)?.label]),
       ...(action?.authors ?? p.authors ?? []),
       ...p.entityIds.map(id => entity.get(id).name),
       ...p.peopleIds.flatMap(id => [person.get(id).name, person.get(id).username])
@@ -84,7 +86,14 @@ export function buildLedger(treasury, directory) {
   const funds = treasury.catalyst.funds.map(f => ({
     ...f, closeoutReportCount: f.closeoutReportCount ?? reports.get(f.title) ?? 0
   }))
-  return {treasury, directory, entity, person, proposal, contracts, actions, index, pending, expired, funds}
+  return {treasury, directory, entity, person, proposal, contracts, actions, recipients, index, pending, expired, funds}
+}
+
+// Public lookup links use the view to identify the record type. Drawer permalinks include it in the key.
+export function inspectionKey(index, view, id) {
+  if (!id || index.has(id)) return id
+  const type = {entities: 'entity', people: 'person', proposals: 'proposal'}[view]
+  return type ? type + ':' + id : id
 }
 
 export function matches(text, words) {

@@ -1,6 +1,6 @@
-import {buildLedger, loadChangelog, railNames} from './model.mjs'
+import {buildLedger, inspectionKey, loadChangelog, railNames} from './model.mjs'
 import {bindCharts} from './charts.js'
-import {$, definitions, esc, figure, fmt, icon, link, site, stamp} from './ui.js'
+import {$, amount, definitions, esc, figure, fmt, icon, link, site, stamp} from './ui.js'
 import {initialFilters, pages, renderView, results} from './views.js'
 import {drawer} from './inspect.js'
 import {setupSearch} from './search.js'
@@ -77,8 +77,19 @@ function openSheet(title, html, menu = false) {
 
 function showInfo(key) {
   const [title, definition, sources] = definitions[key]
-  const {generatedAt, macro} = model.treasury
-  const context = key === 'snapshot' ? `<p>${stamp(generatedAt)} · ${esc(macro.era)} era · Block ${fmt(macro.blockHeight)}</p>` : ''
+  const {generatedAt, macro, cip1694} = model.treasury
+  let context = ''
+  if (key === 'snapshot') {
+    context = `<p>${stamp(generatedAt)} · ${esc(macro.era)} era · Block ${fmt(macro.blockHeight)}</p>
+      <h3>Public datasets</h3>${$('footer .data-files').outerHTML}${$('footer .lookup-note').outerHTML}`
+  }
+  if (key === 'ncl') {
+    const period = cip1694.nclPeriods.find(p => p.status === 'Active')
+    const revision = period.previousCeilingAda == null ? '' :
+      ` The previous ceiling was ${amount(period.label + ' · Previous ceiling', period.previousCeilingAda, period.sourceUrl)}.`
+    context = `<p>Epochs ${period.startEpoch}–${period.endEpoch}.${revision}</p>
+      <div class="source-list">${link(period.sourceUrl, period.attribution)}</div>`
+  }
   openSheet(title, `<p class="definition">${definition}</p>${context}<h3>Sources</h3>
     <div class="source-list">${sources.map(url => link(url, url)).join('')}</div>`)
 }
@@ -122,6 +133,7 @@ function path(s) {
   const query = new URLSearchParams()
   const f = s.filters
   if (s.view === 'proposals') {
+    if (model.recipients.has(f.query)) query.set('q', f.query)
     if (Object.hasOwn(railNames, f.group)) query.set('rail', f.group)
     if (f.fund) query.set('fund', f.fund)
     if (f.quarter) query.set('quarter', f.quarter)
@@ -192,8 +204,8 @@ function dismiss() {
 
 function restore() {
   const url = new URL(location.href)
-  const key = url.searchParams.get('inspect')
   const next = route(url)
+  const key = inspectionKey(model.index, next.view, url.searchParams.get('inspect'))
   // Give a pasted deep link a local close destination as well.
   history.replaceState(next, '', path(next))
   show(next, true)

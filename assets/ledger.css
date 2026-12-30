@@ -125,7 +125,10 @@ footer{border-top:1px solid var(--rule);gap:20px;font-size:13px;padding-block:22
 footer{gap:11px;line-height:1.75}
 .links{gap:6px 20px;flex-wrap:wrap}
 footer .links{width:100%}
-footer .links a:last-child{margin-left:auto}
+footer .links>a:last-child{margin-left:auto}
+.data-files{display:flex;flex-wrap:wrap;gap:5px 20px}
+.lookup-note{color:var(--muted);font-size:13px}
+#sheet .data-files{color:var(--blue);font-size:14px;padding:6px 0 9px}
 footer a:hover,.proof a:hover,.source-list a:hover,.hint a:hover{text-decoration:underline}
 .blue,.more:hover,.hint a,[data-reset],[data-retry],.empty button{color:var(--blue)}
 .toolbar,.row{justify-content:space-between;gap:12px}
@@ -164,6 +167,16 @@ footer a:hover,.proof a:hover,.source-list a:hover,.hint a:hover{text-decoration
 .bar-value,.period{font-size:12px;position:absolute;white-space:nowrap}
 .bar-value{padding-bottom:5px;font-weight:520}
 .period{top:100%;margin-top:9px;color:var(--muted)}
+.ncl{border-top:1px solid var(--rule);padding:20px 0}
+.ncl-row,.ncl-values{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px 16px}
+.ncl-values{font-size:14px;color:var(--muted)}
+.ncl-values span{white-space:nowrap}
+.ncl-values .number{font-size:17px;color:var(--ink)}
+.ncl-values span:nth-child(2) .number{color:var(--blue)}
+.ncl-values span+span::before{content:'·';margin-right:16px}
+.ncl .track{height:3px;margin:13px 0 10px}
+.ncl-meta{color:var(--muted);font-size:13px;gap:6px 20px}
+.ncl-meta a{margin-left:auto}
 .funding{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--rule)}
 .funding section{padding-block:24px}
 .funding section:not(:last-child){padding-right:var(--pad)}
@@ -360,6 +373,9 @@ dialog::backdrop{background:#0c132a66}
 .address{margin-top:16px;color:var(--muted)}
 .address div{display:flex;justify-content:space-between}
 .address b{font:500 14px var(--mono);color:var(--ink)}
+.address strong{display:block;font-weight:550;color:var(--ink);margin-top:5px}
+.address a{display:inline-block;font-size:13px;padding-block:3px}
+.address+.address{border-top:1px solid var(--grid);padding-top:14px}
 .address button{display:block;text-align:left;font:13px/1.6 var(--mono);overflow-wrap:anywhere;padding-block:5px}
 .address svg{height:14px;vertical-align:middle}
 @media(prefers-reduced-motion:no-preference){
@@ -434,6 +450,12 @@ dialog::backdrop{background:#0c132a66}
   .ledger #updated{min-height:32px}
   #updated time{font-size:11px}
   .spread,.funding{display:block}
+  .ncl{padding:17px 0}
+  .ncl-values{width:100%;font-size:12px;gap:3px 6px}
+  .ncl-values .number{font-size:14px}
+  .ncl-values span+span::before{content:none}
+  .ncl-meta{gap:6px 10px}
+  .ncl-meta a{margin-left:0}
   .spread section,.funding section:nth-child(n){border-left:none;padding:18px 0}
   .spread .balance{padding-top:0}
   .chart,.funding section+section{border-top:1px solid var(--rule)}
@@ -483,7 +505,8 @@ dialog::backdrop{background:#0c132a66}
   .filters select:first-of-type+button{justify-self:end}
   .results-bar{margin-top:4px}
   .people tr{grid-template-columns:repeat(2,minmax(0,1fr))}
-  footer .links a:last-child{margin:0}
+  footer .links>a:last-child{margin:0}
+  .data-files{gap:5px 14px}
 }
 @media(max-width:550px){
   .entity-body{padding-top:16px}

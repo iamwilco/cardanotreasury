@@ -46,7 +46,8 @@ const directory = site + '/data/directory.json'
 const price = 'https://coins.llama.fi/prices/current/coingecko:cardano'
 export const definitions = {
   snapshot: ['Data sources', 'This snapshot joins public records by proposal, author and vendor IDs. The pipeline checks the itemized amounts before publishing. Each provider may update on a different schedule.',
-    [site + '/data/treasury.json', directory, koios + 'tip', withdrawals, sundae, milestones, catalyst, github + '/blob/main/scripts/build-data.mjs']],
+    [koios + 'tip', withdrawals, sundae, milestones, catalyst, github + '/blob/main/scripts/build-data.mjs']],
+  ncl: ['Net Change Limit (NCL)', 'The limit caps the ADA that governance can authorize for treasury withdrawals in a budget period. Each withdrawal counts in the epoch it was enacted. Remaining capacity equals the ceiling minus enacted withdrawals. Pending requests leave that capacity unchanged.', [site + '/data/treasury.json', site + '/config/governance-context.json', withdrawals]],
   balance: ['Treasury balance', 'ADA held by the Cardano treasury at the latest recorded epoch. The dollar estimate uses the ADA price at the time of the snapshot.', [koios + 'totals?order=epoch_no.desc&limit=74', price]],
   history: ['Treasury balance · 1 year', 'Each point shows the on-chain treasury balance for one epoch. The one-year change compares the first and last balances shown. Use the arrow keys to inspect epochs and Enter to copy the selected figure.', [koios + 'totals?order=epoch_no.desc&limit=74']],
   monthly: ['Monthly disbursements', 'Each bar shows ADA withdrawn from Intersect contracts in that month. The count is the number of milestones paid. Monthly and contract amounts are rounded independently to whole ADA. Use the arrow keys to inspect months and Enter to copy.', [sundae, 'https://treasury.sundae.fi/']],

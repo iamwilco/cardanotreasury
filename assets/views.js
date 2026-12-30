@@ -44,6 +44,37 @@ function quarterly(items) {
   </div>`
 }
 
+function netChangeLimit(periods = []) {
+  const active = periods.find(p => p.status === 'Active')
+  if (!active) return ''
+  const closed = periods.filter(p => p.status === 'Closed').sort((a, b) => b.endEpoch - a.endEpoch)[0]
+  const {label, sourceUrl, usedPct, activePendingCount, activePendingAda} = active
+  const ada = (name, value) => amount(label + ' · ' + name, value, sourceUrl, 'ADA', true)
+  const used = figure(label + ' · Used', fmt(usedPct, 2) + '%', sourceUrl, fmt(usedPct, 1) + '%')
+  const enacted = figure(label + ' · Enacted withdrawals', fmt(active.enactedCount), sourceUrl, fmt(active.enactedCount) + ' enacted')
+  const pending = figure(label + ' · Pending withdrawals', fmt(activePendingCount) + ' · ' + money(activePendingAda),
+    sourceUrl, `${fmt(activePendingCount)} active pending (${compact(activePendingAda)})`)
+  const previous = closed ? figure(closed.label + ' · Closed',
+    `${money(closed.enactedAda)} / ${money(closed.ceilingAda)} · ${fmt(closed.usedPct, 2)}% used`, closed.sourceUrl,
+    `${closed.id} closed · ${compact(closed.enactedAda)} / ${compact(closed.ceilingAda)}`) : ''
+  return `<section class="ncl" aria-labelledby="ncl-title">
+    <div class="ncl-row">
+      <h2 id="ncl-title">${esc(label)} ${info('ncl')}</h2>
+      <div class="ncl-values">
+        <span>${ada('Enacted', active.enactedAda)} / ${ada('Ceiling', active.ceilingAda)}</span>
+        <span>${used} used</span>
+        <span>${ada('Remaining', active.remainingAda)} remaining</span>
+      </div>
+    </div>
+    ${progress(active.ceilingAda, active.enactedAda)}
+    <div class="ncl-row ncl-meta">
+      <span>${enacted} · ${pending}</span>
+      ${previous}
+      ${link(sourceUrl, 'dreptalk.com/treasury')}
+    </div>
+  </section>`
+}
+
 function fundingRails({cip1694: cip, intersect: inter, catalyst: cat}) {
   const heading = (name, key, href) => `<h2><a href="${href}">${name} ${icon('arrow')}</a>${info(key)}</h2>`
   return `<div class="funding">
@@ -89,6 +120,7 @@ function overview({treasury: t, directory: d}) {
       </section>
       ${chart('history')}
     </div>
+    ${netChangeLimit(cip.nclPeriods)}
     ${fundingRails(t)}
     <div class="spread breakdown">
       <section class="leaders">
@@ -142,6 +174,7 @@ export function initialFilters(view, params = new URLSearchParams()) {
     }
   }
   if (view === 'proposals') {
+    filters.query = params.get('q') || ''
     const rail = params.get('rail')
     if (Object.hasOwn(railNames, rail)) filters.group = rail
     if (rail === 'catalyst') {

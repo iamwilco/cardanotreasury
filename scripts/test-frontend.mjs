@@ -4,12 +4,112 @@ import {readFile} from 'node:fs/promises'
 import test from 'node:test'
 import {drawer} from '../assets/inspect.js'
 import {geometry, series} from '../assets/charts.js'
-import {buildLedger, catalystMatches, itemize, loadChangelog, quarter, roleFor, search} from '../assets/model.mjs'
+import {buildLedger, catalystMatches, inspectionKey, itemize, loadChangelog, quarter, roleFor, search} from '../assets/model.mjs'
+import {initialFilters} from '../assets/views.js'
+import {esc} from '../assets/ui.js'
 
 const read = async file => JSON.parse(await readFile(new URL('../data/' + file + '.json', import.meta.url)))
 const treasury = await read('treasury')
 const directory = await read('directory')
 const model = buildLedger(treasury, directory)
+
+test('NCL windows reconcile to enacted withdrawals and exclude pending requests from usage', () => {
+  const {nclPeriods, active} = treasury.cip1694
+  const withdrawals = directory.proposals.filter(p => p.rail === 'cip1694')
+  const pending = active.filter(a => a.type === 'TreasuryWithdrawals' && a.ada > 0)
+  assert(nclPeriods.length >= 2)
+  for (const period of nclPeriods) {
+    const {id, startEpoch, endEpoch, ceilingAda} = period
+    const inWindow = epoch => epoch >= startEpoch && epoch <= endEpoch
+    const enacted = withdrawals.filter(p => inWindow(model.actions.get(p.id).enactedEpoch))
+    const total = enacted.reduce((sum, p) => sum + p.awarded, 0)
+    assert(startEpoch <= endEpoch && ceilingAda > 0)
+    assert.equal(period.enactedCount, enacted.length, id)
+    assert.equal(period.enactedAda, total, id)
+    assert.equal(period.remainingAda, ceilingAda - total, id)
+    assert.equal(period.usedPct, Number((100 * total / ceilingAda).toFixed(2)), id)
+    const current = inWindow(treasury.macro.epoch)
+    assert.equal(period.status === 'Active', current, id)
+    assert.equal(period.activePendingCount, current ? pending.length : 0, id)
+    assert.equal(period.activePendingAda, current ? pending.reduce((sum, a) => sum + a.ada, 0) : 0, id)
+  }
+})
+
+test('public lookup.json reconciles with the directory, governance actions and recipient index', async () => {
+  const lookup = await read('lookup')
+  assert.equal(lookup.generatedAt, directory.generatedAt)
+  assert.equal(lookup.source, 'https://treasury.cardanodefi.io/')
+  const {entities, byActionId, byStakeAddress, byProposerSlug, byAuthor} = lookup
+  const indexes = {entities, actions: byActionId, stakeAddresses: byStakeAddress, proposerSlugs: byProposerSlug, authors: byAuthor}
+  for (const [key, index] of Object.entries(indexes)) {
+    assert.equal(lookup.counts[key], Object.keys(index).length, key)
+    assert(lookup.counts[key] > 0)
+  }
+  function checkTarget(record, key) {
+    const url = new URL(record.treasuryUrl)
+    assert.equal(url.origin + '/', lookup.source)
+    const match = inspectionKey(model.index, url.hash.slice(1), url.searchParams.get('inspect'))
+    assert.equal(match, key)
+    assert(model.index.has(match))
+  }
+  assert.equal(lookup.counts.entities, directory.entities.length)
+  for (const entity of directory.entities) {
+    const row = entities[entity.id]
+    checkTarget(row, 'entity:' + entity.id)
+    assert.equal(row.name, entity.name)
+    assert.equal(row.proposalCount, entity.proposalCount)
+    assert.equal(row.directAdaAwarded, entity.directAdaAwarded)
+    for (const rail of ['cip1694', 'intersect', 'catalyst']) {
+      for (const [field, value] of Object.entries(row[rail])) assert.equal(value, entity[rail][field], entity.id + ' ' + field)
+    }
+  }
+  for (const id of Object.values(byProposerSlug)) assert(model.entity.has(id))
+  for (const author of Object.values(byAuthor)) {
+    checkTarget(author, 'person:' + author.id)
+    const person = model.person.get(author.id)
+    assert.equal(author.name, person.name)
+    assert.equal(author.proposalCount, person.proposalCount)
+    assert.equal(author.completionRatePct, person.completionRatePct)
+  }
+  const withdrawals = [...model.actions.values(), ...model.pending.filter(p => p.type === 'TreasuryWithdrawals'), ...model.expired]
+  assert.equal(lookup.counts.actions, withdrawals.length)
+  for (const p of withdrawals) {
+    const row = byActionId[p.id]
+    checkTarget(row, 'proposal:' + p.id)
+    assert.equal(row.status, p.status || 'Enacted')
+    assert.equal(row.ada, p.ada)
+    if (model.actions.has(p.id)) assert.deepEqual(row.entityIds, model.proposal.get(p.id).entityIds)
+    assert(row.entityIds.every(id => model.entity.has(id)))
+  }
+  for (const r of treasury.cip1694.recipients) {
+    const row = byStakeAddress[r.stakeAddress]
+    assert.equal(row.role, 'recipient')
+    assert.equal(row.label, r.label)
+    assert.equal(row.enactedAda, r.enactedAda)
+    assert.equal(row.dreptalkUrl, r.dreptalkUrl)
+    if (row.entityIds.length === 1) checkTarget(row, 'entity:' + row.entityIds[0])
+    else {
+      const url = new URL(row.treasuryUrl)
+      assert.equal(url.hash, '#proposals')
+      assert.equal(initialFilters('proposals', url.searchParams).query, r.stakeAddress)
+    }
+  }
+})
+
+test('CIP-1694 drawers and search resolve each recipient by its exact stake address', () => {
+  for (const r of treasury.cip1694.recipients) {
+    const hits = r.label && search(model.index, r.label).cip1694
+    for (const id of r.proposalIds) {
+      const html = drawer(model, 'proposal:' + id, 1)
+      assert(html.includes('data-address="' + r.stakeAddress + '"'))
+      assert(html.includes('href="' + r.dreptalkUrl + '"'))
+      if (r.label) {
+        assert(html.includes(esc(r.label)))
+        assert(hits.some(hit => hit.row.id === id))
+      }
+    }
+  }
+})
 
 test('the public changelog loads the published entries in release order', async () => {
   const entries = await loadChangelog(async path => {
