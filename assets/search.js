@@ -1,8 +1,10 @@
 import {t} from './i18n.mjs'
 import {search} from './model.mjs'
+import {originLabel, programLabel} from './cdh.js'
 import {$, esc, fmt, icon, kindLabel, periodLabel, statusLabel} from './ui.js'
 
 function describe({row, group}, model) {
+  if (group === 'cdh') return [row.grantee, programLabel(row.program), originLabel(row), statusLabel(row.status)]
   if (group === 'person') return [kindLabel(row.source), row.username && '@' + row.username, row.id]
   if (group === 'entity') return [kindLabel(row.kind), t('search.entityProposals', {count: row.proposalCount})]
   if (group === 'intersect') return [model.contracts.get(row.id).projectCode, statusLabel(row.status)]
@@ -12,7 +14,7 @@ function describe({row, group}, model) {
 
 export function setupSearch(model, inspect) {
   const palette = $('#palette'), query = $('#query'), results = $('#results')
-  const icons = {entity: 'entities', person: 'people', cip1694: 'treasury', intersect: 'contracts', catalyst: 'catalyst'}
+  const icons = {entity: 'entities', person: 'people', cip1694: 'treasury', intersect: 'contracts', catalyst: 'catalyst', cdh: 'cdh'}
   let selected, options
   query.before(document.createRange().createContextualFragment(icon('search')))
   function highlight(i, scroll = false) {
@@ -34,10 +36,11 @@ export function setupSearch(model, inspect) {
     let i = 0
     results.innerHTML = Object.entries(groups).map(([group, hits]) => {
       if (!hits.length) return ''
-      const label = t('search.group.' + group)
+      const label = group === 'cdh' ? t('nav.cdh') : t('search.group.' + group)
       const preview = count > 40 && !expanded.has(group) ? hits.slice(0, 6) : hits
       return `<div role="group" aria-label="${label}">
         <div class="intent-label">${label} · ${fmt(hits.length)}</div>
+        ${group === 'cdh' ? `<small class="archive-help">${t('cdh.boundary')}</small>` : ''}
         ${preview.map(hit => `<div role="option" id="hit-${i}" data-index="${i++}" data-key="${esc(hit.key)}" aria-selected="false">
           ${icon(icons[group])}<div><strong>${esc(hit.title)}</strong>
           <small>${esc(describe(hit, model).filter(Boolean).join(' · '))}</small></div>${icon('next')}

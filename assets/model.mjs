@@ -23,8 +23,12 @@ export async function loadChangelog(request = fetch) {
 export const railNames = {cip1694: 'CIP-1694', intersect: 'Intersect Contracts', catalyst: 'Catalyst'}
 export const searchGroups = {
   entity: 'Entities', person: 'People', cip1694: 'CIP-1694 Actions',
-  intersect: 'Intersect Contracts', catalyst: 'Catalyst Proposals'
+  intersect: 'Intersect Contracts', catalyst: 'Catalyst Proposals', cdh: 'CDH / Intersect Archive'
 }
+
+// Archive IDs already carry their namespace. They never enter the proposal map.
+export const recordKey = (type, row) => type === 'cdh' ? row.id : type + ':' + row.id
+export const archiveCurrencies = ['ADA', 'USD', 'EUR', 'GBP']
 
 export function normalize(value) {
   return value.normalize('NFKD').replace(/\p{Mark}/gu, '').toLowerCase().trim()
@@ -42,6 +46,7 @@ export function buildLedger(treasury, directory) {
   const entity = byId(entities)
   const person = byId(people)
   const proposal = byId(proposals)
+  const cdh = byId(treasury.cdh.records)
   const contracts = byId(treasury.intersect.contracts)
   const actions = byId(treasury.cip1694.enacted)
   const recipients = new Map(treasury.cip1694.recipients.map(r => [r.stakeAddress, r]))
@@ -56,7 +61,7 @@ export function buildLedger(treasury, directory) {
 
   const index = new Map()
   function add(type, row, extra) {
-    const key = type + ':' + row.id
+    const key = recordKey(type, row)
     const title = row.name || row.title
     const fields = [row.id, title, ...extra].filter(Boolean)
     index.set(key, {
@@ -66,6 +71,13 @@ export function buildLedger(treasury, directory) {
   }
   for (const e of entities) add('entity', e, [e.kind, e.website])
   for (const p of people) add('person', p, [p.username && '@' + p.username, p.source])
+  for (const record of cdh.values()) {
+    add('cdh', record, [
+      record.grantee, record.program, record.category, record.fundingOrigin, record.status, record.currency,
+      ...record.entityIds.map(id => entity.get(id).name),
+      ...record.peopleIds.map(id => person.get(id).name)
+    ])
+  }
   for (const p of [...proposals, ...pending, ...expired]) {
     const action = actions.get(p.id)
     const contract = contracts.get(p.id)
@@ -86,7 +98,7 @@ export function buildLedger(treasury, directory) {
   const funds = treasury.catalyst.funds.map(f => ({
     ...f, closeoutReportCount: f.closeoutReportCount ?? reports.get(f.title) ?? 0
   }))
-  return {treasury, directory, entity, person, proposal, contracts, actions, recipients, index, pending, expired, funds}
+  return {treasury, directory, entity, person, proposal, cdh, contracts, actions, recipients, index, pending, expired, funds}
 }
 
 // Public lookup links use the view to identify the record type. Drawer permalinks include it in the key.

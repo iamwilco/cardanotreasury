@@ -3,12 +3,13 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import test from 'node:test'
 import {drawer} from '../assets/inspect.js'
+import {localizeArchiveSearch} from '../assets/cdh.js'
 import {geometry, series} from '../assets/charts.js'
 import {buildLedger, catalystMatches, inspectionKey, itemize, loadChangelog, quarter, roleFor, search} from '../assets/model.mjs'
-import {detectLang, getLang, loadLanguage, setMessages, SUPPORTED_LANGS, t} from '../assets/i18n.mjs'
+import {detectLang, getLang, loadLanguage, setMessages, sourceText, SUPPORTED_LANGS, t} from '../assets/i18n.mjs'
 import {pageCard, recordCard} from '../assets/share.js'
-import {initialFilters, pages, renderView} from '../assets/views.js'
-import {esc, languageSelect, statusLabel} from '../assets/ui.js'
+import {initialFilters, pages, renderView, results} from '../assets/views.js'
+import {esc, languageSelect, money, statusLabel} from '../assets/ui.js'
 
 const read = async file => JSON.parse(await readFile(new URL('../data/' + file + '.json', import.meta.url)))
 const treasury = await read('treasury')
@@ -59,6 +60,31 @@ test('every language renders views, raw status filters, records and share cards 
     }}))
     try {
       const output = [languageSelect(), languageSelect(true)]
+      localizeArchiveSearch(model)
+      const archive = view('cdh')
+      assert(archive.includes(esc(messages['cdh.note.overview'])))
+      assert(archive.includes(t('cdh.hide')))
+      assert(archive.includes('href="' + esc(treasury.cdh.sourceUrl) + '"'))
+      for (const program of Object.keys(treasury.cdh.summary.byProgram)) {
+        const label = sourceText('cdh.program.', program)
+        assert(archive.includes(esc(label)))
+        const hits = search(model.index, label).cdh.filter(h => h.row.program === program)
+        assert.equal(hits.length, treasury.cdh.summary.byProgram[program].count)
+      }
+      assert.equal(sourceText('cdh.note.', 'New source wording'), 'New source wording')
+      // Cover every published exception, including quoted denominations and the declined payment.
+      const samples = new Map(treasury.cdh.records.map(r => [r.disclaimer, r]))
+      for (const r of samples.values()) {
+        const details = drawer(model, r.id, 2)
+        const translation = sourceText('cdh.note.', r.disclaimer)
+        if (code !== 'en') assert.notEqual(translation, r.disclaimer, code + ' ' + r.id)
+        assert(details.includes(esc(translation)) && details.includes(esc(r.disclaimer)))
+        assert(details.includes(esc(r.grantee)) && details.includes(esc(r.title)))
+        assert(details.includes(esc(statusLabel(r.status))))
+        assert(details.includes(t('cdh.boundary')))
+        output.push(details, recordCard(model, model.index.get(r.id)))
+      }
+      output.push(drawer(model, 'person:pc:29242', 1))
       for (const [, key] of html.matchAll(/data-(?:i18n|aria)="([^"]+)"/g)) output.push(t(key))
       for (const name of pages) {
         const content = view(name)
@@ -94,8 +120,110 @@ test('every language renders views, raw status filters, records and share cards 
     } finally {
       setMessages(code, messages)
       await loadLanguage('en', localFile)
+      localizeArchiveSearch(model)
     }
   }
+})
+
+test('CDH search and deep links use their own group and never create funded proposals', async () => {
+  const {records, summary} = treasury.cdh
+  const archive = await read('cdh-archive')
+  assert.deepEqual(records.map(({entityIds, peopleIds, ...published}) => published), archive.records)
+  assert.equal(summary.totalRecords, records.length)
+  assert.equal(summary.unpricedCount, records.filter(r => r.amount == null).length)
+  const funded = new Set(directory.proposals.map(p => p.id))
+  assert.equal(model.proposal.size, funded.size)
+  assert.equal(model.cdh.size, records.length)
+  for (const r of records) {
+    assert.equal(inspectionKey(model.index, 'cdh', r.id), r.id)
+    assert.equal(model.index.get(r.id).group, 'cdh')
+    assert.equal(model.index.get(r.id).row, r)
+    assert(!funded.has(r.id) && !model.proposal.has(r.id) && !model.actions.has(r.id))
+    assert(!model.index.has('proposal:' + r.id))
+    const linked = [...r.entityIds.map(id => model.entity.get(id)), ...r.peopleIds.map(id => model.person.get(id))]
+    const query = [r.grantee, r.title, r.category, r.program, ...linked.map(p => p.name)].join(' ')
+    assert(search(model.index, query).cdh.some(hit => hit.row === r), r.id)
+  }
+  const ian = search(model.index, 'Ian').person.find(h => h.title === 'Ian McCullough')
+  assert.equal(ian.row.proposalCount, 3)
+  assert.equal(ian.row.catalystAdaAwarded, 380000)
+  assert.equal(ian.row.cdh.count, 4)
+  for (const query of ['Ian', 'Ian McCullough', 'AWEN']) {
+    const ids = search(model.index, query).cdh.map(hit => hit.row.id)
+    assert(ian.row.cdh.recordIds.every(id => ids.includes(id)), query)
+  }
+  const html = drawer(model, ian.key, 1)
+  for (const value of ['₳380,000', '$25,000 USD', '$5,000 USD', '₳16,217 ADA', '4 / 4', 'AWEN - Ian McCullough']) {
+    assert(html.includes(value), value)
+  }
+})
+
+test('archive drawers reconcile every linked record and currency independently of itemize()', () => {
+  for (const [type, field] of [['entity', 'entityIds'], ['person', 'peopleIds']]) {
+    for (const profile of model[type].values()) {
+      const linked = treasury.cdh.records.filter(r => r[field].includes(profile.id))
+      const ids = linked.map(r => r.id)
+      assert.deepEqual(profile.cdh.recordIds, ids)
+      assert.equal(profile.cdh.count, ids.length)
+      const groups = itemize(model, profile)
+      assert.deepEqual(groups, itemize(model, {...profile, cdh: undefined}))
+      assert(groups.every(g => g.items.every(p => !model.cdh.has(p.id))))
+      if (type === 'entity') {
+        const direct = groups.filter(g => ['direct', 'ada'].includes(g.key)).reduce((sum, g) => sum + g.awarded, 0)
+        assert.equal(profile.directAdaAwarded, direct, profile.id)
+      }
+      if (!ids.length) continue
+      const key = type + ':' + profile.id
+      const content = drawer(model, key, 1)
+      const section = content.split('class="profile-archive"')[1]
+      assert(section?.includes(t('cdh.boundary')), key)
+      assert.deepEqual([...section.matchAll(/data-inspect="(cdh:[^"]+)"/g)].map(m => m[1]), ids, key)
+      assert.equal(profile.cdh.unpricedCount, linked.filter(r => r.amount == null).length)
+      for (const c of ['ADA', 'USD', 'EUR', 'GBP']) {
+        const sum = linked.filter(r => r.currency === c).reduce((n, r) => n + r.amount, 0)
+        assert.equal(sum, profile.cdh[c.toLowerCase()], key + ' ' + c)
+        if (sum) assert(section.includes('data-value="' + money(sum, c) + '"'), key)
+      }
+      for (const r of linked) {
+        const detail = drawer(model, r.id, 2)
+        assert(detail.includes('data-inspect="' + key + '"'))
+        assert(detail.includes('href="' + esc(r.sourceUrl) + '"'))
+      }
+    }
+  }
+})
+
+test('archive filters preserve currencies, distinguish unpublished from zero and exclude either spending flag', () => {
+  const {records, summary} = treasury.cdh
+  const tableIds = filters => {
+    const selected = []
+    for (let page = 0; page < records.length; page++) {
+      const html = results(model, 'cdh', {...initialFilters('cdh'), ...filters, page})
+      selected.push(...[...html.matchAll(/data-inspect="(cdh:[^"]+)"/g)].map(m => m[1]))
+      if (!/data-page="1"\s*>/.test(html)) break
+    }
+    return selected.sort()
+  }
+  const matching = predicate => records.filter(predicate).map(r => r.id).sort()
+  assert.deepEqual(tableIds({}), records.map(r => r.id).sort())
+  for (const [currency, total] of Object.entries(summary.totalsByCurrency)) {
+    const rows = records.filter(r => r.currency === currency)
+    assert.equal(total, rows.reduce((n, r) => n + r.amount, 0))
+    assert.deepEqual(tableIds({currency}), matching(r => r.currency === currency))
+  }
+  for (const group of Object.keys(summary.byProgram)) {
+    assert.deepEqual(tableIds({group}), matching(r => r.program === group))
+  }
+  assert.deepEqual(tableIds({hideOperational: true}), matching(r => !(r.operational || r.internalTransfer)))
+  assert.deepEqual(tableIds({currency: 'unpriced'}), matching(r => r.amount == null))
+  const declined = records.find(r => r.status === 'Declined payment')
+  assert.equal(declined.amount, 0)
+  assert(drawer(model, declined.id, 1).includes('$0 USD'))
+  assert.deepEqual(tableIds({status: declined.status}), matching(r => r.status === declined.status))
+  const internal = records.find(r => r.internalTransfer)
+  const fixture = {...model, treasury: {...treasury, cdh: {records: [{...internal, operational: false}]}}}
+  const hidden = results(fixture, 'cdh', {...initialFilters('cdh'), hideOperational: true})
+  assert(!hidden.includes(internal.id))
 })
 
 test('NCL windows reconcile to enacted withdrawals and exclude pending requests from usage', () => {

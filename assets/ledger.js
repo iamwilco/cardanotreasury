@@ -1,6 +1,7 @@
 import {detectLang, getLang, loadLanguage, t} from './i18n.mjs'
 import {buildLedger, inspectionKey, loadChangelog, railNames} from './model.mjs'
 import {bindCharts} from './charts.js'
+import {localizeArchiveSearch} from './cdh.js'
 import {$, amount, esc, figure, fmt, icon, languageSelect, link, nclTitle, site, sources, stamp} from './ui.js'
 import {initialFilters, pages, renderView, results} from './views.js'
 import {drawer} from './inspect.js'
@@ -10,7 +11,7 @@ import {citation, exportCard} from './share.js'
 const main = $('main'), panel = $('#entity'), sheet = $('#sheet'), palette = $('#palette')
 const root = document.documentElement
 const directory = ['entities', 'people', 'proposals']
-const rails = ['cip1694', 'contracts', 'catalyst']
+const rails = ['cip1694', 'contracts', 'catalyst', 'cdh']
 let model, state, search, timer
 const narrow = matchMedia('(max-width: 540px)')
 
@@ -117,6 +118,7 @@ function updateNav() {
 }
 
 function header() {
+  localizeArchiveSearch(model)
   $('#views').innerHTML = navigation(['overview', 'search']) + navigation(directory, t('nav.directory')) +
     navigation(rails, t('nav.fundingRails')) + navigation(['sources', 'changelog', 'defi'])
   $('#dock').innerHTML = ['overview', 'search', 'directory', 'rails', 'menu'].map(navItem).join('')
@@ -146,7 +148,8 @@ function showInfo(key) {
   let context = ''
   if (key === 'snapshot') {
     const meta = t('sheet.snapshotMeta', {stamp: stamp(generatedAt), era: esc(macro.era), block: fmt(macro.blockHeight)})
-    context = `<p>${meta}</p><h3>${t('sheet.publicDatasets')}</h3>${$('footer .data-files').outerHTML}${$('footer .lookup-note').outerHTML}`
+    context = `<p>${meta}</p><h3>${t('sheet.publicDatasets')}</h3>${$('footer .data-files').outerHTML}${$('footer .lookup-note').outerHTML}
+      <div class="archive-notice">${t('cdh.boundary')} ${link(model.treasury.cdh.sourceUrl, t('nav.cdh'))}</div>`
   }
   if (key === 'ncl') {
     const period = cip1694.nclPeriods.find(p => p.status === 'Active')
@@ -210,6 +213,12 @@ function path(s) {
   if (s.view === 'catalyst' && f.group !== 'funds') {
     query.set('group', f.group)
     if (f.fund) query.set('fund', f.fund)
+  }
+  if (s.view === 'cdh') {
+    if (f.group !== 'all') query.set('program', f.group)
+    if (f.currency) query.set('currency', f.currency)
+    if (f.status) query.set('status', f.status)
+    if (f.hideOperational) query.set('hideOperational', '1')
   }
   if (s.key) query.set('inspect', s.key)
   return '/' + (query.size ? '?' + query.toString().replaceAll('%3A', ':') : '') + '#' + s.view
@@ -298,7 +307,7 @@ function refresh(full = false) {
 
 function filter(input) {
   const f = state.filters
-  f[input.dataset.filter] = input.value
+  f[input.dataset.filter] = input.type === 'checkbox' ? input.checked : input.value
   f.page = 0
   if (state.view === 'proposals' && input.dataset.filter === 'fund' && input.value) {
     f.group = 'catalyst'
@@ -351,6 +360,11 @@ function onClick(event) {
   if (d.nav === 'search' || d.address) return search.open(d.address)
   if (d.nav) return showMenu(d.nav)
   if (d.inspect) return inspect(d.inspect)
+  if (button.classList.contains('archive-jump')) {
+    const archive = $('#profile-archive')
+    archive.focus({preventScroll: true})
+    return archive.scrollIntoView({block: 'start'})
+  }
   if (d.jump) return panel.querySelector('[data-ledger="' + d.jump + '"]').scrollIntoView({block: 'start'})
   if ('copyBalance' in d) return $('.balance .primary .number').click()
   if ('permalink' in d) return copy(site + path(state), t('action.linkCopied'))
@@ -371,7 +385,7 @@ function onClick(event) {
       params.set('group', d.group)
       params.set('fund', f.fund)
     }
-    state.filters = initialFilters(state.view, params)
+    state.filters = state.view === 'cdh' && d.group ? {...f, page: 0} : initialFilters(state.view, params)
     if ((d.group || d.stage) && d.group !== 'funds') {
       if (d.group) state.filters.group = d.group
       state.filters.query = f.query
@@ -381,7 +395,7 @@ function onClick(event) {
     main.querySelector(focus)?.focus({preventScroll: true})
   } else if (d.sort) {
     const mobile = button.closest('.mobile-sort')
-    f.desc = f.sort === d.sort ? !f.desc : !['name', 'title', 'source', 'status', 'id'].includes(d.sort)
+    f.desc = f.sort === d.sort ? !f.desc : !['name', 'title', 'source', 'status', 'id', 'grantee', 'program'].includes(d.sort)
     f.sort = d.sort
     f.page = 0
     refresh()

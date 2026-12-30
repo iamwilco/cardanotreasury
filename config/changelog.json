@@ -3,6 +3,47 @@
   "entries": [
     {
       "date": "2026-12-30",
+      "version": "1.5",
+      "category": "Data",
+      "title": "Intersect / CDH archive for 2024–2025",
+      "details": "Search 181 archived grants, contracts and Delivery Assurance sub-contracts by grantee, person or entity. Inspect source records, see unpublished amounts and filter out operational costs and internal transfers. ADA, USD, EUR and GBP stay separate and never enter on-chain totals.",
+      "translations": {
+        "ja": {
+          "title": "2024～2025 年の Intersect / CDH アーカイブ",
+          "details": "助成金、契約、Delivery Assurance 再委託の記録 181 件を受給者、個人、団体で検索できます。原文や金額が非公開の記録を確認し、運営費と内部振替を除外できます。ADA、USD、EUR、GBP は別々に集計し、オンチェーンの合計には含めません。"
+        },
+        "es": {
+          "title": "Archivo de Intersect / CDH de 2024–2025",
+          "details": "Busca 181 subvenciones, contratos y subcontratos de Delivery Assurance por beneficiario, persona o entidad. Consulta las fuentes, identifica importes no publicados y excluye gastos operativos y transferencias internas. ADA, USD, EUR y GBP se mantienen separados y fuera de los totales en cadena."
+        },
+        "fr": {
+          "title": "Archives Intersect / CDH de 2024–2025",
+          "details": "Recherchez 181 subventions, contrats et sous-contrats Delivery Assurance par bénéficiaire, personne ou entité. Consultez les sources, repérez les montants non publiés et excluez les frais de fonctionnement et transferts internes. ADA, USD, EUR et GBP restent séparés et exclus des totaux sur la blockchain."
+        },
+        "de": {
+          "title": "Intersect / CDH-Archiv für 2024–2025",
+          "details": "181 Förderungen, Verträge und Delivery-Assurance-Unterverträge lassen sich nach Empfänger, Person oder Organisation durchsuchen. Quellen und fehlende Beträge sind sichtbar. Betriebskosten und interne Transfers lassen sich ausblenden. ADA, USD, EUR und GBP bleiben getrennt und von On-Chain-Summen ausgeschlossen."
+        },
+        "pt": {
+          "title": "Arquivo da Intersect / CDH de 2024–2025",
+          "details": "Pesquise 181 subsídios, contratos e subcontratos de Delivery Assurance por beneficiário, pessoa ou entidade. Consulte as fontes, identifique valores não publicados e exclua despesas operacionais e transferências internas. ADA, USD, EUR e GBP ficam separados e fora dos totais on-chain."
+        },
+        "zh": {
+          "title": "2024–2025 年 Intersect / CDH 档案",
+          "details": "按受资助方、个人或实体搜索 181 条资助、合同及 Delivery Assurance 分包记录。可核对原始资料、查看金额未公布的记录，并筛除运营费用和内部转账。ADA、USD、EUR 和 GBP 分别统计，均不计入链上总额。"
+        },
+        "vi": {
+          "title": "Kho lưu trữ Intersect / CDH năm 2024–2025",
+          "details": "Tra cứu 181 hồ sơ tài trợ, hợp đồng và hợp đồng phụ Delivery Assurance theo bên nhận, cá nhân hoặc tổ chức. Kiểm tra nguồn, nhận biết khoản chưa công bố số tiền và lọc bỏ chi phí vận hành cùng các khoản chuyển nội bộ. ADA, USD, EUR và GBP được tính riêng và không cộng vào tổng trên chuỗi."
+        },
+        "sw": {
+          "title": "Kumbukumbu za Intersect / CDH za 2024–2025",
+          "details": "Tafuta rekodi 181 za ruzuku, mikataba na mikataba midogo ya Delivery Assurance kwa mpokeaji, mtu au shirika. Kagua vyanzo, tambua kiasi ambacho hakijachapishwa na uchuje gharama za uendeshaji na uhamisho wa ndani. ADA, USD, EUR na GBP huhesabiwa kando na hazijumuishwi katika jumla za kwenye mnyororo."
+        }
+      }
+    },
+    {
+      "date": "2026-12-30",
       "version": "1.4",
       "category": "UI",
       "title": "Nine languages for the treasury ledger",

@@ -1,12 +1,14 @@
 import {getLangMeta, LANGUAGES, t} from './i18n.mjs'
+import {recordKey} from './model.mjs'
 
 export const $ = selector => document.querySelector(selector)
 export const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 export const fmt = (n, digits = 0) => n.toLocaleString('en-US', {maximumFractionDigits: digits})
-export const money = (n, currency = 'ADA') => (currency === 'USD' ? '$' : '₳') + fmt(n)
+const symbols = {ADA: '₳', USD: '$', EUR: '€', GBP: '£'}
+export const money = (n, currency = 'ADA') => symbols[currency] + fmt(n)
 export const compact = (n, currency = 'ADA') =>
-  (currency === 'USD' ? '$' : '₳') + n.toLocaleString('en-US', {notation: 'compact', maximumFractionDigits: 2})
+  symbols[currency] + n.toLocaleString('en-US', {notation: 'compact', maximumFractionDigits: 2})
 export const pct = (value, total) => total ? fmt(value / total * 100, 1) + '%' : '—'
 export const stamp = date => date.slice(0, 16).replace('T', ' ') + ' UTC'
 export const site = 'https://treasury.cardanodefi.io'
@@ -22,6 +24,7 @@ const paths = {
   overview:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   rails:'m2 7 10-5 10 5-10 5z M2 12l10 5 10-5M2 17l10 5 10-5',
   contracts:'M5 21V3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2z M9 10h6M9 14h4',
+  cdh:'M3 4h18v5H3z M5 9v11h14V9 M10 13h4',
   entities:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
   treasury:'M2 9V7l10-5 10 5v2zM5 12v6m5-6v6m4-6v6m5-6v6M2 21h20',
   proposals:'M4 3h16v18H4zM4 9h16M4 15h16M10 3v18',
@@ -47,6 +50,7 @@ const catalyst = 'https://projectcatalyst.io/'
 const directory = site + '/data/directory.json'
 const price = 'https://coins.llama.fi/prices/current/coingecko:cardano'
 export const sources = {
+  cdh: [site + '/data/cdh-archive.json'],
   snapshot: [koios + 'tip', withdrawals, sundae, milestones, catalyst, github + '/blob/main/scripts/build-data.mjs'],
   ncl: [site + '/data/treasury.json', site + '/config/governance-context.json', withdrawals],
   balance: [koios + 'totals?order=epoch_no.desc&limit=74', price],
@@ -105,7 +109,7 @@ export function info(key) {
 }
 
 export function inspect(type, row, title = row.name || row.title) {
-  return `<button class="inspect-name" data-inspect="${esc(type + ':' + row.id)}">${esc(title)}</button>`
+  return `<button class="inspect-name" data-inspect="${esc(recordKey(type, row))}">${esc(title)}</button>`
 }
 
 export function figure(label, value, source, display = value) {
@@ -117,7 +121,7 @@ export function amount(label, n, source, currency = 'ADA', short = false) {
   return figure(label, money(n, currency), source, short ? compact(n, currency) : money(n, currency))
 }
 
-const statuses = {'In progress': 'InProgress', 'Closed (partial/cancelled)': 'ClosedPartial'}
+const statuses = {'In progress': 'InProgress', 'Closed (partial/cancelled)': 'ClosedPartial', 'Declined payment': 'Declined'}
 export function statusLabel(raw) {
   const key = 'status.' + (statuses[raw] || raw)
   const label = t(key)
@@ -144,6 +148,7 @@ export function status({status: word, stalledMonths}) {
   const [tone, symbol] = ({
     Completed: ['up', '✓'], Cancelled: ['down', '×'], 'Closed (partial/cancelled)': ['warning', '◩'],
     Enacted: ['blue', '✓'], 'In progress': ['blue', '◐'], Active: ['blue', '●'],
+    'Declined payment': ['warning', '×'], Closed: ['muted', '◼'], Published: ['muted', '◇'],
     Expired: ['muted', '○'], Dropped: ['muted', '×']
   })[word] || ['muted', '○']
   const stalled = stalledMonths >= 6 ? `<small class="warning">△ ${t('status.stalledBadge', {months: stalledMonths})}</small>` : ''

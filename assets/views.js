@@ -1,9 +1,10 @@
 import {getLang, t} from './i18n.mjs'
-import {catalystFilters, catalystMatches, matches, normalize, quarter, railNames} from './model.mjs'
+import {archiveAmount, archiveFlags, archiveProof, archiveStatus, archiveSummary, filteredTotals, programLabel} from './cdh.js'
+import {archiveCurrencies, catalystFilters, catalystMatches, matches, normalize, quarter, railNames, recordKey} from './model.mjs'
 import {amount, ccVotes, compact, delivery, drepVote, esc, figure, fmt, github, icon, info, inspect, kindLabel, link, money, nclTitle, periodLabel, statusLabel, pct, pngButton, poa, progress, proofLinks, status, voteNote} from './ui.js'
 import {chart, change} from './charts.js'
 
-export const pages = ['overview', 'entities', 'people', 'proposals', 'contracts', 'catalyst', 'changelog']
+export const pages = ['overview', 'entities', 'people', 'proposals', 'contracts', 'catalyst', 'cdh', 'changelog']
 const takeaway = text => `<p class="takeaway">${text}</p>`
 const toolbar = (title, controls = '') => `<div class="toolbar">${title}${controls}</div>`
 const row = (name, value) => `<div class="row"><span>${name}</span><div>${value}</div></div>`
@@ -174,8 +175,15 @@ function catalystSummary(c) {
 }
 
 export function initialFilters(view, params = new URLSearchParams()) {
-  const sort = {entities: 'direct', people: 'count', proposals: 'date', contracts: 'contracted', catalyst: 'id'}[view]
+  const sort = {entities: 'direct', people: 'count', proposals: 'date', contracts: 'contracted', catalyst: 'id', cdh: 'grantee'}[view]
   const filters = {sort, desc: view !== 'catalyst', page: 0, query: '', group: 'all', fund: '', status: '', quarter: '', stage: 'enacted'}
+  if (view === 'cdh') {
+    filters.desc = false
+    filters.group = params.get('program') || 'all'
+    filters.currency = params.get('currency') || ''
+    filters.status = params.get('status') || ''
+    filters.hideOperational = params.get('hideOperational') === '1'
+  }
   if (view === 'catalyst') {
     const group = params.get('group')
     filters.group = Object.hasOwn(catalystFilters, group) ? group : 'funds'
@@ -203,7 +211,8 @@ export function initialFilters(view, params = new URLSearchParams()) {
 }
 
 function select(key, title, choices, value) {
-  const display = key === 'status' ? statusLabel : periodLabel
+  const display = key === 'status' ? statusLabel : key === 'currency' ?
+    unit => unit === 'unpriced' ? t('cdh.unpublished') : unit : periodLabel
   return `<select data-filter="${key}" aria-label="${esc(title)}"><option value="">${title}</option>${choices.map(item =>
     `<option value="${esc(item)}"${value === item ? ' selected' : ''}>${esc(display(item))}</option>`).join('')}</select>`
 }
@@ -212,8 +221,15 @@ function filterBar(model, view, f) {
   const {catalyst: cat, cip1694: cip} = model.treasury
   const segment = (name, options, attr = 'group') => `<div class="group ${attr}-filter" role="group" aria-label="${name}">
     ${Object.entries(options).map(([key, text]) =>
-      `<button data-${attr}="${key}" aria-pressed="${key === f[attr]}">${text}</button>`).join('')}</div>`
+      `<button data-${attr}="${esc(key)}" aria-pressed="${key === f[attr]}">${text}</button>`).join('')}</div>`
   let groups = ''
+  if (view === 'cdh') {
+    const programs = Object.keys(model.treasury.cdh.summary.byProgram)
+    groups = segment(t('cdh.program'), {all: t('filter.all'),
+      ...Object.fromEntries(programs.map(name => [name, esc(programLabel(name))]))})
+    groups += `<label class="archive-toggle"><input type="checkbox" data-filter="hideOperational"${f.hideOperational ? ' checked' : ''}>
+      ${t('cdh.hide')}</label>`
+  }
   if (view === 'people') groups = segment(t('nav.people'), {
     all: t('filter.all'), catalyst: t('filter.catalyst'), authors: t('filter.authors'), multiple: t('filter.multiple')
   })
@@ -243,6 +259,11 @@ function filterBar(model, view, f) {
   }
   const placeholder = t('filter.search' + view[0].toUpperCase() + view.slice(1))
   let filters = ''
+  if (view === 'cdh') {
+    const statuses = [...new Set(model.treasury.cdh.records.map(r => r.status))].sort()
+    filters += select('status', t('filter.allStatuses'), statuses, f.status)
+    filters += select('currency', t('cdh.currencies'), [...archiveCurrencies, 'unpriced'], f.currency)
+  }
   if (view === 'catalyst' || (view === 'proposals' && ['all', 'catalyst'].includes(f.group))) {
     filters += select('fund', t('filter.allFunds'), cat.funds.map(x => x.title), f.fund)
   }
@@ -341,7 +362,17 @@ const fundColumns = [
   numeric('reports', 'col.reports', f => f.closeoutReportCount)
 ]
 
-const columns = {entities: entityColumns, people: peopleColumns, proposals: proposalColumns, contracts: contractColumns, catalyst: fundColumns}
+const archiveColumns = [
+  col('grantee', 'cdh.granteeTitle', r => r.grantee, r =>
+    `${inspect('cdh', r, r.grantee)}<small>${esc(r.title)}</small>${archiveFlags(r)}`, '32%'),
+  col('program', 'cdh.programCategory', r => r.program, r =>
+    `${esc(programLabel(r.program))}<small>${esc(r.category)}</small>`, '23%'),
+  col('amount', 'cdh.amount', r => r.amount, archiveAmount),
+  col('status', 'col.status', r => r.status, archiveStatus),
+  col('proof', 'col.verify', null, archiveProof)
+]
+const columns = {entities: entityColumns, people: peopleColumns, proposals: proposalColumns,
+  contracts: contractColumns, catalyst: fundColumns, cdh: archiveColumns}
 
 function table(view, cols, rows, f) {
   const head = cols.map(c => {
@@ -360,6 +391,7 @@ const pageSize = 30
 export function results(model, view, f) {
   const {treasury, directory, index} = model
   let source = directory[view], cols = columns[view]
+  if (view === 'cdh') source = treasury.cdh.records
   if (view === 'contracts') source = treasury.intersect.contracts
   if (view === 'catalyst') {
     if (f.group === 'funds') source = model.funds
@@ -372,9 +404,14 @@ export function results(model, view, f) {
     source = f.stage === 'active' ? model.pending : model.expired
     cols = actionColumns
   }
-  const type = {entities: 'entity', people: 'person'}[view] || 'proposal'
+  const type = {entities: 'entity', people: 'person', cdh: 'cdh'}[view] || 'proposal'
   const words = normalize(f.query).split(/\s+/)
   const rows = source.filter(item => {
+    if (view === 'cdh') {
+      if (f.group !== 'all' && item.program !== f.group) return false
+      if (f.hideOperational && (item.operational || item.internalTransfer)) return false
+      if (f.currency && f.currency !== (item.amount == null ? 'unpriced' : item.currency)) return false
+    }
     if (f.group === 'multiple' && item.proposalCount <= 1) return false
     if (f.group === 'authors' && item.source !== 'CIP-108 Author') return false
     if (view === 'people' && f.group === 'catalyst' && item.source !== 'Project Catalyst') return false
@@ -382,12 +419,15 @@ export function results(model, view, f) {
     if (f.fund && f.fund !== item.period) return false
     if (f.quarter && f.quarter !== quarter(item.date)) return false
     if (f.status && f.status !== item.status) return false
-    return !f.query || matches(index.get(type + ':' + item.id).text, words)
+    return !f.query || matches(index.get(recordKey(type, item)).text, words)
   })
   const {get} = cols.find(c => c.key === f.sort)
   rows.sort((a, b) => {
     const x = get(a), y = get(b)
     if (x == null || y == null) return Number(x == null) - Number(y == null)
+    if (view === 'cdh' && f.sort === 'amount' && a.currency !== b.currency) {
+      return archiveCurrencies.indexOf(a.currency) - archiveCurrencies.indexOf(b.currency)
+    }
     if (['awarded', 'disbursed', 'distributed'].includes(f.sort) && ['proposals', 'catalyst'].includes(view)) {
       const unit = r => r.currency || currency(r)
       if (unit(a) !== unit(b)) return unit(a).localeCompare(unit(b))
@@ -404,7 +444,8 @@ export function results(model, view, f) {
     </select><button data-sort="${f.sort}" aria-label="${t('action.reverseSort')}">${f.desc ? '↓' : '↑'}</button></div>`
   const pager = pages > 1 ? `<div class="pager"><button data-page="-1" ${!start ? 'disabled' : ''}>${t('action.previous')}</button>
     <span>${f.page + 1} / ${pages}</span><button data-page="1" ${end === rows.length ? 'disabled' : ''}>${t('action.next')}</button></div>` : ''
-  return `<div class="results-bar"><span role="status">${count}</span>${mobileSort}${pager}</div>` +
+  const totals = view === 'cdh' && rows.length && rows.length < source.length ? filteredTotals(rows) : ''
+  return totals + `<div class="results-bar"><span role="status">${count}</span>${mobileSort}${pager}</div>` +
     (rows.length ? table(view, cols, rows.slice(start, end), f) + pager :
       `<p class="empty">${t('filter.empty')} <button data-reset>${t('action.clearFilters')}</button></p>`)
 }
@@ -412,6 +453,14 @@ export function results(model, view, f) {
 export function renderView(model, view, f) {
   if (view === 'overview') return overview(model)
   if (view === 'changelog') return changelog(model.changelog)
+  if (view === 'cdh') {
+    const {cdh} = model.treasury
+    const {totalRecords, unpricedCount} = cdh.summary
+    return takeaway(t('cdh.takeaway', {count: fmt(totalRecords), unpriced: fmt(unpricedCount)})) +
+      toolbar(`<h1>${t('nav.cdh')}</h1>`, pngButton()) + archiveSummary(cdh) +
+      `<div class="archive-controls">${filterBar(model, view, f)}</div>
+       <div id="ledger-results">${results(model, view, f)}</div>`
+  }
   const {intersect: inter, cip1694: cip, catalyst: cat} = model.treasury
   const {counts: n, people} = model.directory
   const multiple = people.filter(p => p.proposalCount > 1).length

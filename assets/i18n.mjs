@@ -54,6 +54,7 @@ export async function loadLanguage(lang, request = fetch) {
 
 export function setMessages(lang, dict) {
   const code = normalizeLang(lang) || 'en'
+  if (code === 'en') sourceKeys.clear()
   cache.set(code, dict)
   current = code
 }
@@ -61,6 +62,19 @@ export function setMessages(lang, dict) {
 export const getLang = () => current
 export const getLangMeta = (code = current) => byCode.get(code) || byCode.get('en')
 export const getLocale = (code = current) => getLangMeta(code).locale
+
+// Source records have no translation IDs. Match complete, reviewed wording only.
+// If a publisher changes a note, display the new original until it is translated.
+const sourceKeys = new Map()
+export function sourceText(prefix, original) {
+  if (current === 'en' || !cache.has('en')) return original
+  if (!sourceKeys.has(prefix)) {
+    const keys = Object.entries(cache.get('en')).filter(([key]) => key.startsWith(prefix))
+    sourceKeys.set(prefix, new Map(keys.map(([key, text]) => [text, key])))
+  }
+  const key = sourceKeys.get(prefix).get(original)
+  return key ? t(key) : original
+}
 
 export function t(key, vars) {
   const dict = cache.get(current)

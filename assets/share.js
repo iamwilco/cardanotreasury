@@ -1,5 +1,6 @@
 import {getLang, t} from './i18n.mjs'
-import {itemize} from './model.mjs'
+import {archiveCurrencies, itemize} from './model.mjs'
+import {originLabel, programLabel} from './cdh.js'
 import {ccVotes, sources, paidLabel, periodLabel, proposalCount, stageLabel, statusLabel, drepVote, fmt, money, poa, site, stamp} from './ui.js'
 import {geometry, series} from './charts.js'
 
@@ -10,6 +11,14 @@ export function citation(data, date, path) {
 
 export function recordCard(model, hit) {
   const {row: r, title, group} = hit
+  if (group === 'cdh') {
+    const value = r.amount == null ? t('cdh.amountUnknown') : money(r.amount, r.currency) + ' ' + r.currency
+    const rows = [[t('cdh.grantee'), r.grantee], [t('cdh.amount'), value], [t('col.status'), statusLabel(r.status)],
+      [t('cdh.origin'), originLabel(r)]]
+    if (r.milestonesTotal != null) rows.push([t('proof.milestones'), poa(r)])
+    return {title: programLabel(r.program), value: title, rows, source: new URL(r.sourceUrl).hostname,
+      note: t('cdh.boundary'), warning: r.internalTransfer ? t('cdh.gross') : r.operational ? t('cdh.operational') : ''}
+  }
   if (r.rail) {
     const action = r.rail === 'cip1694'
     const stage = r.stage ? t('col.requested') : stageLabel(r.rail)
@@ -38,6 +47,12 @@ export function recordCard(model, hit) {
 }
 
 export function pageCard(model, view) {
+  if (view === 'cdh') {
+    const {totalRecords, unpricedCount, totalsByCurrency} = model.treasury.cdh.summary
+    return {title: t('cdh.section'), value: t('filter.recordMany', {count: fmt(totalRecords)}),
+      rows: [...archiveCurrencies.map(c => [c, money(totalsByCurrency[c], c)]), [t('cdh.unpublished'), fmt(unpricedCount)]],
+      source: 'treasury.cardanodefi.io/data/cdh-archive.json', note: t('cdh.boundary'), warning: t('cdh.gross')}
+  }
   const {macro, cip1694: cip, intersect: inter, catalyst: cat} = model.treasury
   const {counts, people} = model.directory
   const catalystRows = [
@@ -172,7 +187,8 @@ export async function exportCard(model, view, key, chart) {
     text(label, y + step / 2 + 9, 25, {max: 585})
     text(value, y + step / 2 + 9, 26, {mono: true, right: true, max: 490})
   })
-  text(card.note, 576, 19, {ink: 'muted'})
+  text(card.note, card.warning ? 561 : 576, 19, {ink: 'muted'})
+  if (card.warning) text(card.warning, 589, 18, {ink: 'muted'})
   rule(605)
   text(card.source, 646, 19, {ink: 'muted', max: 780})
   text('treasury.cardanodefi.io', 646, 21, {right: true})

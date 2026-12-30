@@ -1,5 +1,6 @@
 import {t} from './i18n.mjs'
 import {itemize, roleFor} from './model.mjs'
+import {archiveAmount, archiveFlags, archiveNotice, originLabel, profileArchive, programLabel} from './cdh.js'
 import {amount, ccVotes, delivery, drepVote, esc, figure, fmt, icon, info, inspect, kindLabel, languageSelect, link, paidLabel, periodLabel, proposalCount, stageLabel, money, pngButton, poa, progress, proofLinks, status, voteNote} from './ui.js'
 
 const item = (name, value) => `<div class="row"><span>${name}</span><div>${value}</div></div>`
@@ -73,8 +74,11 @@ function profileDetails(model, profile, person) {
   const markets = !person && profile.cardanodefiSlug ?
     link('https://www.cardanodefi.io/?inspect=' + encodeURIComponent(profile.cardanodefiSlug), t('proof.inspectDeFi')) : ''
   const links = person ? '' : `<div class="links">${link(profile.website, t('proof.website'))}${link(profile.evidenceUrl, t('proof.mappingEvidence'))}${markets}</div>`
-  return links + attribution(groups, person) + overviewTotals(profile, groups, person) + trackRecord(profile) +
+  const jump = profile.cdh?.count ? `<button class="archive-jump" aria-controls="profile-archive">
+    ${t('cdh.section')} · ${profile.cdh.count} ↓</button>` : ''
+  return links + jump + attribution(groups, person) + overviewTotals(profile, groups, person) + trackRecord(profile) +
     groups.map(g => ledgerGroup(g, person && profile)).join('') +
+    profileArchive(model, profile) +
     (person ? connections(model, profile.entityIds, 'entity') : connections(model, profile.peopleIds, 'person'))
 }
 
@@ -144,6 +148,25 @@ function proposalDetails(model, p) {
     ${team}${connections(model, p.peopleIds, 'person', p.id)}`
 }
 
+function archiveDetails(model, r) {
+  return `<div class="proof">${link(r.sourceUrl, t('col.source'))}
+      ${r.archivePageUrl !== r.sourceUrl ? link(r.archivePageUrl, t('nav.cdh')) : ''}</div>
+    <p>${t('cdh.boundary')}</p>
+    ${archiveNotice(r.disclaimer)}
+    <section>
+      ${item(t('cdh.grantee'), esc(r.grantee))}
+      ${item(t('cdh.program'), esc(programLabel(r.program)))}
+      ${item(t('cdh.origin'), esc(originLabel(r)) + archiveFlags(r))}
+      ${item(t('cdh.category'), esc(r.category))}
+      ${item(t('cdh.amount'), r.amount == null ? t('cdh.amountUnknown') : archiveAmount(r))}
+      ${item(t('col.status'), status(r))}
+      ${r.milestonesTotal == null ? '' : item(t('proof.milestones'), poa(r))}
+      ${item(t('col.date'), esc(r.date))}
+    </section>
+    ${connections(model, r.entityIds, 'entity')}
+    ${connections(model, r.peopleIds, 'person')}`
+}
+
 export function drawer(model, key, depth) {
   const hit = model.index.get(key)
   const back = depth > 1 ? `<button data-back aria-label="${t('action.backPrevious')}">${icon('back')}</button>` : ''
@@ -152,6 +175,9 @@ export function drawer(model, key, depth) {
     <button data-dismiss aria-label="${t('action.closeInspection')}" autofocus>${icon('close')}</button></div>`
   if (!hit) return actions + `<h2 id="entity-name">${t('drawer.unavailableTitle')}</h2><p>${t('drawer.unavailableBody')}</p>`
   const {row: r, title, group} = hit
+  if (group === 'cdh') return `${actions}<div class="entity-body">
+    <small>${t('cdh.section')}</small><h2 id="entity-name">${esc(title)}</h2>
+    ${archiveDetails(model, r)}</div>`
   const person = group === 'person'
   const kind = r.rail ? t('rail.' + r.rail) : kindLabel(r.kind) || [kindLabel(r.source), r.username && '@' + r.username].filter(Boolean).join(' · ')
   return `${actions}<div class="entity-body"><small>${esc(kind)}</small>
