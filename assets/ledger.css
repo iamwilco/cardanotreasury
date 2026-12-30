@@ -83,9 +83,9 @@ footer{border-top:1px solid var(--rule);gap:20px;font-size:13px;padding-block:22
   .ledger #theme,.ledger #updated{min-height:40px}
   .ledger #theme{padding:0;width:40px;border:0;margin-right:0}
   #updated:hover{color:var(--blue)}
-  .ledger .brand{gap:10px;font-size:20px}
-  .ledger .brand::before{width:38px}
-  #rail{--item-height:clamp(30px,calc(5.25vh - 12px),41px)}
+  .ledger .brand{gap:10px;font-size:19px}
+  .ledger .brand::before{width:36px}
+  #rail{--item-height:clamp(34px,4.4vh,40px)}
   .nav-group h2{font-size:12px;color:var(--muted);font-weight:500;letter-spacing:0;margin:0 0 4px}
   .nav-group :is(button,a),[data-theme-action]{
     display:flex;justify-content:flex-start;align-items:center;width:100%;
@@ -106,7 +106,8 @@ footer{border-top:1px solid var(--rule);gap:20px;font-size:13px;padding-block:22
   }
   #rail .brand{height:66px;flex:none;padding-inline:18px;border-bottom:1px solid var(--rule)}
   #views{flex:1;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
-  #views .nav-group{padding-block:clamp(6px,calc(2.4vh - 11px),17px) 0}
+  #views .nav-group{padding-block:14px 0}
+  #views .nav-group+.nav-group:not(:last-child){padding-top:18px}
   #views .nav-group:last-child{margin-top:auto;border-top:1px solid var(--rule);padding-block:8px}
   #views .nav-group:nth-last-child(2){padding-bottom:12px}
   #views h2,#views [data-nav]{padding-inline:22px 17px}
@@ -140,11 +141,8 @@ footer{border-top:1px solid var(--rule);gap:20px;font-size:13px;padding-block:22
 }
 #ticker span{padding-left:16px;margin-left:9px;border-left:1px solid var(--rule);color:var(--muted)}
 #ticker b{font:500 14px var(--mono);color:var(--ink)}
-:root:not([data-rail=compact]) #rail .brand{font-size:clamp(17px,1.38vw,19px);padding-inline:15px;gap:8px}
-#views .nav-group{padding-top:18px}
-#views{--item-height:clamp(36px,5.2vh,44px)}
-.ledger #rail .brand::before{width:35px}
-#views .nav-group+.nav-group:not(:last-child){padding-top:22px}
+:root:not([data-rail=compact]) #rail .brand{font-size:19px;padding-inline:18px;gap:10px}
+.ledger #rail .brand::before{width:36px}
 footer{gap:11px;line-height:1.75}
 .links{gap:6px 20px;flex-wrap:wrap}
 footer .links{width:100%}
@@ -412,8 +410,8 @@ dialog::backdrop{background:#0c132a66}
 .source-list a+a{border-top:1px solid var(--grid)}
 #sheet.menu{margin:auto auto 0;--item-height:50px;width:min(100%,600px);max-height:90dvh;border-radius:12px 12px 0 0;padding:0 20px calc(14px + env(safe-area-inset-bottom))}
 .menu .sheetHead{border-bottom:1px solid var(--rule)}
-.menu .nav-group :is(a,button),[data-theme-action]{font-size:16px}
-.menu .nav-group .icon{width:20px;height:20px}
+.menu .nav-group :is(a,button),[data-theme-action]{font-size:15px}
+.menu .nav-group .icon{width:19px;height:19px}
 /* Universal search */
 #palette[open]{
   display:flex;flex-direction:column;margin:clamp(40px,12vh,130px) auto auto;
