@@ -179,7 +179,7 @@
       "website": "https://well-typed.com/",
       "evidenceUrl": "https://well-typed.com/",
       "titlePatterns": ["Well-Typed", "Well Typed"],
-      "vendorPatterns": ["Well-Typed"],
+      "vendorPatterns": ["Well-Typed", "WellTyped"],
       "catalystUsernames": ["well-typed", "welltyped"]
     },
     {
@@ -210,7 +210,7 @@
       "website": "https://www.lidonation.com/",
       "evidenceUrl": "https://www.lidonation.com/",
       "titlePatterns": ["Lido Nation", "Catalyst Explorer"],
-      "vendorPatterns": ["Lido Nation"],
+      "vendorPatterns": ["Lido Nation", "LidoNation"],
       "catalystUsernames": ["lidonation", "darlington", "profd2004"]
     },
     {
@@ -333,7 +333,7 @@
       "website": "https://rareevo.io/",
       "evidenceUrl": "https://projectcatalyst.io/",
       "titlePatterns": ["Rare Evo", "Rare Network"],
-      "vendorPatterns": ["Rare Evo"],
+      "vendorPatterns": ["Rare Evo", "Rare Network"],
       "catalystUsernames": ["rareevo"]
     },
     {
@@ -611,7 +611,7 @@
         "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqj0vdlhj"
       ],
       "titlePatterns": ["Vacuumlabs", "\\bNuFi\\b"],
-      "vendorPatterns": ["Vacuumlabs", "NuFi"],
+      "vendorPatterns": ["Vacuumlabs", "Vacuum Labs", "NuFi"],
       "catalystUsernames": ["vacuumlabs", "nufi"]
     },
     {
@@ -814,7 +814,7 @@
       "website": "https://ada-anvil.io/",
       "evidenceUrl": "https://projectcatalyst.io/",
       "titlePatterns": ["Ada Anvil", "\\bAnvil\\b.*Cardano"],
-      "vendorPatterns": ["Ada Anvil"],
+      "vendorPatterns": ["Ada Anvil", "^Anvil$"],
       "catalystUsernames": ["adaanvil", "anvil"]
     },
     {
@@ -904,7 +904,7 @@
       "website": "https://catalystswarm.com/",
       "evidenceUrl": "https://projectcatalyst.io/",
       "titlePatterns": ["Catalyst Swarm"],
-      "vendorPatterns": ["Catalyst Swarm"],
+      "vendorPatterns": ["Catalyst Swarm", "^SWARM$"],
       "catalystUsernames": ["catalystswarm", "felixweber"]
     },
     {

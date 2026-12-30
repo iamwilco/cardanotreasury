@@ -16,6 +16,7 @@ const DIRECTORY_OUT = new URL("../data/directory.json", import.meta.url);
 const LOOKUP_OUT = new URL("../data/lookup.json", import.meta.url);
 const PEOPLE_CACHE_PATH = new URL("../data/catalyst-people-cache.json", import.meta.url);
 const F2_F8_ARCHIVE_PATH = new URL("../data/catalyst-f2-f8-archive.json", import.meta.url);
+const CDH_ARCHIVE_PATH = new URL("../data/cdh-archive.json", import.meta.url);
 const ENTITIES_CFG_PATH = new URL("../config/entities.json", import.meta.url);
 const GOV_CONTEXT_PATH = new URL("../config/governance-context.json", import.meta.url);
 
@@ -906,7 +907,7 @@ async function fetchCatalyst() {
 }
 
 // ---------- 5. Build 100% Itemized Directory (Entities + People + Proposals) ----------
-function buildDirectory({ cip1694, intersect, catalyst, entitiesCfg }) {
+function buildDirectory({ cip1694, intersect, catalyst, cdhArchive, entitiesCfg }) {
   // Compile auditable matching rules from config/entities.json (explicit only, zero fuzzy matching)
   const rules = (entitiesCfg.entities || []).map((e) => ({
     ...e,
@@ -1205,14 +1206,101 @@ function buildDirectory({ cip1694, intersect, catalyst, entitiesCfg }) {
     }))
     .sort((a, b) => (b.cip1694Ada + b.catalystAdaAwarded) - (a.cip1694Ada + a.catalystAdaAwarded) || b.proposalCount - a.proposalCount);
 
+  // Attach archived Intersect / CDH off-chain grants & sub-contracts strictly separately
+  // (NEVER blended into on-chain directAdaAwarded, proposalIds, or CIP-1694/Intersect/Catalyst totals!)
+  const normName = (s) => String(s || "").normalize("NFKD").replace(/\p{Mark}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const peopleByFullName = new Map();
+  for (const p of people) {
+    const n = normName(p.name);
+    // Only auto-index multi-word personal names (never single words like "Mike" or org names)
+    if (n.includes(" ") && !peopleByFullName.has(n)) peopleByFullName.set(n, p.id);
+  }
+  // Explicit verified person-to-CDH-grantee links documented in Intersect's Cohort 4 Community Hubs table
+  const EXPLICIT_CDH_PEOPLE = [
+    { re: /\b(?:awen|ian mccullough)\b/i, name: "ian mccullough" },
+    { re: /\bdmytro stashenko\b/i, name: "dmytro stashenko" },
+    { re: /\bmauro andreoli\b/i, name: "mauro andreoli" },
+    { re: /\byuri kuriyama\b/i, name: "yuri kuriyama" },
+    { re: /\briley kilgore\b/i, name: "riley kilgore" },
+    { re: /\bpedro lucas\b/i, name: "pedro lucas" },
+    { re: /\bmike hornan\b/i, name: "mike hornan" },
+    { re: /\bryan wiley\b/i, name: "ryan wiley" },
+    { re: /\bjenny brito\b/i, name: "jenny brito" },
+    { re: /\budai solanki\b/i, name: "udai solanki" },
+    { re: /\bbernard sibanda\b/i, name: "bernard sibanda" },
+    { re: /\baleksei seregin\b/i, name: "aleksei seregin" },
+    { re: /\bsuganya raju\b/i, name: "suganya raju" },
+    { re: /\bjosh fielding\b/i, name: "josh fielding" },
+    { re: /\brami hanania\b/i, name: "rami hanania" },
+  ];
+
+  const entityIdSet = new Set(entities.map((e) => e.id));
+  const cdhByEntity = new Map();
+  const cdhByPerson = new Map();
+  const emptyCdh = () => ({ count: 0, ada: 0, usd: 0, eur: 0, gbp: 0, unpricedCount: 0, recordIds: [] });
+  const addCdhStat = (map, key, rec) => {
+    const cur = map.get(key) || emptyCdh();
+    cur.count += 1;
+    if (rec.currency === "ADA" && typeof rec.amount === "number") cur.ada += rec.amount;
+    else if (rec.currency === "USD" && typeof rec.amount === "number") cur.usd += rec.amount;
+    else if (rec.currency === "EUR" && typeof rec.amount === "number") cur.eur += rec.amount;
+    else if (rec.currency === "GBP" && typeof rec.amount === "number") cur.gbp += rec.amount;
+    else if (rec.amount == null) cur.unpricedCount += 1;
+    cur.recordIds.push(rec.id);
+    map.set(key, cur);
+  };
+
+  const cdhRecords = (cdhArchive?.records || []).map((rec) => {
+    const grantee = String(rec.grantee || "").trim();
+    const matchedEntities = new Set();
+    for (const r of rules) {
+      if (!entityIdSet.has(r.id)) continue;
+      if (r.id === "intersect-mbo" && !/intersect/i.test(grantee)) continue;
+      if (r.vendorRes.some((re) => re.test(grantee))) matchedEntities.add(r.id);
+    }
+    const matchedPeople = new Set();
+    const gNorm = normName(grantee);
+    if (peopleByFullName.has(gNorm)) matchedPeople.add(peopleByFullName.get(gNorm));
+    for (const hint of EXPLICIT_CDH_PEOPLE) {
+      if (hint.re.test(grantee)) {
+        const pid = peopleByFullName.get(hint.name);
+        if (pid) matchedPeople.add(pid);
+      }
+    }
+    const eIds = [...matchedEntities];
+    const pIds = [...matchedPeople];
+    for (const eid of eIds) addCdhStat(cdhByEntity, eid, rec);
+    for (const pid of pIds) addCdhStat(cdhByPerson, pid, rec);
+    return { ...rec, entityIds: eIds, peopleIds: pIds };
+  });
+
+  for (const e of entities) e.cdh = cdhByEntity.get(e.id) || emptyCdh();
+  for (const p of people) p.cdh = cdhByPerson.get(p.id) || emptyCdh();
+
+  const cdhOut = cdhArchive ? {
+    generatedAt: cdhArchive.generatedAt,
+    sourceRepo: cdhArchive.sourceRepo,
+    sourceCommitSha: cdhArchive.sourceCommitSha,
+    sourceUrl: cdhArchive.sourceUrl,
+    disclaimer: cdhArchive.disclaimer,
+    summary: {
+      ...cdhArchive.summary,
+      matchedEntityRecords: cdhRecords.filter((r) => r.entityIds.length > 0).length,
+      matchedPeopleRecords: cdhRecords.filter((r) => r.peopleIds.length > 0).length,
+    },
+    records: cdhRecords,
+  } : null;
+
   const cipAll = proposals.filter((p) => p.rail === "cip1694");
   const interAll = proposals.filter((p) => p.rail === "intersect");
 
   return {
+    cdh: cdhOut,
     counts: {
       proposals: proposals.length,
       entities: entities.length,
       people: people.length,
+      cdhRecords: cdhRecords.length,
       unmappedProposals: proposals.filter((p) => p.entityIds.length === 0).length,
       cip1694Mapped: cipAll.filter((p) => p.entityIds.length > 0).length,
       cip1694Total: cipAll.length,
@@ -1295,6 +1383,13 @@ function buildLookup({ generatedAt, cip1694, directory, entitiesCfg, govCtx }) {
         closeoutReportCount: e.catalyst.closeoutReportCount,
         completionRatePct: e.catalyst.completionRatePct,
       },
+      cdh: e.cdh?.count ? {
+        count: e.cdh.count,
+        ada: e.cdh.ada,
+        usd: e.cdh.usd,
+        eur: e.cdh.eur,
+        gbp: e.cdh.gbp,
+      } : null,
     };
   }
 
@@ -1415,6 +1510,8 @@ try { prevTreasury = JSON.parse(await readFile(TREASURY_OUT, "utf8")); } catch {
 
 const entitiesCfg = JSON.parse(await readFile(ENTITIES_CFG_PATH, "utf8"));
 const govCtx = JSON.parse(await readFile(GOV_CONTEXT_PATH, "utf8"));
+let cdhArchive = null;
+try { cdhArchive = JSON.parse(await readFile(CDH_ARCHIVE_PATH, "utf8")); } catch {}
 const startedAt = new Date().toISOString();
 
 const macro = await fetchMacro().then((r) => { console.log(`ok   macro (epoch ${r.epoch}, treasury ₳${(r.treasuryBalanceAda / 1e9).toFixed(2)}B)`); return r; });
@@ -1424,7 +1521,7 @@ const [cip1694, intersect, catalyst] = await Promise.all([
   fetchCatalyst().then((r) => { console.log(`ok   catalyst (${r.proposalCount} proposals across ${r.fundCount} funds, ${r.poaSignoffsIndexed} PoA sign-offs, ${r.cancelledCount} cancelled, ${r.stalledCount} stalled >=6m)`); return r; }),
 ]);
 
-const directory = buildDirectory({ cip1694, intersect, catalyst, entitiesCfg });
+const { cdh, ...directory } = buildDirectory({ cip1694, intersect, catalyst, cdhArchive, entitiesCfg });
 const generatedAt = new Date().toISOString();
 
 const treasuryOut = {
@@ -1451,6 +1548,7 @@ const treasuryOut = {
     note: catalyst.note,
     source: catalyst.source,
   },
+  cdh,
   directoryCounts: directory.counts,
 };
 

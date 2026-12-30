@@ -189,6 +189,42 @@ check("v1.3 NCL headroom, recipient labels & public lookup.json embed index", ()
   assert.ok(lookup.byProposerSlug["intersect"] === "intersect-mbo", "Missing DRepTalk proposer alias intersect -> intersect-mbo");
 });
 
+check("v1.5 Intersect / CDH off-chain archive reconciliation & strict isolation", () => {
+  assert.ok(treasury.cdh && Array.isArray(treasury.cdh.records) && treasury.cdh.records.length >= 150, "Expected >= 150 archived CDH/Intersect records");
+  const cdhById = new Map(treasury.cdh.records.map((r) => [r.id, r]));
+  assert.equal(cdhById.size, treasury.cdh.records.length, "Duplicate CDH record IDs");
+  for (const r of treasury.cdh.records) {
+    assert.ok(!propById.has(r.id), `Off-chain CDH record ${r.id} must NOT appear in on-chain directory.proposals`);
+    assert.ok(String(r.sourceUrl || "").startsWith("https://"), `Non-HTTPS sourceUrl on CDH ${r.id}`);
+    assert.ok(String(r.disclaimer || "").length > 10, `Missing disclaimer on CDH ${r.id}`);
+  }
+  const sumRecs = (ids) => {
+    const out = { ada: 0, usd: 0, eur: 0, gbp: 0 };
+    for (const id of ids) {
+      const r = cdhById.get(id);
+      assert.ok(r, `Missing CDH record ${id}`);
+      if (r.currency && typeof r.amount === "number") out[r.currency.toLowerCase()] += r.amount;
+    }
+    return out;
+  };
+  for (const e of dir.entities) {
+    assert.equal(e.cdh.count, e.cdh.recordIds.length, `Entity CDH count mismatch on ${e.id}`);
+    const s = sumRecs(e.cdh.recordIds);
+    assert.equal(e.cdh.ada, s.ada, `Entity CDH ADA mismatch on ${e.id}`);
+    assert.equal(e.cdh.usd, s.usd, `Entity CDH USD mismatch on ${e.id}`);
+    assert.equal(e.cdh.eur, s.eur, `Entity CDH EUR mismatch on ${e.id}`);
+    assert.equal(e.cdh.gbp, s.gbp, `Entity CDH GBP mismatch on ${e.id}`);
+  }
+  for (const p of dir.people) {
+    assert.equal(p.cdh.count, p.cdh.recordIds.length, `Person CDH count mismatch on ${p.id}`);
+    const s = sumRecs(p.cdh.recordIds);
+    assert.equal(p.cdh.ada, s.ada, `Person CDH ADA mismatch on ${p.id}`);
+    assert.equal(p.cdh.usd, s.usd, `Person CDH USD mismatch on ${p.id}`);
+    assert.equal(p.cdh.eur, s.eur, `Person CDH EUR mismatch on ${p.id}`);
+    assert.equal(p.cdh.gbp, s.gbp, `Person CDH GBP mismatch on ${p.id}`);
+  }
+});
+
 check("i18n dictionaries 100% key & placeholder parity across all supported languages", () => {
   const en = i18nDicts.en;
   const enKeys = Object.keys(en).sort();
