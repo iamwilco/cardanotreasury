@@ -1,4 +1,4 @@
-import {t} from './i18n.mjs'
+import {sourceText, t} from './i18n.mjs'
 import {itemize, roleFor} from './model.mjs'
 import {archiveAmount, archiveFlags, archiveNotice, originLabel, profileArchive, programLabel} from './cdh.js'
 import {amount, ccVotes, delivery, drepVote, esc, figure, fmt, icon, info, inspect, kindLabel, languageSelect, link, paidLabel, periodLabel, proposalCount, stageLabel, money, pngButton, poa, progress, proofLinks, status, voteNote} from './ui.js'
@@ -49,8 +49,9 @@ function ledgerGroup(g, person) {
     ${g.items.map(p => {
       const role = person ? roleLabel(person, p.id) : p.entityIds.length > 1 ? t('role.shared') : ''
       const meta = [p.rail === 'intersect' ? p.id.split(':')[1] : periodLabel(p.period), role].filter(Boolean).join(' · ')
+      const date = p.date ? ` · <time datetime="${esc(p.date)}">${esc(p.date)}</time>` : ''
       return `<div class="line entry">
-        <div>${inspect('proposal', p)}<small>${esc(meta)} · ${status(p)}</small>${proofLinks(p)}</div>
+        <div>${inspect('proposal', p)}<small>${esc(meta)}${date} · ${status(p)}</small>${proofLinks(p)}</div>
         ${values(p)}
       </div>`
     }).join('')}
@@ -82,12 +83,24 @@ function profileDetails(model, profile, person) {
     (person ? connections(model, profile.entityIds, 'entity') : connections(model, profile.peopleIds, 'person'))
 }
 
-function address(label, code, value = '', recipient) {
+function balances(recipient, caveat) {
+  if (!(recipient?.totalObservedStablesUsd > 0)) return ''
+  const tokens = Object.keys(recipient.stableBalances).sort().map(symbol =>
+    `<b>${fmt(recipient.stableBalances[symbol], 2)} ${esc(symbol)}</b>`)
+  return `<div class="stables">
+    <strong>${t('health.stables')}</strong>
+    ${tokens.join(' · ')}
+    <p>${esc(sourceText('health.', caveat))}</p>
+  </div>`
+}
+
+function address(label, code, value = '', recipient, caveat) {
   if (!code) return ''
   return `<div class="address"><div>${label}<b>${value}</b></div>
     ${recipient?.label ? `<strong>${esc(recipient.label)}</strong>` : ''}
     <button data-address="${esc(code)}" title="${t('action.findAddress')}">${esc(code)} ${icon('search')}</button>
-    ${link(recipient?.dreptalkUrl, t('proof.viewDrepTalk'))}</div>`
+    ${link(recipient?.dreptalkUrl, t('proof.viewDrepTalk'))}
+    ${balances(recipient, caveat)}</div>`
 }
 
 function sourced(p, label, value) {
@@ -96,6 +109,7 @@ function sourced(p, label, value) {
 
 function actionInfo(model, p) {
   const action = model.actions.get(p.id)
+  const {stablesCaveat} = model.treasury.cip1694.recipientSummary
   if (p.stage) {
     const drep = t(p.stage === 'expired' ? 'drawer.finalDrepYes' : 'col.drepYes')
     const cc = t(p.stage === 'expired' ? 'drawer.finalCcYesNo' : 'col.ccYesNo')
@@ -103,11 +117,11 @@ function actionInfo(model, p) {
       item(drep, sourced(p, drep, drepVote(p)) + voteNote(p)) +
       item(cc, sourced(p, cc, ccVotes(p))) +
       (p.authors.length ? item(t('drawer.authors'), esc(p.authors.join(', '))) : '') +
-      address(t('drawer.requestedRecipient'), p.recipientStake, '', model.recipients.get(p.recipientStake))
+      address(t('drawer.requestedRecipient'), p.recipientStake, '', model.recipients.get(p.recipientStake), stablesCaveat)
   }
   return item(t('drawer.enacted'), esc(action.date)) +
     (p.administeredByIntersect ? item(t('drawer.administrator'), 'Intersect') : '') +
-    action.recipients.map(r => address(t('drawer.recipientStake'), r.stakeAddress, money(r.ada), model.recipients.get(r.stakeAddress))).join('')
+    action.recipients.map(r => address(t('drawer.recipientStake'), r.stakeAddress, money(r.ada), model.recipients.get(r.stakeAddress), stablesCaveat)).join('')
 }
 
 function contractInfo(c) {
@@ -139,7 +153,7 @@ function proposalDetails(model, p) {
   return `${proofLinks(p)}<p>${note}</p>
     <section>
       <h3>${esc(periodLabel(p.period))} ${info(requested ? 'votes' : p.rail)}</h3>
-      ${item(t('col.status'), status(p))}
+      ${item(t('col.status'), status(model.contracts.get(p.id) || p))}
       ${item(label, value == null ? t('drawer.noAdaRequest') : amount(p.title + ' · ' + label, value, p.sourceUrl, p.currency))}
       ${p.disbursed == null ? '' : item(paidLabel(p.rail), amount(p.title + ' · ' + paidLabel(p.rail), p.disbursed, p.sourceUrl, p.currency))}
       ${detail}

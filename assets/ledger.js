@@ -1,5 +1,6 @@
 import {detectLang, getLang, loadLanguage, t} from './i18n.mjs'
 import {buildLedger, inspectionKey, loadChangelog, railNames} from './model.mjs'
+import {updateHedge} from './health.js'
 import {bindCharts} from './charts.js'
 import {localizeArchiveSearch} from './cdh.js'
 import {$, amount, esc, figure, fmt, icon, languageSelect, link, nclTitle, site, sources, stamp} from './ui.js'
@@ -210,6 +211,7 @@ function path(s) {
     if (f.status === 'Completed') query.set('completed', '1')
     if (f.group === 'cip1694' && f.stage !== 'enacted') query.set('stage', f.stage)
   }
+  if (s.view === 'contracts' && f.group !== 'all') query.set('group', f.group)
   if (s.view === 'catalyst' && f.group !== 'funds') {
     query.set('group', f.group)
     if (f.fund) query.set('fund', f.fund)
@@ -375,6 +377,20 @@ function onClick(event) {
     return
   }
   const f = state.filters
+  if (d.range || d.unit) {
+    const key = d.range ? 'range' : 'unit'
+    if (f[key] === d[key]) return
+    const chart = button.closest('[data-chart]')
+    const index = Number(chart.dataset.selected)
+    const {treasuryHistory, treasuryHistoryAll} = model.treasury.macro
+    const offset = treasuryHistoryAll.length - treasuryHistory.length
+    const shift = d.range === 'all' ? offset : d.range === '1y' ? -offset : 0
+    f[key] = d[key]
+    render(Number.isFinite(index) ? index + shift : undefined)
+    main.querySelector('button[data-' + key + '="' + d[key] + '"]').focus({preventScroll: true})
+    save()
+    return
+  }
   if ('reset' in d || d.group || d.stage) {
     const params = new URLSearchParams()
     if (d.stage) {
@@ -385,7 +401,7 @@ function onClick(event) {
       params.set('group', d.group)
       params.set('fund', f.fund)
     }
-    state.filters = state.view === 'cdh' && d.group ? {...f, page: 0} : initialFilters(state.view, params)
+    state.filters = ['cdh', 'contracts'].includes(state.view) && d.group ? {...f, page: 0} : initialFilters(state.view, params)
     if ((d.group || d.stage) && d.group !== 'funds') {
       if (d.group) state.filters.group = d.group
       state.filters.query = f.query
@@ -437,7 +453,14 @@ async function start() {
   narrow.addEventListener('change', searchPrompt)
   document.addEventListener('click', onClick)
   document.addEventListener('change', e => { if (e.target.matches('[data-language]')) switchLanguage(e.target) })
-  main.addEventListener('input', e => { if (e.target.matches('input[data-filter]')) filter(e.target) })
+  main.addEventListener('input', ({target}) => {
+    if (target.matches('input[data-filter]')) filter(target)
+    if (target.id === 'hedge') {
+      state.filters.hedge = target.valueAsNumber
+      updateHedge(target, model.treasury.health.purchasingPower)
+    }
+  })
+  main.addEventListener('change', e => { if (e.target.id === 'hedge') save() })
   main.addEventListener('change', e => { if (e.target.matches('select[data-filter]')) filter(e.target) })
   panel.addEventListener('cancel', e => { e.preventDefault(); dismiss() })
   window.addEventListener('popstate', event => {

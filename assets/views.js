@@ -1,7 +1,8 @@
 import {getLang, t} from './i18n.mjs'
 import {archiveAmount, archiveFlags, archiveProof, archiveStatus, archiveSummary, filteredTotals, programLabel} from './cdh.js'
-import {archiveCurrencies, catalystFilters, catalystMatches, matches, normalize, quarter, railNames, recordKey} from './model.mjs'
+import {archiveCurrencies, catalystFilters, catalystMatches, contractFilters, contractMatches, matches, normalize, quarter, railNames, recordKey} from './model.mjs'
 import {amount, ccVotes, compact, delivery, drepVote, esc, figure, fmt, github, icon, info, inspect, kindLabel, link, money, nclTitle, periodLabel, statusLabel, pct, pngButton, poa, progress, proofLinks, status, voteNote} from './ui.js'
+import {treasuryHealth} from './health.js'
 import {chart, change} from './charts.js'
 
 export const pages = ['overview', 'entities', 'people', 'proposals', 'contracts', 'catalyst', 'cdh', 'changelog']
@@ -110,7 +111,7 @@ function fundingRails({cip1694: cip, intersect: inter, catalyst: cat}) {
   </div>`
 }
 
-function overview({treasury, directory: d}) {
+function overview({treasury, directory: d}, filters = {}) {
   const {macro: m, cip1694: cip} = treasury
   const latest = cip.quarterly.at(-1)
   const usd = m.adaPriceUsd && m.treasuryBalanceAda * m.adaPriceUsd
@@ -131,10 +132,11 @@ function overview({treasury, directory: d}) {
           ${row(t('overview.reserves'), amount(t('overview.reserves'), m.reservesAda, 'balance', 'ADA', true))}
         </div>
       </section>
-      ${chart('history')}
+      ${chart('history', filters)}
     </div>
     ${netChangeLimit(cip.nclPeriods)}
     ${fundingRails(treasury)}
+    ${treasuryHealth(treasury, filters.hedge)}
     <div class="spread breakdown">
       <section class="leaders">
         ${toolbar(`<h2>${t('overview.topEntities')} ${info('entities')}</h2>`, actionLink('#entities', t('overview.allEntities')))}
@@ -177,6 +179,8 @@ function catalystSummary(c) {
 export function initialFilters(view, params = new URLSearchParams()) {
   const sort = {entities: 'direct', people: 'count', proposals: 'date', contracts: 'contracted', catalyst: 'id', cdh: 'grantee'}[view]
   const filters = {sort, desc: view !== 'catalyst', page: 0, query: '', group: 'all', fund: '', status: '', quarter: '', stage: 'enacted'}
+  if (view === 'overview') Object.assign(filters, {range: '1y', unit: 'ADA', hedge: 50})
+  if (view === 'contracts' && Object.hasOwn(contractFilters, params.get('group'))) filters.group = params.get('group')
   if (view === 'cdh') {
     filters.desc = false
     filters.group = params.get('program') || 'all'
@@ -229,6 +233,14 @@ function filterBar(model, view, f) {
       ...Object.fromEntries(programs.map(name => [name, esc(programLabel(name))]))})
     groups += `<label class="archive-toggle"><input type="checkbox" data-filter="hideOperational"${f.hideOperational ? ' checked' : ''}>
       ${t('cdh.hide')}</label>`
+  }
+  if (view === 'contracts') {
+    const {contractHealth} = model.treasury.intersect
+    const options = {all: t('filter.all')}
+    for (const [key, count] of Object.entries(contractFilters)) {
+      options[key] = t('contract.' + key) + ' <span>' + fmt(contractHealth[count]) + '</span>'
+    }
+    groups = segment(t('col.status'), options)
   }
   if (view === 'people') groups = segment(t('nav.people'), {
     all: t('filter.all'), catalyst: t('filter.catalyst'), authors: t('filter.authors'), multiple: t('filter.multiple')
@@ -392,7 +404,7 @@ export function results(model, view, f) {
   const {treasury, directory, index} = model
   let source = directory[view], cols = columns[view]
   if (view === 'cdh') source = treasury.cdh.records
-  if (view === 'contracts') source = treasury.intersect.contracts
+  if (view === 'contracts') source = treasury.intersect.contracts.filter(c => contractMatches(c, f.group))
   if (view === 'catalyst') {
     if (f.group === 'funds') source = model.funds
     else {
@@ -451,7 +463,7 @@ export function results(model, view, f) {
 }
 
 export function renderView(model, view, f) {
-  if (view === 'overview') return overview(model)
+  if (view === 'overview') return overview(model, f)
   if (view === 'changelog') return changelog(model.changelog)
   if (view === 'cdh') {
     const {cdh} = model.treasury

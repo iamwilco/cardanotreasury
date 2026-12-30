@@ -5,11 +5,12 @@ import test from 'node:test'
 import {drawer} from '../assets/inspect.js'
 import {localizeArchiveSearch} from '../assets/cdh.js'
 import {geometry, series} from '../assets/charts.js'
-import {buildLedger, catalystMatches, inspectionKey, itemize, loadChangelog, quarter, roleFor, search} from '../assets/model.mjs'
+import {hedgeImpact, treasuryHealth} from '../assets/health.js'
+import {buildLedger, catalystMatches, contractMatches, inspectionKey, itemize, loadChangelog, quarter, roleFor, search} from '../assets/model.mjs'
 import {detectLang, getLang, loadLanguage, setMessages, sourceText, SUPPORTED_LANGS, t} from '../assets/i18n.mjs'
 import {pageCard, recordCard} from '../assets/share.js'
 import {initialFilters, pages, renderView, results} from '../assets/views.js'
-import {esc, languageSelect, money, statusLabel} from '../assets/ui.js'
+import {esc, fmt, languageSelect, money, statusLabel} from '../assets/ui.js'
 
 const read = async file => JSON.parse(await readFile(new URL('../data/' + file + '.json', import.meta.url)))
 const treasury = await read('treasury')
@@ -106,6 +107,13 @@ test('every language renders views, raw status filters, records and share cards 
       assert.equal(statusLabel('In progress'), t('status.InProgress'))
       assert.equal(statusLabel('Closed (partial/cancelled)'), t('status.ClosedPartial'))
       output.push(completed, series(treasury, 'history'), series(treasury, 'monthly'))
+      const usd = series(treasury, 'history', {range: 'all', unit: 'USD'})
+      const recipient = treasury.cip1694.recipients.find(r => r.totalObservedStablesUsd > 0)
+      const action = drawer(model, 'proposal:' + recipient.proposalIds[0], 1)
+      assert(action.includes(esc(t('health.caveat'))))
+      assert(view('overview').includes(esc(t('health.methodology'))))
+      assert(usd.peakLabel.includes(t('chart.peak')))
+      output.push(action, usd, view('contracts', 'group=idle180'))
       for (const row of records.filter(Boolean)) {
         const type = row.rail ? 'proposal' : row.kind ? 'entity' : 'person'
         const key = type + ':' + row.id
@@ -512,6 +520,163 @@ test('chart and export geometry preserve every historical balance and monthly wi
         assert(x >= 0 && x <= w && y >= 0 && y <= h)
         if (i) assert(x > coords[i - 1].x)
       })
+    }
+  }
+})
+
+test('balance ranges and denominated peaks reconcile to each epoch in SVG and PNG geometry', () => {
+  const {treasuryHistoryAll: all, treasuryHistory: year, epoch} = treasury.macro
+  // 468 epochs at v1.6. Keep checking continuity as new epochs arrive.
+  assert(all.length >= 468)
+  assert.equal(all.length, epoch - 209 + 1)
+  assert.equal(all[0].date, '2020-08-03')
+  assert.equal(year.length, 73)
+  assert.deepEqual(all.slice(-73), year)
+  for (const [i, p] of all.entries()) {
+    assert.equal(p.epoch, 209 + i)
+    assert.equal(p.treasuryUsd, p.adaPriceUsd == null ? null : Math.round(p.treasuryAda * p.adaPriceUsd))
+  }
+  for (const unit of ['ADA', 'USD']) {
+    const field = unit === 'ADA' ? 'treasuryAda' : 'treasuryUsd'
+    const peak = all.filter(p => p[field] != null).reduce((a, b) => b[field] > a[field] ? b : a)
+    for (const range of ['1y', 'all']) {
+      const data = series(treasury, 'history', {range, unit})
+      const rows = range === 'all' ? all : year
+      assert.deepEqual(data.points.map(p => p.value), rows.map(p => p[field]))
+      assert.equal(data.peak.epoch, peak.epoch)
+      assert.equal(data.peak.date, peak.date)
+      assert.equal(data.peakValue, money(peak[field], unit))
+      for (const [w, h, font] of [[358, 150, 12], [565, 172, 12], [1092, 235, 18]]) {
+        const {coords, path, grid} = geometry(data, w, h, font)
+        assert.equal(coords.length, rows.length)
+        assert(!/NaN|Infinity|null/.test(path))
+        assert(grid.every(g => g.label.startsWith(unit === 'USD' ? '$' : '₳')))
+        coords.forEach(({x, y}, i) => {
+          assert(x >= 0 && x <= w && (!i || x > coords[i - 1].x))
+          if (rows[i][field] == null) assert.equal(y, null)
+          else assert(Number.isFinite(y) && y >= 0 && y <= h)
+        })
+      }
+    }
+  }
+})
+
+test('missing USD prices break the line without a zero balance or a false peak', () => {
+  const rows = treasury.macro.treasuryHistory.slice(0, 5)
+  const missing = p => ({...p, adaPriceUsd: null, treasuryUsd: null})
+  const chart = points => series({macro: {treasuryHistory: points, treasuryPeakUsd: null}}, 'history', {unit: 'USD'})
+  const data = chart(rows.map((p, i) => i === 2 ? missing(p) : p))
+  const {coords, path} = geometry(data, 358, 150, 12)
+  assert.equal(coords[2].y, null)
+  assert.equal(path.match(/M/g).length, 2)
+  assert.equal(data.peakValue, '')
+  assert.equal(geometry(chart(rows.map(missing)), 358, 150, 12).path, '')
+})
+
+test('hedging uses the two independent exposures and converts only the contract result back at spot', () => {
+  const p = treasury.health.purchasingPower
+  const overview = renderView(model, 'overview', initialFilters('overview'))
+  assert.match(overview, /type="range" min="0" max="100" step="5" value="50"/)
+  assert(overview.includes(esc(p.methodology)))
+  for (const percent of [0, 50, 100]) {
+    const expected = Math.round(percent / 100 * (p.contractsUnspentAtAuthAvgUsd - p.contractsUnspentAtSpotUsd))
+    const enacted = Math.round(percent / 100 * (p.enactedUsdAtAuth - p.enactedUsdAtSpot))
+    const preservedAda = Math.round(expected / p.adaPriceUsd)
+    assert.deepEqual(hedgeImpact(p, percent), {preservedUsd: expected, preservedAda, preservedEnactedUsd: enacted})
+    const html = treasuryHealth(treasury, percent)
+    assert(html.includes(t('health.scenario', {pct: percent + '%'})))
+    for (const value of [money(expected, 'USD'), money(enacted, 'USD'), money(preservedAda)]) {
+      assert(html.includes('data-value="' + value + '"'), value)
+    }
+  }
+  const missing = {...p, adaPriceUsd: null, contractsUnspentAtSpotUsd: null, enactedUsdAtSpot: null}
+  assert.deepEqual(hedgeImpact(missing, 50), {preservedUsd: null, preservedAda: null, preservedEnactedUsd: null})
+  assert.equal(hedgeImpact({...p, enactedUsdAtSpot: p.enactedUsdAtAuth + 100}, 50).preservedEnactedUsd, -50)
+})
+
+test('contract health links and ledger filters match both record IDs and remaining or reclaimed ADA', () => {
+  const {contracts, contractHealth: h} = treasury.intersect
+  const overview = treasuryHealth(treasury)
+  for (const [key, count, total] of [
+    ['idle90', h.idle90To179Count, h.idle90To179RemainingAda],
+    ['idle180', h.idle180PlusCount, h.idle180PlusRemainingAda],
+    ['pending0', h.pendingZeroCount, h.pendingZeroAda],
+    ['cancelled', h.cancelledContractsCount, h.cancelledAda]
+  ]) {
+    const f = initialFilters('contracts', new URLSearchParams({group: key}))
+    assert.equal(f.group, key)
+    assert(overview.includes('href="?group=' + key + '#contracts"'))
+    const rows = contracts.filter(c => contractMatches(c, f.group))
+    assert.equal(rows.length, count)
+    assert.equal(rows.reduce((n, c) => n + (key === 'cancelled' ? c.cancelledAda : c.remainingAda), 0), total)
+    const expected = contracts.filter(c => key === 'cancelled' ? c.cancelledAda > 0 : c.stalledTier === key)
+    assert.deepEqual(rows, expected)
+    const ids = []
+    for (let html = results(model, 'contracts', f); ; html = results(model, 'contracts', f)) {
+      ids.push(...Array.from(html.matchAll(/data-inspect="proposal:([^"]+)"/g), m => m[1]))
+      if (!/data-page="1"\s*>/.test(html)) break
+      f.page++
+    }
+    assert.deepEqual(ids.sort(), expected.map(c => esc(c.id)).sort())
+    if (key.startsWith('idle')) {
+      for (const c of rows) {
+        assert(c.idleDays >= 90 && (key === 'idle180') === (c.idleDays >= 180))
+        assert(drawer(model, 'proposal:' + c.id, 1).includes(t('status.idle', {days: fmt(c.idleDays)})))
+      }
+    }
+  }
+  for (const key of ['stalled', 'cancelled']) assert(overview.includes('href="?group=' + key + '#catalyst"'))
+})
+
+test('governance thresholds show ranked counts, stake concentration and stale snapshots', () => {
+  const g = treasury.health.governance
+  const render = patch => treasuryHealth({...treasury, health: {...treasury.health, governance: {...g, ...patch}}})
+  const html = render({stale: false})
+  assert(g.nakamoto50Count > 0 && g.nakamoto50Count <= g.supermajority67Count)
+  assert(g.supermajority67Count <= g.activeDrepsWithStake && g.activeDrepsWithStake <= g.registeredDreps)
+  for (const [key, value] of [['half', g.nakamoto50Count], ['threshold', g.supermajority67Count],
+    ['top', fmt(g.top10SharePct, 1) + '%'], ['registered', fmt(g.registeredDreps)], ['active', fmt(g.activeDrepsWithStake)]]) {
+    const label = t('health.' + key) + ' · ' + t('site.epochLabel', {epoch: g.epoch})
+    assert(html.includes('data-copy="' + label + '" data-value="' + value + '"'))
+  }
+  assert(html.includes('href="' + g.dreptalkUrl + '"'))
+  assert(!html.includes(t('health.stale')))
+  const stale = render({stale: true, nakamoto50Count: null, supermajority67Count: null})
+  assert(stale.includes(t('health.stale')))
+  assert(!/null|undefined|NaN/.test(stale))
+})
+
+test('each entity and person ledger shows the date of its own proposal when published', () => {
+  const byAttribute = new Map(directory.proposals.map(p => [esc(p.id), p]))
+  for (const [type, profiles] of [['entity', directory.entities], ['person', directory.people]]) {
+    for (const profile of profiles) {
+      const html = drawer(model, type + ':' + profile.id, 1)
+      const entries = html.split('class="line entry"').slice(1)
+      assert.equal(entries.length, profile.proposalIds.length)
+      for (const line of entries) {
+        const id = line.match(/data-inspect="proposal:([^"]+)"/)[1]
+        const {date} = byAttribute.get(id)
+        const meta = line.match(/<small>(.*?)<\/small>/s)[1]
+        if (date) assert(meta.includes(`<time datetime="${date}">${date}</time>`), id)
+        else assert(!meta.includes('<time'), id)
+      }
+    }
+  }
+})
+
+test('observed stablecoins and the caveat stay with the correct receiving stake address', () => {
+  const {recipients, recipientSummary} = treasury.cip1694
+  assert(recipients.some(r => r.totalObservedStablesUsd > 0))
+  for (const r of recipients) {
+    for (const id of r.proposalIds) {
+      const html = drawer(model, 'proposal:' + id, 1)
+      const address = html.split('class="address"').find(s => s.includes('data-address="' + r.stakeAddress + '"'))
+      assert.equal(address.includes(esc(recipientSummary.stablesCaveat)), r.totalObservedStablesUsd > 0)
+      if (r.totalObservedStablesUsd > 0) {
+        for (const [token, balance] of Object.entries(r.stableBalances)) {
+          assert(address.includes(fmt(balance, 2) + ' ' + token + '</b>'))
+        }
+      } else assert(!address.includes('class="stables"'))
     }
   }
 })

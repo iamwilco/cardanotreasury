@@ -3,6 +3,47 @@
   "entries": [
     {
       "date": "2026-12-30",
+      "version": "1.6",
+      "category": "UI",
+      "title": "Treasury health and accountability",
+      "details": "Explore treasury balances in ADA or USD since 2020, model hedging at enactment and inspect DRep voting power. Filter contracts by inactivity or cancellations, check proposal dates and see stablecoin balances observed at receiving addresses.",
+      "translations": {
+        "ja": {
+          "title": "トレジャリーの健全性と説明責任",
+          "details": "2020 年以降の ADA・米ドル建て残高、発効時のヘッジ試算、DRep の投票力を確認できます。引き出しのない期間や取消で契約を絞り込み、提案の日付や受取アドレスのステーブルコイン残高も確認できます。"
+        },
+        "es": {
+          "title": "Salud de la tesorería y rendición de cuentas",
+          "details": "Consulta el saldo en ADA o USD desde 2020, simula coberturas al entrar en vigor los retiros y examina el poder de voto de los DRep. Filtra contratos por inactividad o cancelaciones y consulta fechas de propuestas y saldos de monedas estables en las direcciones receptoras."
+        },
+        "fr": {
+          "title": "Santé de la trésorerie et suivi des fonds",
+          "details": "Consultez le solde en ADA ou en USD depuis 2020, simulez une couverture à l’entrée en vigueur et examinez le pouvoir de vote des DRep. Filtrez les contrats par inactivité ou annulation, vérifiez les dates des propositions et les soldes de stablecoins aux adresses de réception."
+        },
+        "de": {
+          "title": "Zustand der Treasury und Rechenschaft",
+          "details": "Bestände seit 2020 in ADA oder USD ansehen, Absicherung bei Inkrafttreten simulieren und das Stimmgewicht der DReps prüfen. Verträge nach Inaktivität oder Stornierung filtern und Antragsdaten sowie Stablecoin-Bestände an Empfangsadressen einsehen."
+        },
+        "pt": {
+          "title": "Saúde da tesouraria e prestação de contas",
+          "details": "Consulte o saldo em ADA ou USD desde 2020, simule proteção na entrada em vigor dos saques e examine o poder de voto dos DReps. Filtre contratos por inatividade ou cancelamentos e veja datas das propostas e saldos de stablecoins nos endereços de recebimento."
+        },
+        "zh": {
+          "title": "国库健康与问责",
+          "details": "查看自 2020 年以来以 ADA 或美元计价的国库余额，模拟生效时的对冲效果并查看 DRep 投票权。可按闲置时间或取消情况筛选合约，查看提案日期及收款地址上的稳定币余额。"
+        },
+        "vi": {
+          "title": "Sức khỏe ngân khố và trách nhiệm giải trình",
+          "details": "Xem số dư bằng ADA hoặc USD từ năm 2020, mô phỏng phòng hộ khi có hiệu lực và xem quyền biểu quyết của DRep. Lọc hợp đồng theo thời gian không hoạt động hoặc khoản bị hủy, xem ngày đề xuất và số dư stablecoin tại địa chỉ nhận."
+        },
+        "sw": {
+          "title": "Hali na uwajibikaji wa hazina",
+          "details": "Angalia salio kwa ADA au USD tangu 2020, kadiria athari ya kulinda thamani uamuzi ulipoanza kutumika na ukague nguvu ya kura ya DRep. Chuja mikataba kwa muda bila shughuli au kughairiwa, kisha angalia tarehe za mapendekezo na salio la sarafu thabiti kwenye anwani za kupokea."
+        }
+      }
+    },
+    {
+      "date": "2026-12-30",
       "version": "1.5",
       "category": "Data",
       "title": "Intersect / CDH archive for 2024–2025",

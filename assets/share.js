@@ -108,18 +108,21 @@ function drawSeries(ctx, card, text, color) {
   ctx.strokeStyle = ctx.fillStyle = color('blue')
   if (monthly) ctx.fill(new Path2D(path))
   else ctx.stroke(new Path2D(path))
-  ctx.beginPath()
-  ctx.arc(x, y, 6, 0, Math.PI * 2)
-  ctx.fill()
+  if (y != null) {
+    ctx.beginPath()
+    ctx.arc(x, y, 6, 0, Math.PI * 2)
+    ctx.fill()
+  }
   ctx.restore()
 }
 
 export async function exportCard(model, view, key, chart) {
   const hit = model.index.get(key)
-  const card = chart ? series(model.treasury, chart.chart) : hit ? recordCard(model, hit) : pageCard(model, view)
+  const card = chart ? series(model.treasury, chart.chart, chart) : hit ? recordCard(model, hit) : pageCard(model, view)
   if (chart) {
     card.selected = Number(chart.selected)
-    card.value = money(card.points[card.selected].value)
+    const {value} = card.points[card.selected]
+    card.value = value == null ? t('overview.usdUnavailable') : money(value, card.unit)
   }
   const style = getComputedStyle(document.documentElement)
   const color = key => style.getPropertyValue('--' + key).trim()

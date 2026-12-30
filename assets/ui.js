@@ -54,7 +54,8 @@ export const sources = {
   snapshot: [koios + 'tip', withdrawals, sundae, milestones, catalyst, github + '/blob/main/scripts/build-data.mjs'],
   ncl: [site + '/data/treasury.json', site + '/config/governance-context.json', withdrawals],
   balance: [koios + 'totals?order=epoch_no.desc&limit=74', price],
-  history: [koios + 'totals?order=epoch_no.desc&limit=74'],
+  history: [site + '/data/treasury.json', koios + 'totals?order=epoch_no.desc', 'https://coins.llama.fi/chart/coingecko:cardano'],
+  health: [site + '/data/treasury.json', withdrawals, price, sundae, koios + 'drep_list', koios + 'drep_info'],
   monthly: [sundae, 'https://treasury.sundae.fi/'],
   votes: [site + '/data/treasury.json', koios + 'proposal_voting_summary'],
   price: [price],
@@ -144,7 +145,7 @@ export const stageLabel = rail => t('drawer.' + ({cip1694: 'authorized', interse
 export const paidLabel = rail => rail === 'cip1694' ? null : t(rail === 'intersect' ? 'drawer.disbursed' : 'drawer.distributed')
 export const nclTitle = period => t('overview.nclTitle', {years: period.label.split(' ')[0]})
 
-export function status({status: word, stalledMonths}) {
+export function status({status: word, stalledMonths, stalledTier, idleDays}) {
   const [tone, symbol] = ({
     Completed: ['up', '✓'], Cancelled: ['down', '×'], 'Closed (partial/cancelled)': ['warning', '◩'],
     Enacted: ['blue', '✓'], 'In progress': ['blue', '◐'], Active: ['blue', '●'],
@@ -152,7 +153,9 @@ export function status({status: word, stalledMonths}) {
     Expired: ['muted', '○'], Dropped: ['muted', '×']
   })[word] || ['muted', '○']
   const stalled = stalledMonths >= 6 ? `<small class="warning">△ ${t('status.stalledBadge', {months: stalledMonths})}</small>` : ''
-  return `<span class="status ${tone}">${symbol} ${esc(statusLabel(word))}</span>${stalled}`
+  const idle = ['idle90', 'idle180'].includes(stalledTier) && idleDays != null ?
+    ' · ' + t('status.idle', {days: fmt(idleDays)}) : ''
+  return `<span class="status ${tone}">${symbol} ${esc(statusLabel(word))}</span>${stalled}${idle}`
 }
 
 export function delivery(profile, short = false) {

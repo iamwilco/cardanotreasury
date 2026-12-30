@@ -3,47 +3,73 @@ import {compact, sources, esc, figure, fmt, icon, info, money} from './ui.js'
 
 export const change = n => (n < 0 ? '−' : n > 0 ? '+' : '') + money(Math.abs(n))
 
-export function chart(key) {
+function controls(range, unit) {
+  const segment = (name, selected, options) => `<div role="group" aria-label="${t('chart.' + name)}">
+    ${Object.entries(options).map(([key, label]) =>
+      `<button data-${name}="${key}" aria-pressed="${key === selected}">${label}</button>`).join('')}</div>`
+  return `<div class="chart-options">
+    ${segment('range', range, {'1y': t('chart.year'), all: t('chart.all')})}
+    ${segment('unit', unit, {ADA: 'ADA', USD: 'USD'})}
+  </div>`
+}
+
+export function chart(key, {range = '1y', unit = 'ADA'} = {}) {
   const title = t('chart.' + key)
-  return `<section class="chart series" data-chart="${key}">
+  const history = key === 'history'
+  return `<section class="chart series" data-chart="${key}" data-range="${range}" data-unit="${unit}">
     <div class="toolbar"><h2>${title} ${info(key)}</h2>
+      ${history ? controls(range, unit) : ''}
       <button class="png" data-png aria-label="${t('action.downloadChartPng', {title})}">${icon('download')} PNG</button>
     </div>
+    ${history ? '<div class="peak muted"></div>' : ''}
     <div class="reading"></div>
     <div class="plot" tabindex="0" role="slider" aria-label="${t('chart.ariaSlider', {title})}" aria-valuemin="1"></div>
   </section>`
 }
 
-export function series(treasury, key) {
-  const monthly = key === 'monthly'
-  const rows = monthly ? treasury.intersect.monthlyDisbursed : treasury.macro.treasuryHistory
-  const points = rows.map(p => monthly ? {
-    date: p.month, value: p.ada, detail: t('chart.milestones', {count: fmt(p.milestonesWithdrawn)})
-  } : {
-    date: p.date, value: p.treasuryAda, detail: t('site.epochLabel', {epoch: p.epoch}) + (p.netChangeAda == null ? '' : ' · ' + change(p.netChangeAda))
+export function series({macro, intersect}, key, {range = '1y', unit = 'ADA'} = {}) {
+  const source = sources[key][0], title = t('chart.' + key)
+  if (key === 'monthly') {
+    const points = intersect.monthlyDisbursed.map(p => ({
+      date: p.month, value: p.ada, detail: t('chart.milestones', {count: fmt(p.milestonesWithdrawn)})
+    }))
+    const difference = Math.abs(intersect.totalDisbursedAda - points.reduce((s, p) => s + p.value, 0))
+    const note = difference ? t('chart.roundingDiff', {amount: money(difference)}) : t('chart.monthlyNote')
+    return {monthly: true, points, title, note, source, unit: 'ADA'}
+  }
+  const usd = unit === 'USD', all = range === 'all'
+  const rows = all ? macro.treasuryHistoryAll : macro.treasuryHistory
+  const points = rows.map(p => {
+    const detail = usd ? (p.adaPriceUsd == null ? '' : '$' + fmt(p.adaPriceUsd, 4) + '/ADA') :
+      (p.netChangeAda == null ? '' : change(p.netChangeAda))
+    return {date: p.date, value: usd ? p.treasuryUsd : p.treasuryAda,
+      detail: t('site.epochLabel', {epoch: p.epoch}) + (detail ? ' · ' + detail : '')}
   })
-  const difference = monthly ? Math.abs(treasury.intersect.totalDisbursedAda - rows.reduce((s, p) => s + p.ada, 0)) : 0
-  const note = monthly ? (difference ? t('chart.roundingDiff', {amount: money(difference)}) : t('chart.monthlyNote')) :
-    t('chart.change1y', {amount: change(treasury.macro.treasuryChange1yAda)})
-  return {monthly, points, title: t('chart.' + key), note, source: sources[key][0]}
+  const peak = usd ? macro.treasuryPeakUsd : macro.treasuryPeakAda
+  const peakLabel = peak ? t('chart.peak') + ' · ' + peak.date + ' · ' + t('site.epochLabel', {epoch: peak.epoch}) : ''
+  const peakValue = peak ? money(usd ? peak.usd : peak.ada, unit) : ''
+  const note = !all && !usd ? t('chart.change1y', {amount: change(macro.treasuryChange1yAda)}) :
+    peak ? peakLabel + ' · ' + peakValue : ''
+  return {monthly: false, points, unit, peak, peakLabel, peakValue, note, source,
+    title: title + ' · ' + t(all ? 'chart.all' : 'chart.year') + ' · ' + unit}
 }
 
 // SVG and the high-resolution share card use the same scale, ticks and paths.
-export function geometry({monthly, points}, width, height, font) {
+export function geometry({monthly, points, unit: currency}, width, height, font) {
   const left = font * 4.5, right = width - font / 2
-  const values = points.map(p => p.value)
-  const min = monthly ? 0 : Math.min(...values)
-  const max = Math.max(...values)
+  const values = points.map(p => p.value).filter(Number.isFinite)
+  const min = monthly || !values.length ? 0 : Math.min(...values)
+  const max = values.length ? Math.max(...values) : 0
   const raw = (max - min || 1) / 4
   const unit = 10 ** Math.floor(Math.log10(raw))
   const step = unit * [1, 1.5, 2, 2.5, 3, 4, 5, 7.5, 10].find(n => unit * n >= raw)
   const low = Math.floor(min / step) * step
   const count = Math.max(1, Math.ceil((max - low) / step))
   const grid = Array.from({length: count + 1}, (_, i) =>
-    ({y: height * (1 - i / count), label: compact(low + i * step)}))
+    ({y: height * (1 - i / count), label: compact(low + i * step, currency)}))
   const dx = (right - left) / Math.max(1, monthly ? points.length : points.length - 1)
   const coords = points.map((p, i) => ({
-    x: left + dx * (monthly ? i + .5 : i), y: height * (1 - (p.value - low) / (step * count))
+    x: left + dx * (monthly ? i + .5 : i), y: p.value == null ? null : height * (1 - (p.value - low) / (step * count))
   }))
   const ticks = Math.min(9, points.length, Math.max(2, Math.floor((right - left) / (font * 6.8))))
   const dates = Array.from({length: ticks}, (_, n) => {
@@ -52,9 +78,10 @@ export function geometry({monthly, points}, width, height, font) {
     return {x, label: points[i].date.slice(0, 7)}
   })
   const path = monthly ? coords.map(({x, y}, i) => {
-    const h = values[i] ? Math.max(1, height - y) : 0
+    const h = points[i].value ? Math.max(1, height - y) : 0
     return `M${x - .3 * dx} ${height}v-${h}h${.6 * dx}v${h}Z`
-  }).join('') : 'M' + coords.map(p => p.x + ' ' + p.y).join('L')
+  }).join('') : coords.map(({x, y}, i) =>
+    y == null ? '' : (coords[i - 1]?.y == null ? 'M' : 'L') + x + ' ' + y).join('')
   return {left, right, grid, dates, dx, coords, path}
 }
 
@@ -63,27 +90,34 @@ export function bindCharts(root, treasury, selection) {
   observer?.disconnect()
   const el = root.querySelector('[data-chart]')
   if (!el) return
-  const key = el.dataset.chart, data = series(treasury, key)
+  const key = el.dataset.chart, data = series(treasury, key, el.dataset)
   const {points, monthly, title} = data
   const plot = el.querySelector('.plot'), reading = el.querySelector('.reading')
-  if (!points.length) {
+  if (data.peak) {
+    el.querySelector('.peak').innerHTML = `${t('chart.peak')} · ${figure(data.peakLabel, data.peakValue, key)} · <time>${esc(data.peak.date)}</time>`
+  }
+  if (!points.some(p => p.value != null)) {
     plot.replaceWith(t('chart.noHistory'))
     el.querySelector('[data-png]').remove()
     return
   }
   if (monthly) el.insertAdjacentHTML('beforeend', `<p class="hint">${esc(data.note)}</p>`)
   plot.setAttribute('aria-valuemax', points.length)
-  let selected = selection ?? points.length - 1, graph
+  let selected = selection ?? points.findLastIndex(p => p.value != null), graph
   function select(index) {
     selected = Math.min(points.length - 1, Math.max(0, index))
     el.dataset.selected = selected
     const p = points[selected], {x, y} = graph.coords[selected]
     const caption = p.date + ' · ' + p.detail
-    reading.innerHTML = figure(title + ' · ' + caption, money(p.value), key) + `<span>${esc(caption)}</span>`
+    const value = p.value == null ? t('overview.usdUnavailable') : money(p.value, data.unit)
+    const label = p.value == null ? value : figure(title + ' · ' + caption, value, key)
+    reading.innerHTML = label + `<span>${esc(caption)}</span>`
     plot.setAttribute('aria-valuenow', selected + 1)
-    plot.setAttribute('aria-valuetext', caption + ' · ' + money(p.value))
+    plot.setAttribute('aria-valuetext', caption + ' · ' + value)
     plot.querySelector('.guide').setAttribute('transform', `translate(${x},0)`)
-    plot.querySelector('circle').setAttribute('cy', y)
+    const dot = plot.querySelector('circle')
+    dot.setAttribute('visibility', y == null ? 'hidden' : 'visible')
+    if (y != null) dot.setAttribute('cy', y)
   }
   function render() {
     const w = plot.clientWidth, h = plot.clientHeight - 40
@@ -108,12 +142,12 @@ export function bindCharts(root, treasury, selection) {
   }
   plot.addEventListener('pointermove', point)
   plot.addEventListener('pointerdown', point)
-  plot.addEventListener('click', () => reading.querySelector('button').click())
+  plot.addEventListener('click', () => reading.querySelector('button')?.click())
   plot.addEventListener('keydown', event => {
     const moves = {ArrowLeft: selected - 1, ArrowRight: selected + 1, ArrowDown: selected - 1,
       ArrowUp: selected + 1, Home: 0, End: points.length - 1}
     if (Object.hasOwn(moves, event.key)) select(moves[event.key])
-    else if (event.key === 'Enter' || event.key === ' ') reading.querySelector('button').click()
+    else if (event.key === 'Enter' || event.key === ' ') reading.querySelector('button')?.click()
     else return
     event.preventDefault()
   })

@@ -1,6 +1,15 @@
 export const catalystFilters = {funds: 'Funds', all: 'All projects', completed: 'Completed',
   active: 'Active', stalled: 'Stalled (≥6m)', cancelled: 'Cancelled'}
 
+export const contractFilters = {
+  idle90: 'idle90To179Count', idle180: 'idle180PlusCount', pending0: 'pendingZeroCount', cancelled: 'cancelledContractsCount'
+}
+
+export function contractMatches(c, filter) {
+  if (filter === 'cancelled') return c.cancelledAda > 0
+  return filter === 'all' || c.stalledTier === filter
+}
+
 export function catalystMatches(p, filter) {
   if (p.rail !== 'catalyst') return false
   if (filter === 'completed') return p.completed
