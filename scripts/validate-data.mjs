@@ -225,6 +225,39 @@ check("v1.5 Intersect / CDH off-chain archive reconciliation & strict isolation"
   }
 });
 
+check("v1.6 Treasury health, all-time history, contract inactivity, recipient stables & DRep concentration", () => {
+  assert.ok(Array.isArray(treasury.macro?.treasuryHistoryAll) && treasury.macro.treasuryHistoryAll.length >= 400, "Expected >= 400 all-time epochs in treasuryHistoryAll");
+  assert.ok(treasury.macro.treasuryHistoryAll[0].epoch <= 215, "treasuryHistoryAll must start near Shelley launch (<= epoch 215)");
+  for (let i = 1; i < treasury.macro.treasuryHistoryAll.length; i++) {
+    assert.ok(treasury.macro.treasuryHistoryAll[i].epoch > treasury.macro.treasuryHistoryAll[i - 1].epoch, "treasuryHistoryAll epochs must be strictly ascending");
+  }
+  const pp = treasury.health?.purchasingPower;
+  assert.ok(pp && pp.enactedAda === treasury.cip1694.totalEnactedAda, "health.purchasingPower.enactedAda mismatch");
+  assert.equal(pp.enactedUsdAtAuth, treasury.cip1694.totalEnactedUsd, "health.purchasingPower.enactedUsdAtAuth mismatch");
+  assert.equal(pp.contractsRemainingAda, treasury.intersect.totalRemainingAda, "health.purchasingPower.contractsRemainingAda mismatch");
+  assert.equal(pp.contractsCancelledAda, treasury.intersect.totalCancelledAda, "health.purchasingPower.contractsCancelledAda mismatch");
+  assert.equal(pp.contractsUnspentAndCancelledAda, treasury.intersect.totalRemainingAda + treasury.intersect.totalCancelledAda, "contractsUnspentAndCancelledAda sum mismatch");
+
+  const ch = treasury.intersect?.contractHealth;
+  assert.ok(ch, "Missing intersect.contractHealth");
+  const open = treasury.intersect.contracts.filter((c) => c.remainingAda > 0 && c.status !== "Completed" && c.status !== "Closed (partial/cancelled)");
+  assert.equal(ch.openWithRemainingCount, open.length, "contractHealth.openWithRemainingCount mismatch");
+  assert.equal(ch.idle90To179Count, open.filter((c) => c.stalledTier === "idle90").length, "contractHealth.idle90To179Count mismatch");
+  assert.equal(ch.idle180PlusCount, open.filter((c) => c.stalledTier === "idle180").length, "contractHealth.idle180PlusCount mismatch");
+  assert.equal(ch.idle90PlusCount, ch.idle90To179Count + ch.idle180PlusCount, "contractHealth.idle90PlusCount mismatch");
+  assert.equal(ch.pendingZeroCount, open.filter((c) => c.stalledTier === "pending0").length, "contractHealth.pendingZeroCount mismatch");
+  assert.equal(ch.cancelledAda, treasury.intersect.totalCancelledAda, "contractHealth.cancelledAda mismatch");
+
+  const recStableSum = treasury.cip1694.recipients.reduce((s, r) => s + (r.totalObservedStablesUsd || 0), 0);
+  assert.equal(treasury.cip1694.recipientSummary.observedStablesUsd, recStableSum, "recipientSummary.observedStablesUsd mismatch");
+  assert.ok(String(treasury.cip1694.recipientSummary.stablesCaveat || "").length > 20, "Missing recipientSummary.stablesCaveat");
+
+  const gov = treasury.health?.governance;
+  assert.ok(gov && gov.registeredDreps >= 500, "Expected >= 500 registered DReps");
+  assert.ok(gov.nakamoto50Count >= 1 && gov.nakamoto50Count <= gov.supermajority67Count, "Invalid DRep quorum counts");
+  assert.ok(gov.supermajority67Count <= gov.activeDrepsWithStake && gov.activeDrepsWithStake <= gov.registeredDreps, "DRep hierarchy mismatch");
+});
+
 check("i18n dictionaries 100% key & placeholder parity across all supported languages", () => {
   const en = i18nDicts.en;
   const enKeys = Object.keys(en).sort();

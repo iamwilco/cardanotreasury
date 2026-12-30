@@ -148,34 +148,71 @@ async function resolveAnchorMeta(url) {
 }
 
 // ---------- 1. Macro ADA & Koios L1 Treasury State ----------
-async function fetchMacro() {
-  const [tipArr, totalsArr, adaResp] = await Promise.all([
+async function fetchMacro(prevMacro) {
+  const [tipArr, totalsArr, adaResp, histPriceResp] = await Promise.all([
     getJSON("https://api.koios.rest/api/v1/tip"),
-    getJSON("https://api.koios.rest/api/v1/totals?order=epoch_no.desc&limit=74"),
+    getJSON("https://api.koios.rest/api/v1/totals?select=epoch_no,treasury,reserves,circulation&order=epoch_no.asc&limit=1000"),
     getJSON("https://coins.llama.fi/prices/current/coingecko:cardano").catch(() => null),
+    getJSON(`https://coins.llama.fi/chart/coingecko:cardano?start=${SHELLEY_START}&span=500&period=5d`, 3).catch(() => null),
   ]);
   const tip = tipArr[0];
-  const tot = totalsArr[0];
   const sortedAsc = [...totalsArr]
     .filter((r) => r && r.epoch_no != null && r.treasury != null)
     .sort((a, b) => Number(a.epoch_no) - Number(b.epoch_no));
-  const treasuryHistory = [];
+  const tot = sortedAsc[sortedAsc.length - 1];
+  const spotPrice = adaResp?.coins?.["coingecko:cardano"]?.price ?? prevMacro?.adaPriceUsd ?? null;
+
+  // Map historical 5-day ADA/USD prices to nearest epoch timestamp (within ±4 days)
+  const rawPrices = (histPriceResp?.coins?.["coingecko:cardano"]?.prices || [])
+    .filter((p) => Number.isFinite(p?.timestamp) && Number.isFinite(p?.price))
+    .sort((a, b) => a.timestamp - b.timestamp);
+  const priceForEpoch = (ep) => {
+    if (ep === Number(tip.epoch_no) && spotPrice != null) return Number(spotPrice.toFixed(4));
+    if (!rawPrices.length) return null;
+    const target = epochStart(ep);
+    let lo = 0, hi = rawPrices.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (rawPrices[mid].timestamp < target) lo = mid + 1;
+      else hi = mid;
+    }
+    const cands = [rawPrices[lo], rawPrices[lo - 1]].filter(Boolean);
+    let best = null, bestDiff = Infinity;
+    for (const c of cands) {
+      const diff = Math.abs(c.timestamp - target);
+      if (diff < bestDiff) { bestDiff = diff; best = c; }
+    }
+    return best && bestDiff <= 4 * 86400 ? Number(best.price.toFixed(4)) : null;
+  };
+
+  const treasuryHistoryAll = [];
+  let peakAda = null;
+  let peakUsd = null;
   for (let i = 0; i < sortedAsc.length; i++) {
     const cur = sortedAsc[i];
     const prev = i > 0 ? sortedAsc[i - 1] : null;
+    const epoch = Number(cur.epoch_no);
+    const date = toDay(epochStart(epoch));
     const treasuryAda = Math.round(Number(cur.treasury) / 1e6);
     const reservesAda = Math.round(Number(cur.reserves || 0) / 1e6);
     const prevAda = prev ? Math.round(Number(prev.treasury) / 1e6) : null;
-    treasuryHistory.push({
-      epoch: Number(cur.epoch_no),
-      date: toDay(epochStart(Number(cur.epoch_no))),
+    const adaPriceUsd = priceForEpoch(epoch);
+    const treasuryUsd = adaPriceUsd != null ? Math.round(treasuryAda * adaPriceUsd) : null;
+    const pt = {
+      epoch,
+      date,
       treasuryAda,
       reservesAda,
       netChangeAda: prevAda != null ? treasuryAda - prevAda : null,
-    });
+      adaPriceUsd,
+      treasuryUsd,
+    };
+    treasuryHistoryAll.push(pt);
+    if (!peakAda || treasuryAda > peakAda.ada) peakAda = { epoch, date, ada: treasuryAda };
+    if (treasuryUsd != null && (!peakUsd || treasuryUsd > peakUsd.usd)) peakUsd = { epoch, date, usd: treasuryUsd, adaPriceUsd };
   }
-  // Keep latest 73 epochs (~1 full year) so the oldest point also has netChangeAda
-  const history1y = treasuryHistory.length > 73 ? treasuryHistory.slice(-73) : treasuryHistory;
+  // Keep latest 73 epochs (~1 full year) so the oldest point also has netChangeAda & existing 1Y charts stay identical
+  const history1y = treasuryHistoryAll.length > 73 ? treasuryHistoryAll.slice(-73) : treasuryHistoryAll;
   const treasuryChange1yAda = history1y.length >= 2
     ? history1y[history1y.length - 1].treasuryAda - history1y[0].treasuryAda
     : null;
@@ -187,9 +224,12 @@ async function fetchMacro() {
     treasuryBalanceAda: Math.round(Number(tot.treasury) / 1e6),
     reservesAda: Math.round(Number(tot.reserves) / 1e6),
     circulationAda: Math.round(Number(tot.circulation) / 1e6),
-    adaPriceUsd: adaResp?.coins?.["coingecko:cardano"]?.price ?? null,
+    adaPriceUsd: spotPrice,
     treasuryChange1yAda,
+    treasuryPeakAda: peakAda,
+    treasuryPeakUsd: peakUsd,
     treasuryHistory: history1y,
+    treasuryHistoryAll,
     source: "Koios (/tip, /totals) + DefiLlama Coins",
   };
 }
@@ -275,12 +315,36 @@ async function fetchCip1694(prevCip, govCtx, currentEpoch) {
     acctByStake = new Map((accts || []).map((a) => [a.stake_address, a]));
   } catch {}
 
+  // Observed on-chain stablecoin balances at the registered CIP-1694 receiving stake addresses (strictly neutral across all major stables)
+  const CANONICAL_STABLES = {
+    "c48cbb3d5e57ed56e276bc45f99ab39abe94e6cd7ac39fb402da47ad": { sym: "USDM", dec: 6 },
+    "1f3aec8bfe7ea4fe14c5f121e2a92e301afe414147860d557cac7e34": { sym: "USDCx", dec: 6 },
+    "fe7c786ab321f41c654ef6c1af7b3250a613c24e4213e0425a7ae456": { sym: "USDA", dec: 6 },
+    "8db269c3ec630e06ae29f74bc39edd1f87c819f1056206e879a1cd61": { sym: "DJED", dec: 6 },
+    "f66d78b4a3cb3d37afa0ec36461e51ecbde00f26c8f0a68f94b69880": { sym: "iUSD", dec: 6 },
+  };
+  const stablesByStake = new Map();
+  try {
+    const assetRows = await postJSON("https://api.koios.rest/api/v1/account_assets", { _stake_addresses: stakeAddrs });
+    for (const row of (assetRows || [])) {
+      const meta = CANONICAL_STABLES[row.policy_id];
+      if (!meta) continue;
+      const qty = Number(row.quantity || 0) / Math.pow(10, row.decimals ?? meta.dec);
+      if (!Number.isFinite(qty) || qty <= 0) continue;
+      const cur = stablesByStake.get(row.stake_address) || {};
+      cur[meta.sym] = Number(((cur[meta.sym] || 0) + qty).toFixed(2));
+      stablesByStake.set(row.stake_address, cur);
+    }
+  } catch {}
+
   const recipientLabels = govCtx?.recipientLabels || {};
   const recipients = [...byStake.values()].map((r) => {
     const a = acctByStake.get(r.stakeAddress);
     const currentBalanceAda = a?.total_balance != null ? Math.round(Number(a.total_balance) / 1e6) : null;
     const heldCappedAda = currentBalanceAda != null ? Math.min(currentBalanceAda, r.enactedAda) : null;
     const curated = recipientLabels[r.stakeAddress] || null;
+    const stableBalances = stablesByStake.get(r.stakeAddress) || {};
+    const totalObservedStablesUsd = Math.round(Object.values(stableBalances).reduce((s, v) => s + v, 0));
     return {
       ...r,
       label: curated?.label || null,
@@ -291,6 +355,8 @@ async function fetchCip1694(prevCip, govCtx, currentEpoch) {
       delegatedDrep: a?.delegated_drep || null,
       currentBalanceAda,
       heldCappedAda,
+      stableBalances,
+      totalObservedStablesUsd,
     };
   }).sort((a, b) => b.enactedAda - a.enactedAda);
 
@@ -300,6 +366,8 @@ async function fetchCip1694(prevCip, govCtx, currentEpoch) {
   const coveredEnactedAda = withBal.reduce((s, r) => s + r.enactedAda, 0);
   const currentlyHeldAda = withBal.reduce((s, r) => s + (r.heldCappedAda ?? 0), 0);
   const abstainAda = recipients.filter((r) => r.delegatedDrep === "drep_always_abstain").reduce((s, r) => s + r.enactedAda, 0);
+  const observedStablesUsd = recipients.reduce((s, r) => s + (r.totalObservedStablesUsd || 0), 0);
+  const accountsHoldingStables = recipients.filter((r) => (r.totalObservedStablesUsd || 0) > 0).length;
 
   // Quarterly enacted summary
   const qMap = new Map();
@@ -500,9 +568,12 @@ async function fetchCip1694(prevCip, govCtx, currentEpoch) {
       currentlyHeldAda,
       netBalanceReductionAda: Math.max(0, coveredEnactedAda - currentlyHeldAda),
       abstainPctOfEnacted: totalEnactedAda ? Number(((abstainAda / totalEnactedAda) * 100).toFixed(2)) : null,
+      observedStablesUsd,
+      accountsHoldingStables,
+      stablesCaveat: "Observed on-chain balance at the registered CIP-1694 receiving stake address only; does not capture off-wallet conversions, operational wallets, or fiat hedging.",
     },
     quarterly: [...qMap.values()],
-    source: "Koios (/proposal_list, /proposal_voting_summary, /account_info) + DefiLlama enactment ADA price",
+    source: "Koios (/proposal_list, /proposal_voting_summary, /account_info, /account_assets) + DefiLlama enactment ADA price",
   };
 }
 
@@ -574,6 +645,19 @@ async function fetchIntersectContracts() {
         ? "Completed"
         : (msTotal > 0 && msWithdrawn + msCancelled === msTotal ? "Closed (partial/cancelled)" : (msWithdrawn > 0 ? "In progress" : "Pending"));
 
+      const lastWithdrawnDate = lastWithdrawnMs ? new Date(lastWithdrawnMs).toISOString().slice(0, 10) : null;
+      const isOpenWithRemaining = remainingAda > 0 && status !== "Completed" && status !== "Closed (partial/cancelled)";
+      const idleDays = isOpenWithRemaining && lastWithdrawnMs > 0
+        ? Math.max(0, Math.floor((Date.now() - lastWithdrawnMs) / 86400000))
+        : null;
+      const stalledTier = !isOpenWithRemaining
+        ? null
+        : (msWithdrawn === 0
+          ? "pending0"
+          : (idleDays != null && idleDays >= 180
+            ? "idle180"
+            : (idleDays != null && idleDays >= 90 ? "idle90" : null)));
+
       contracts.push({
         id: `${inst.identifier.slice(0, 8)}:${p.identifier}`,
         projectCode: p.identifier,
@@ -591,7 +675,9 @@ async function fetchIntersectContracts() {
         milestonesCancelled: msCancelled,
         milestonesPending: msPending,
         status,
-        lastWithdrawnDate: lastWithdrawnMs ? new Date(lastWithdrawnMs).toISOString().slice(0, 10) : null,
+        lastWithdrawnDate,
+        idleDays,
+        stalledTier,
         contractUrl: p.contract?.url || null,
         sundaeUrl: `https://treasury.sundae.fi/instances/${inst.identifier}/projects/${encodeURIComponent(p.identifier)}`,
       });
@@ -622,20 +708,157 @@ async function fetchIntersectContracts() {
     }))
     .sort((a, b) => a.month.localeCompare(b.month));
 
+  const openWithRemaining = contracts.filter((c) => c.remainingAda > 0 && c.status !== "Completed" && c.status !== "Closed (partial/cancelled)");
+  const idle90To179 = openWithRemaining.filter((c) => c.stalledTier === "idle90");
+  const idle180Plus = openWithRemaining.filter((c) => c.stalledTier === "idle180");
+  const pendingZero = openWithRemaining.filter((c) => c.stalledTier === "pending0");
+  const withCancelled = contracts.filter((c) => c.cancelledAda > 0);
+  const totalRemainingAda = Math.max(0, totalContractedAda - totalDisbursedAda - totalCancelledAda);
+  const contractHealth = {
+    openWithRemainingCount: openWithRemaining.length,
+    idle90To179Count: idle90To179.length,
+    idle90To179RemainingAda: idle90To179.reduce((s, c) => s + c.remainingAda, 0),
+    idle180PlusCount: idle180Plus.length,
+    idle180PlusRemainingAda: idle180Plus.reduce((s, c) => s + c.remainingAda, 0),
+    idle90PlusCount: idle90To179.length + idle180Plus.length,
+    idle90PlusRemainingAda: idle90To179.reduce((s, c) => s + c.remainingAda, 0) + idle180Plus.reduce((s, c) => s + c.remainingAda, 0),
+    pendingZeroCount: pendingZero.length,
+    pendingZeroAda: pendingZero.reduce((s, c) => s + c.remainingAda, 0),
+    cancelledContractsCount: withCancelled.length,
+    cancelledAda: totalCancelledAda,
+    reclaimedOrUnspentAda: totalRemainingAda + totalCancelledAda,
+  };
+
   return {
     instanceCount: instances.length,
     projectCount: contracts.length,
     totalContractedAda,
     totalDisbursedAda,
     totalCancelledAda,
-    totalRemainingAda: Math.max(0, totalContractedAda - totalDisbursedAda - totalCancelledAda),
+    totalRemainingAda,
     totalMilestones,
     withdrawnMilestones,
+    contractHealth,
     monthlyDisbursed,
     instances,
     contracts,
     note: "On-chain Sundae/Intersect Treasury Contracts are funded from enacted CIP-1694 Treasury Withdrawals and are tracked separately to avoid double-counting against CIP-1694 enacted totals.",
     source: "Sundae / Intersect Treasury GraphQL (api.treasury.sundae.fi/graphql)",
+  };
+}
+
+// ---------- 3b. Live Governance Concentration (Koios DRep Voting Power) ----------
+async function fetchDrepConcentration(epoch, prevGov) {
+  try {
+    const allIds = [];
+    for (let offset = 0; offset < 5000; offset += 1000) {
+      const page = await getJSON(`https://api.koios.rest/api/v1/drep_list?registered=eq.true&select=drep_id&limit=1000&offset=${offset}`, 3);
+      if (!Array.isArray(page) || !page.length) break;
+      for (const row of page) {
+        if (row?.drep_id && !/^drep_always_/.test(row.drep_id)) allIds.push(row.drep_id);
+      }
+      if (page.length < 1000) break;
+    }
+    if (!allIds.length) throw new Error("Empty drep_list");
+
+    const infoAll = [];
+    for (let i = 0; i < allIds.length; i += 280) {
+      const chunk = allIds.slice(i, i + 280);
+      const subBatches = [];
+      for (let j = 0; j < chunk.length; j += 70) subBatches.push(chunk.slice(j, j + 70));
+      const results = await Promise.all(subBatches.map((b) =>
+        postJSON("https://api.koios.rest/api/v1/drep_info", { _drep_ids: b }, 3).catch(() => [])
+      ));
+      for (const arr of results) if (Array.isArray(arr)) infoAll.push(...arr);
+    }
+
+    const active = infoAll
+      .filter((x) => x?.active && Number(x.amount || 0) > 0)
+      .sort((a, b) => Number(b.amount) - Number(a.amount));
+    const activeVotingAda = Math.round(active.reduce((s, x) => s + Number(x.amount) / 1e6, 0));
+    if (activeVotingAda <= 0) throw new Error("Zero active DRep voting power");
+
+    let cum = 0, nakamoto50Count = null, supermajority67Count = null;
+    for (let i = 0; i < active.length; i++) {
+      cum += Number(active[i].amount) / 1e6;
+      if (nakamoto50Count == null && cum / activeVotingAda >= 0.5) nakamoto50Count = i + 1;
+      if (supermajority67Count == null && cum / activeVotingAda >= 0.67) supermajority67Count = i + 1;
+    }
+    const top10Ada = active.slice(0, 10).reduce((s, x) => s + Number(x.amount) / 1e6, 0);
+    return {
+      epoch,
+      registeredDreps: allIds.length,
+      activeDrepsWithStake: active.length,
+      activeVotingAda,
+      nakamoto50Count,
+      supermajority67Count,
+      top10SharePct: Number(((top10Ada / activeVotingAda) * 100).toFixed(1)),
+      stale: false,
+      source: "Koios (/drep_list, /drep_info)",
+      dreptalkUrl: "https://dreptalk.com/",
+    };
+  } catch {
+    if (prevGov) return { ...prevGov, stale: true };
+    return {
+      epoch,
+      registeredDreps: null,
+      activeDrepsWithStake: null,
+      activeVotingAda: null,
+      nakamoto50Count: null,
+      supermajority67Count: null,
+      top10SharePct: null,
+      stale: true,
+      source: "Koios (/drep_list, /drep_info)",
+      dreptalkUrl: "https://dreptalk.com/",
+    };
+  }
+}
+
+// ---------- 3c. Treasury Health & Hedging Impact Summary ----------
+function buildTreasuryHealth({ macro, cip1694, intersect, governance }) {
+  const spot = macro.adaPriceUsd;
+  const enactedAda = cip1694.totalEnactedAda;
+  const enactedUsdAtAuth = cip1694.totalEnactedUsd;
+  const weightedAvgAuthPriceUsd = enactedAda > 0 && enactedUsdAtAuth > 0
+    ? Number((enactedUsdAtAuth / enactedAda).toFixed(4))
+    : null;
+  const enactedUsdAtSpot = spot != null ? Math.round(enactedAda * spot) : null;
+  const enactedDeltaUsd = enactedUsdAtSpot != null ? enactedUsdAtSpot - enactedUsdAtAuth : null;
+  const enactedDeltaPct = enactedDeltaUsd != null && enactedUsdAtAuth > 0
+    ? Number(((enactedDeltaUsd / enactedUsdAtAuth) * 100).toFixed(1))
+    : null;
+
+  const contractsRemainingAda = intersect.totalRemainingAda;
+  const contractsCancelledAda = intersect.totalCancelledAda;
+  const contractsUnspentAndCancelledAda = contractsRemainingAda + contractsCancelledAda;
+  const contractsUnspentAtAuthAvgUsd = weightedAvgAuthPriceUsd != null
+    ? Math.round(contractsUnspentAndCancelledAda * weightedAvgAuthPriceUsd)
+    : null;
+  const contractsUnspentAtSpotUsd = spot != null
+    ? Math.round(contractsUnspentAndCancelledAda * spot)
+    : null;
+  const contractsUnspentDeltaUsd = contractsUnspentAtSpotUsd != null && contractsUnspentAtAuthAvgUsd != null
+    ? contractsUnspentAtSpotUsd - contractsUnspentAtAuthAvgUsd
+    : null;
+
+  return {
+    purchasingPower: {
+      adaPriceUsd: spot,
+      enactedAda,
+      enactedUsdAtAuth,
+      weightedAvgAuthPriceUsd,
+      enactedUsdAtSpot,
+      enactedDeltaUsd,
+      enactedDeltaPct,
+      contractsRemainingAda,
+      contractsCancelledAda,
+      contractsUnspentAndCancelledAda,
+      contractsUnspentAtAuthAvgUsd,
+      contractsUnspentAtSpotUsd,
+      contractsUnspentDeltaUsd,
+      methodology: "Enacted USD values each CIP-1694 withdrawal at its DefiLlama ADA/USD price on the enactment epoch. Spot comparison values the same ADA at current spot price as an unhedged baseline; individual recipients may have converted earlier. Intersect remaining and cancelled totals reflect ADA held inside Sundae on-chain contracts.",
+    },
+    governance,
   };
 }
 
@@ -1624,13 +1847,15 @@ let cdhArchive = null;
 try { cdhArchive = JSON.parse(await readFile(CDH_ARCHIVE_PATH, "utf8")); } catch {}
 const startedAt = new Date().toISOString();
 
-const macro = await fetchMacro().then((r) => { console.log(`ok   macro (epoch ${r.epoch}, treasury ₳${(r.treasuryBalanceAda / 1e9).toFixed(2)}B)`); return r; });
-const [cip1694, intersect, catalyst] = await Promise.all([
-  fetchCip1694(prevTreasury.cip1694, govCtx, macro.epoch).then((r) => { console.log(`ok   cip1694 (${r.enactedCount} enacted, ${r.active.length} active, ${r.rejectedOrExpiredCount} expired/dropped, ${r.nclPeriods.length} NCL periods)`); return r; }),
-  fetchIntersectContracts().then((r) => { console.log(`ok   intersect (${r.projectCount} vendor contracts, ₳${(r.totalDisbursedAda / 1e6).toFixed(1)}M disbursed across ${r.monthlyDisbursed.length} months)`); return r; }),
+const macro = await fetchMacro(prevTreasury.macro).then((r) => { console.log(`ok   macro (epoch ${r.epoch}, treasury ₳${(r.treasuryBalanceAda / 1e9).toFixed(2)}B, ${r.treasuryHistoryAll.length} all-time epochs)`); return r; });
+const [cip1694, intersect, catalyst, governance] = await Promise.all([
+  fetchCip1694(prevTreasury.cip1694, govCtx, macro.epoch).then((r) => { console.log(`ok   cip1694 (${r.enactedCount} enacted, ${r.active.length} active, ${r.rejectedOrExpiredCount} expired/dropped, ${r.nclPeriods.length} NCL periods, $${r.recipientSummary.observedStablesUsd.toLocaleString()} observed stables on receiving addrs)`); return r; }),
+  fetchIntersectContracts().then((r) => { console.log(`ok   intersect (${r.projectCount} vendor contracts, ₳${(r.totalDisbursedAda / 1e6).toFixed(1)}M disbursed, ${r.contractHealth.idle90PlusCount} idle >=90d, ${r.contractHealth.cancelledContractsCount} w/ reclaimed ADA)`); return r; }),
   fetchCatalyst().then((r) => { console.log(`ok   catalyst (${r.proposalCount} proposals across ${r.fundCount} funds, ${r.poaSignoffsIndexed} PoA sign-offs, ${r.cancelledCount} cancelled, ${r.stalledCount} stalled >=6m)`); return r; }),
+  fetchDrepConcentration(macro.epoch, prevTreasury.health?.governance).then((r) => { console.log(`ok   governance (${r.registeredDreps} registered DReps, ${r.activeDrepsWithStake} active, 50%=${r.nakamoto50Count}, 67%=${r.supermajority67Count})`); return r; }),
 ]);
 
+const health = buildTreasuryHealth({ macro, cip1694, intersect, governance });
 const { cdh, ...directory } = buildDirectory({ cip1694, intersect, catalyst, cdhArchive, entitiesCfg });
 const generatedAt = new Date().toISOString();
 
@@ -1638,6 +1863,7 @@ const treasuryOut = {
   startedAt,
   generatedAt,
   macro,
+  health,
   cip1694,
   intersect,
   catalyst: {
