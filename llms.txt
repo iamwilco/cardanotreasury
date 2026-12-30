@@ -4,9 +4,12 @@
 
 ## Machine-Readable Datasets
 
-- Macro Treasury, CIP-1694 Actions, Intersect Contracts & Catalyst Fund Summary: https://treasury.cardanodefi.io/data/treasury.json
+- Macro Treasury, CIP-1694 Actions, NCL Headroom, Intersect Contracts & Catalyst Fund Summary: https://treasury.cardanodefi.io/data/treasury.json
 - Searchable People, Entities & Itemized Proposal Directory: https://treasury.cardanodefi.io/data/directory.json
+- Lightweight Public Embed & Lookup Index (keyed by gov_action1..., stake1..., DRepTalk proposer slugs & author names): https://treasury.cardanodefi.io/data/lookup.json
 - Open-Source Auditable Entity Alias Map (PRs welcome): https://treasury.cardanodefi.io/config/entities.json
+- Net Change Limit Periods, Recipient Labels & Cross-Platform Aliases (incorporating DRepTalk Apache-2.0 research): https://treasury.cardanodefi.io/config/governance-context.json
+- Public Changelog: https://treasury.cardanodefi.io/config/changelog.json
 - Open-Source Repository: https://github.com/iamwilco/cardanotreasury
 
 ## Methodological Principles

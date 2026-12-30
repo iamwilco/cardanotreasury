@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 
 const TREASURY_PATH = new URL("../data/treasury.json", import.meta.url);
 const DIRECTORY_PATH = new URL("../data/directory.json", import.meta.url);
+const LOOKUP_PATH = new URL("../data/lookup.json", import.meta.url);
 const ENTITIES_CFG_PATH = new URL("../config/entities.json", import.meta.url);
 const CHANGELOG_PATH = new URL("../config/changelog.json", import.meta.url);
 
@@ -34,6 +35,8 @@ function assertFinite(obj, path = "root") {
 
 const treasury = JSON.parse(await readFile(TREASURY_PATH, "utf8"));
 const dir = JSON.parse(await readFile(DIRECTORY_PATH, "utf8"));
+const lookupRaw = await readFile(LOOKUP_PATH, "utf8");
+const lookup = JSON.parse(lookupRaw);
 const cfg = JSON.parse(await readFile(ENTITIES_CFG_PATH, "utf8"));
 const changelog = JSON.parse(await readFile(CHANGELOG_PATH, "utf8"));
 
@@ -55,9 +58,10 @@ check("Schema & timestamps valid across treasury.json and directory.json", () =>
   assert.ok(treasury.catalyst?.poaSignoffsIndexed >= 1000, "Expected >= 1,000 indexed Catalyst PoA sign-offs");
 });
 
-check("Zero NaN / Infinity values in treasury.json & directory.json", () => {
+check("Zero NaN / Infinity values in treasury.json, directory.json & lookup.json", () => {
   assertFinite(treasury);
   assertFinite(dir);
+  assertFinite(lookup);
 });
 
 const propById = new Map(dir.proposals.map((p) => [p.id, p]));
@@ -152,6 +156,32 @@ check("v1.2 coverage, rejected-proposal isolation & public changelog", () => {
   for (const e of changelog.entries) {
     assert.ok(e.date && e.version && e.category && e.title && e.details, `Incomplete changelog entry: ${JSON.stringify(e)}`);
   }
+});
+
+check("v1.3 NCL headroom, recipient labels & public lookup.json embed index", () => {
+  assert.ok(Array.isArray(treasury.cip1694?.nclPeriods) && treasury.cip1694.nclPeriods.length >= 2, "Expected >= 2 NCL periods");
+  for (const period of treasury.cip1694.nclPeriods) {
+    const inPeriod = treasury.cip1694.enacted.filter((p) => p.enactedEpoch >= period.startEpoch && p.enactedEpoch <= period.endEpoch);
+    const sumAda = inPeriod.reduce((s, p) => s + p.ada, 0);
+    assert.equal(period.enactedAda, sumAda, `NCL period ${period.id} enactedAda mismatch`);
+    assert.equal(period.remainingAda, period.ceilingAda - sumAda, `NCL period ${period.id} remainingAda mismatch`);
+  }
+  const labeledRecipients = treasury.cip1694.recipients.filter((r) => Boolean(r.label)).length;
+  assert.ok(labeledRecipients >= 8, `Expected >= 8 labeled recipients, got ${labeledRecipients}`);
+  for (const r of treasury.cip1694.recipients) {
+    assert.ok(String(r.dreptalkUrl || "").startsWith("https://dreptalk.com/treasury/recipients/stake1"), `Invalid dreptalkUrl on ${r.stakeAddress}`);
+  }
+  assert.equal(lookup.generatedAt, dir.generatedAt, "Timestamp mismatch on data/lookup.json");
+  assert.ok(Buffer.byteLength(lookupRaw, "utf8") < 350 * 1024, `lookup.json unexpectedly large (${Buffer.byteLength(lookupRaw, "utf8")} bytes)`);
+  assert.equal(Object.keys(lookup.entities).length, dir.entities.length, "lookup.entities count mismatch");
+  for (const e of dir.entities) {
+    const le = lookup.entities[e.id];
+    assert.ok(le, `Missing entity ${e.id} in lookup.json`);
+    assert.equal(le.cip1694.enactedAda, e.cip1694.enactedAda, `lookup CIP-1694 mismatch on ${e.id}`);
+    assert.equal(le.catalyst.completedCount, e.catalyst.completedCount, `lookup Catalyst completedCount mismatch on ${e.id}`);
+  }
+  assert.ok(Object.keys(lookup.byActionId).length >= treasury.cip1694.enactedCount + treasury.cip1694.rejectedOrExpiredCount, "Missing CIP-1694 actions in lookup.byActionId");
+  assert.ok(lookup.byProposerSlug["intersect"] === "intersect-mbo", "Missing DRepTalk proposer alias intersect -> intersect-mbo");
 });
 
 check("config/entities.json valid HTTPS evidence & unique IDs", () => {

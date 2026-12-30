@@ -2,6 +2,13 @@
   "_note": "Public release and methodology changelog for treasury.cardanodefi.io. Every change to data pipelines, entity mappings, or views is logged here.",
   "entries": [
     {
+      "date": "2026-12-30",
+      "version": "1.3",
+      "category": "Data",
+      "title": "Public embed lookup index (/data/lookup.json), NCL headroom & verified recipient labels",
+      "details": "Published /data/lookup.json — a compact, zero-key, CORS-open JSON index keyed by CIP-1694 gov_action1... ID, stake1... address, DRepTalk proposer slug, and author name so governance platforms and wallets can embed verified funding and delivery summaries. Added live Net Change Limit (NCL) headroom tracking for 2025 (₳350M) and 2026–2027 (₳500M) periods and verbatim-quoted treasury recipient labels with DRepTalk recipient deep-links (incorporating Apache-2.0 research from katomm/dreptalk.com)."
+    },
+    {
       "date": "2026-12-29",
       "version": "1.2.1",
       "category": "Accuracy",

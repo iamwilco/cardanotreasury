@@ -13,9 +13,11 @@ import net from "node:net";
 
 const TREASURY_OUT = new URL("../data/treasury.json", import.meta.url);
 const DIRECTORY_OUT = new URL("../data/directory.json", import.meta.url);
+const LOOKUP_OUT = new URL("../data/lookup.json", import.meta.url);
 const PEOPLE_CACHE_PATH = new URL("../data/catalyst-people-cache.json", import.meta.url);
 const F2_F8_ARCHIVE_PATH = new URL("../data/catalyst-f2-f8-archive.json", import.meta.url);
 const ENTITIES_CFG_PATH = new URL("../config/entities.json", import.meta.url);
+const GOV_CONTEXT_PATH = new URL("../config/governance-context.json", import.meta.url);
 
 const SUPA_URL = "https://hutbpqoulajxnzwykvrf.supabase.co/rest/v1";
 const SUPA_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh1dGJwcW91bGFqeG56d3lrdnJmIiwicm9sZSI6ImFub24iLCJpYXQiOjE2ODI0NTU5NTAsImV4cCI6MTk5ODAzMTk1MH0.ecs2bfAZzT0KwdsqrkAMpPWf0K1_pRvV1_4vK1_lCzI";
@@ -192,7 +194,7 @@ async function fetchMacro() {
 }
 
 // ---------- 2. CIP-1694 On-Chain Treasury Withdrawals & Active Votes (Koios) ----------
-async function fetchCip1694(prevCip) {
+async function fetchCip1694(prevCip, govCtx, currentEpoch) {
   const props = await getJSON(
     "https://api.koios.rest/api/v1/proposal_list?proposal_type=eq.TreasuryWithdrawals&enacted_epoch=not.is.null&select=proposal_id,enacted_epoch,proposed_epoch,withdrawal,meta_url,meta_hash,meta_json"
   );
@@ -272,12 +274,18 @@ async function fetchCip1694(prevCip) {
     acctByStake = new Map((accts || []).map((a) => [a.stake_address, a]));
   } catch {}
 
+  const recipientLabels = govCtx?.recipientLabels || {};
   const recipients = [...byStake.values()].map((r) => {
     const a = acctByStake.get(r.stakeAddress);
     const currentBalanceAda = a?.total_balance != null ? Math.round(Number(a.total_balance) / 1e6) : null;
     const heldCappedAda = currentBalanceAda != null ? Math.min(currentBalanceAda, r.enactedAda) : null;
+    const curated = recipientLabels[r.stakeAddress] || null;
     return {
       ...r,
+      label: curated?.label || null,
+      labelSourceActionId: curated?.sourceActionId || null,
+      labelAttribution: curated ? (govCtx?.attribution?.source || "DRepTalk") : null,
+      dreptalkUrl: `https://dreptalk.com/treasury/recipients/${r.stakeAddress}/`,
       status: a?.status || "unknown",
       delegatedDrep: a?.delegated_drep || null,
       currentBalanceAda,
@@ -441,6 +449,36 @@ async function fetchCip1694(prevCip) {
 
   const totalRejectedOrExpiredAda = rejectedOrExpired.reduce((s, p) => s + p.ada, 0);
 
+  // Net Change Limit (NCL) headroom per budget period (computed live from enacted TreasuryWithdrawals)
+  const activeWithdrawals = (active || []).filter((a) => a.type === "TreasuryWithdrawals" && Number(a.ada || 0) > 0);
+  const nclPeriods = (govCtx?.nclPeriods || []).map((period) => {
+    const inPeriod = enacted.filter((p) => p.enactedEpoch >= period.startEpoch && p.enactedEpoch <= period.endEpoch);
+    const enactedAda = inPeriod.reduce((s, p) => s + p.ada, 0);
+    const isActive = currentEpoch != null ? (currentEpoch >= period.startEpoch && currentEpoch <= period.endEpoch) : false;
+    const pendingInPeriod = isActive ? activeWithdrawals : [];
+    const activePendingAda = pendingInPeriod.reduce((s, p) => s + (p.ada || 0), 0);
+    const remainingAda = period.ceilingAda - enactedAda;
+    return {
+      id: period.id,
+      label: period.label,
+      ceilingAda: period.ceilingAda,
+      previousCeilingAda: period.previousCeilingAda ?? null,
+      startEpoch: period.startEpoch,
+      endEpoch: period.endEpoch,
+      revisedFromEpoch: period.revisedFromEpoch ?? null,
+      definingActionIds: period.definingActionIds || [],
+      status: currentEpoch != null && currentEpoch > period.endEpoch ? "Closed" : (isActive ? "Active" : "Upcoming"),
+      enactedCount: inPeriod.length,
+      enactedAda,
+      remainingAda,
+      usedPct: period.ceilingAda > 0 ? Number(((enactedAda / period.ceilingAda) * 100).toFixed(2)) : null,
+      activePendingCount: pendingInPeriod.length,
+      activePendingAda,
+      sourceUrl: period.sourceUrl || "https://dreptalk.com/treasury",
+      attribution: govCtx?.attribution?.source || "DRepTalk (Apache-2.0)",
+    };
+  });
+
   return {
     enactedCount: enacted.length,
     totalEnactedAda,
@@ -452,6 +490,7 @@ async function fetchCip1694(prevCip) {
     totalRejectedOrExpiredAda,
     rejectedOrExpired,
     rejectedStale,
+    nclPeriods,
     recipients,
     recipientSummary: {
       uniqueAccounts: recipients.length,
@@ -1192,16 +1231,195 @@ function buildDirectory({ cip1694, intersect, catalyst, entitiesCfg }) {
   };
 }
 
+// ---------- 6. Build Lightweight Public Lookup Index (data/lookup.json) for DRepTalk & Ecosystem Embeds ----------
+function buildLookup({ generatedAt, cip1694, directory, entitiesCfg, govCtx }) {
+  const BASE = "https://treasury.cardanodefi.io";
+  const normKey = (s) => String(s || "").replace(/<[^>]+>/g, "").normalize("NFKD").replace(/\p{Mark}/gu, "").toLowerCase().trim().replace(/\s+/g, " ");
+  const rules = (entitiesCfg.entities || []).map((e) => ({
+    ...e,
+    titleRes: (e.titlePatterns || []).map((p) => new RegExp(p, "i")),
+    vendorRes: (e.vendorPatterns || []).map((p) => new RegExp(p, "i")),
+    cipSet: new Set(e.cip1694Ids || []),
+    excludeSet: new Set(e.excludeProposalIds || []),
+  }));
+  const matchActionEntities = (a) => {
+    const matched = new Set();
+    for (const r of rules) {
+      if (r.excludeSet.has(a.id)) continue;
+      if (r.cipSet.has(a.id)) { matched.add(r.id); continue; }
+      if (a.rawTitle && r.titleRes.some((re) => re.test(a.rawTitle))) { matched.add(r.id); continue; }
+      if (a.title && r.titleRes.some((re) => re.test(a.title))) { matched.add(r.id); continue; }
+      if ((a.authors || []).some((au) => r.vendorRes.some((re) => re.test(au.replace(/<[^>]+>/g, "").trim())))) { matched.add(r.id); continue; }
+    }
+    const all = [...matched];
+    const intersectAdmin = all.includes("intersect-mbo") && all.length > 1 && !/^intersect\b/i.test(a.title || "");
+    return intersectAdmin ? all.filter((id) => id !== "intersect-mbo") : all;
+  };
+
+  const entities = {};
+  const entityIdSet = new Set();
+  for (const e of directory.entities) {
+    entityIdSet.add(e.id);
+    entities[e.id] = {
+      id: e.id,
+      name: e.name,
+      kind: e.kind,
+      verifiedMapping: true,
+      treasuryUrl: `${BASE}/?inspect=${encodeURIComponent(e.id)}#entities`,
+      cardanodefiUrl: e.cardanodefiSlug ? `https://www.cardanodefi.io/?inspect=${encodeURIComponent(e.cardanodefiSlug)}` : null,
+      directAdaAwarded: e.directAdaAwarded,
+      proposalCount: e.proposalCount,
+      cip1694: {
+        count: e.cip1694.count,
+        enactedAda: e.cip1694.enactedAda,
+        directAda: e.cip1694.directAda,
+        sharedAda: e.cip1694.sharedAda,
+      },
+      intersect: {
+        count: e.intersect.count,
+        contractedAda: e.intersect.contractedAda,
+        disbursedAda: e.intersect.disbursedAda,
+        milestonesDone: e.intersect.milestonesDone,
+        milestonesTotal: e.intersect.milestonesTotal,
+      },
+      catalyst: {
+        count: e.catalyst.count,
+        awardedAda: e.catalyst.awardedAda,
+        distributedAda: e.catalyst.distributedAda,
+        awardedUsd: e.catalyst.awardedUsd,
+        distributedUsd: e.catalyst.distributedUsd,
+        completedCount: e.catalyst.completedCount,
+        cancelledCount: e.catalyst.cancelledCount,
+        activeCount: e.catalyst.activeCount,
+        stalledCount: e.catalyst.stalledCount,
+        closeoutReportCount: e.catalyst.closeoutReportCount,
+        completionRatePct: e.catalyst.completionRatePct,
+      },
+    };
+  }
+
+  const byActionId = {};
+  const propById = new Map(directory.proposals.map((p) => [p.id, p]));
+  for (const a of cip1694.enacted) {
+    const p = propById.get(a.id);
+    byActionId[a.id] = {
+      status: "Enacted",
+      ada: a.ada,
+      entityIds: p?.entityIds || [],
+      treasuryUrl: `${BASE}/?inspect=${encodeURIComponent(a.id)}#proposals`,
+    };
+  }
+  for (const a of cip1694.active) {
+    if (a.type !== "TreasuryWithdrawals") continue;
+    byActionId[a.id] = {
+      status: "Active",
+      ada: a.ada || 0,
+      entityIds: matchActionEntities(a).filter((id) => entityIdSet.has(id)),
+      treasuryUrl: `${BASE}/?inspect=${encodeURIComponent(a.id)}#proposals`,
+    };
+  }
+  for (const a of cip1694.rejectedOrExpired) {
+    byActionId[a.id] = {
+      status: a.outcome,
+      ada: a.ada || 0,
+      entityIds: matchActionEntities(a).filter((id) => entityIdSet.has(id)),
+      treasuryUrl: `${BASE}/?rail=cip1694&stage=expired&inspect=${encodeURIComponent(a.id)}#proposals`,
+    };
+  }
+
+  const byStakeAddress = {};
+  for (const r of cip1694.recipients) {
+    const eSet = new Set();
+    for (const pid of r.proposalIds) for (const eid of (propById.get(pid)?.entityIds || [])) eSet.add(eid);
+    const curatedIds = govCtx?.recipientLabels?.[r.stakeAddress]?.entityIds || [];
+    for (const eid of curatedIds) if (entityIdSet.has(eid)) eSet.add(eid);
+    byStakeAddress[r.stakeAddress] = {
+      role: "recipient",
+      label: r.label,
+      entityIds: [...eSet],
+      enactedAda: r.enactedAda,
+      dreptalkUrl: r.dreptalkUrl,
+      treasuryUrl: eSet.size === 1
+        ? `${BASE}/?inspect=${encodeURIComponent([...eSet][0])}#entities`
+        : `${BASE}/?q=${encodeURIComponent(r.stakeAddress)}#proposals`,
+    };
+  }
+  const byProposerSlug = {};
+  for (const eid of entityIdSet) byProposerSlug[eid] = eid;
+  for (const dp of (govCtx?.dreptalkProposers || [])) {
+    if (!entityIdSet.has(dp.entityId)) continue;
+    byProposerSlug[dp.dreptalkSlug] = dp.entityId;
+    for (const addr of (dp.addresses || [])) {
+      const k = addr.trim().toLowerCase();
+      if (!byStakeAddress[k]) {
+        byStakeAddress[k] = {
+          role: "proposer",
+          label: entities[dp.entityId]?.name || null,
+          entityIds: [dp.entityId],
+          dreptalkUrl: `https://dreptalk.com/treasury/recipients/${k}/`,
+          treasuryUrl: `${BASE}/?inspect=${encodeURIComponent(dp.entityId)}#entities`,
+        };
+      }
+    }
+  }
+
+  // Index CIP-108 authors and multi-grant people (>=3 proposals) for author-name lookup
+  const byAuthor = {};
+  for (const p of directory.people) {
+    if (p.source !== "CIP-108 Author" && p.proposalCount < 3) continue;
+    const k = normKey(p.name);
+    if (!k || byAuthor[k]) continue;
+    byAuthor[k] = {
+      id: p.id,
+      name: p.name,
+      username: p.username,
+      source: p.source,
+      entityIds: p.entityIds,
+      proposalCount: p.proposalCount,
+      cip1694Ada: p.cip1694Ada,
+      catalystAdaAwarded: p.catalystAdaAwarded,
+      catalystUsdAwarded: p.catalystUsdAwarded,
+      completedCount: p.completedCount,
+      cancelledCount: p.cancelledCount,
+      activeCount: p.activeCount,
+      stalledCount: p.stalledCount,
+      completionRatePct: p.completionRatePct,
+      treasuryUrl: `${BASE}/?inspect=${encodeURIComponent(p.id)}#people`,
+    };
+  }
+
+  return {
+    schemaVersion: "1.0",
+    generatedAt,
+    source: `${BASE}/`,
+    license: "MIT",
+    note: "Compact public embed index for governance platforms (e.g., DRepTalk). Every figure reconciles 1:1 to data/directory.json. Intersect contracts are funded from enacted CIP-1694 withdrawals and must not be added to CIP-1694 totals. Catalyst ADA and USD awards are separated.",
+    counts: {
+      entities: Object.keys(entities).length,
+      actions: Object.keys(byActionId).length,
+      stakeAddresses: Object.keys(byStakeAddress).length,
+      proposerSlugs: Object.keys(byProposerSlug).length,
+      authors: Object.keys(byAuthor).length,
+    },
+    entities,
+    byActionId,
+    byStakeAddress,
+    byProposerSlug,
+    byAuthor,
+  };
+}
+
 // ---------- Run ----------
 let prevTreasury = {};
 try { prevTreasury = JSON.parse(await readFile(TREASURY_OUT, "utf8")); } catch {}
 
 const entitiesCfg = JSON.parse(await readFile(ENTITIES_CFG_PATH, "utf8"));
+const govCtx = JSON.parse(await readFile(GOV_CONTEXT_PATH, "utf8"));
 const startedAt = new Date().toISOString();
 
-const [macro, cip1694, intersect, catalyst] = await Promise.all([
-  fetchMacro().then((r) => { console.log(`ok   macro (epoch ${r.epoch}, treasury ₳${(r.treasuryBalanceAda / 1e9).toFixed(2)}B)`); return r; }),
-  fetchCip1694(prevTreasury.cip1694).then((r) => { console.log(`ok   cip1694 (${r.enactedCount} enacted, ${r.active.length} active, ${r.rejectedOrExpiredCount} expired/dropped)`); return r; }),
+const macro = await fetchMacro().then((r) => { console.log(`ok   macro (epoch ${r.epoch}, treasury ₳${(r.treasuryBalanceAda / 1e9).toFixed(2)}B)`); return r; });
+const [cip1694, intersect, catalyst] = await Promise.all([
+  fetchCip1694(prevTreasury.cip1694, govCtx, macro.epoch).then((r) => { console.log(`ok   cip1694 (${r.enactedCount} enacted, ${r.active.length} active, ${r.rejectedOrExpiredCount} expired/dropped, ${r.nclPeriods.length} NCL periods)`); return r; }),
   fetchIntersectContracts().then((r) => { console.log(`ok   intersect (${r.projectCount} vendor contracts, ₳${(r.totalDisbursedAda / 1e6).toFixed(1)}M disbursed across ${r.monthlyDisbursed.length} months)`); return r; }),
   fetchCatalyst().then((r) => { console.log(`ok   catalyst (${r.proposalCount} proposals across ${r.fundCount} funds, ${r.poaSignoffsIndexed} PoA sign-offs, ${r.cancelledCount} cancelled, ${r.stalledCount} stalled >=6m)`); return r; }),
 ]);
@@ -1241,6 +1459,11 @@ const directoryOut = {
   ...directory,
 };
 
-await writeFile(TREASURY_OUT, JSON.stringify(treasuryOut));
-await writeFile(DIRECTORY_OUT, JSON.stringify(directoryOut));
-console.log(`ok   wrote data/treasury.json & data/directory.json (${directory.counts.entities} entities, ${directory.counts.people} people, ${directory.counts.proposals} itemized proposals)`);
+const lookupOut = buildLookup({ generatedAt, cip1694, directory, entitiesCfg, govCtx });
+
+await Promise.all([
+  writeFile(TREASURY_OUT, JSON.stringify(treasuryOut)),
+  writeFile(DIRECTORY_OUT, JSON.stringify(directoryOut)),
+  writeFile(LOOKUP_OUT, JSON.stringify(lookupOut)),
+]);
+console.log(`ok   wrote data/treasury.json, data/directory.json & data/lookup.json (${directory.counts.entities} entities, ${directory.counts.people} people, ${directory.counts.proposals} itemized proposals, ${lookupOut.counts.actions} indexed CIP-1694 actions)`);
