@@ -39,7 +39,7 @@ test('unavailable languages and missing messages fall back to English before int
 })
 
 test('every language renders views, raw status filters, records and share cards without missing messages', async () => {
-  assert.deepEqual(SUPPORTED_LANGS, ['en', 'ja', 'es', 'fr', 'de', 'pt'])
+  assert.deepEqual(SUPPORTED_LANGS, ['en', 'ja', 'es', 'fr', 'de', 'pt', 'zh', 'vi', 'sw'])
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8')
   const changelog = await loadChangelog(path => localFile(new URL('../' + path, import.meta.url)))
   const snapshot = {...model, changelog}

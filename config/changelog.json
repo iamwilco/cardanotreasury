@@ -5,28 +5,40 @@
       "date": "2026-12-30",
       "version": "1.4",
       "category": "UI",
-      "title": "Six languages for the treasury ledger",
-      "details": "The interface and share cards now support English, Japanese, Spanish, French, German and Portuguese. On-chain records, names, addresses and quoted recipient labels remain verbatim.",
+      "title": "Nine languages for the treasury ledger",
+      "details": "The interface and share cards now support English, Japanese, Spanish, French, German, Portuguese, Simplified Chinese, Vietnamese and Swahili. On-chain records, names, addresses and quoted recipient labels remain verbatim.",
       "translations": {
         "ja": {
-          "title": "6言語に対応したトレジャー台帳",
-          "details": "画面と共有用の画像で英語、日本語、スペイン語、フランス語、ドイツ語、ポルトガル語を選べるようになりました。オンチェーン記録、名称・氏名、アドレス、引用した受取人ラベルは原文のまま表示します。"
+          "title": "9言語に対応したトレジャー台帳",
+          "details": "画面と共有用の画像で英語、日本語、スペイン語、フランス語、ドイツ語、ポルトガル語、簡体字中国語、ベトナム語、スワヒリ語を選べるようになりました。オンチェーン記録、名称・氏名、アドレス、引用した受取人ラベルは原文のまま表示します。"
         },
         "es": {
-          "title": "El registro de tesorería en seis idiomas",
-          "details": "La interfaz y las imágenes para compartir están disponibles en inglés, japonés, español, francés, alemán y portugués. Los registros en cadena, nombres, direcciones y etiquetas de destinatarios citadas conservan el texto original."
+          "title": "El registro de tesorería en nueve idiomas",
+          "details": "La interfaz y las imágenes para compartir están disponibles en inglés, japonés, español, francés, alemán, portugués, chino simplificado, vietnamita y suajili. Los registros en cadena, nombres, direcciones y etiquetas de destinatarios citadas conservan el texto original."
         },
         "fr": {
-          "title": "Le registre de trésorerie en six langues",
-          "details": "L’interface et les images à partager sont disponibles en anglais, japonais, espagnol, français, allemand et portugais. Les données inscrites sur la blockchain, les noms, les adresses et les libellés de bénéficiaires cités restent dans leur langue d’origine."
+          "title": "Le registre de trésorerie en neuf langues",
+          "details": "L’interface et les images à partager sont disponibles en anglais, japonais, espagnol, français, allemand, portugais, chinois simplifié, vietnamien et swahili. Les données inscrites sur la blockchain, les noms, les adresses et les libellés de bénéficiaires cités restent dans leur langue d’origine."
         },
         "de": {
-          "title": "Das Treasury-Verzeichnis in sechs Sprachen",
-          "details": "Die Oberfläche und die Bilder zum Teilen sind auf Englisch, Japanisch, Spanisch, Französisch, Deutsch und Portugiesisch verfügbar. On-Chain-Einträge, Namen, Adressen und zitierte Empfängerbezeichnungen bleiben im Original erhalten."
+          "title": "Das Treasury-Verzeichnis in neun Sprachen",
+          "details": "Die Oberfläche und die Bilder zum Teilen sind auf Englisch, Japanisch, Spanisch, Französisch, Deutsch, Portugiesisch, Chinesisch (vereinfacht), Vietnamesisch und Swahili verfügbar. On-Chain-Einträge, Namen, Adressen und zitierte Empfängerbezeichnungen bleiben im Original erhalten."
         },
         "pt": {
-          "title": "O registro da tesouraria em seis idiomas",
-          "details": "A interface e as imagens para compartilhar estão disponíveis em inglês, japonês, espanhol, francês, alemão e português. Os registros on-chain, nomes, endereços e rótulos de destinatários citados mantêm o texto original."
+          "title": "O registro da tesouraria em nove idiomas",
+          "details": "A interface e as imagens para compartilhar estão disponíveis em inglês, japonês, espanhol, francês, alemão, português, chinês simplificado, vietnamita e suaíli. Os registros on-chain, nomes, endereços e rótulos de destinatários citados mantêm o texto original."
+        },
+        "zh": {
+          "title": "国库账本现已支持九种语言",
+          "details": "界面与分享卡片现支持英语、日语、西班牙语、法语、德语、葡萄牙语、简体中文、越南语和斯瓦希里语。链上记录、名称、地址及引用的接收方标签均保留原文。"
+        },
+        "vi": {
+          "title": "Sổ cái ngân khố hỗ trợ chín ngôn ngữ",
+          "details": "Giao diện và thẻ chia sẻ hiện hỗ trợ tiếng Anh, Nhật, Tây Ban Nha, Pháp, Đức, Bồ Đào Nha, Trung (giản thể), Việt và Swahili. Hồ sơ on-chain, tên, địa chỉ và nhãn người nhận trích dẫn giữ nguyên bản gốc."
+        },
+        "sw": {
+          "title": "Daftari la hazina katika lugha tisa",
+          "details": "Kiolesura na kadi za kushiriki sasa zinapatikana kwa Kiingereza, Kijapani, Kihispania, Kifaransa, Kijerumani, Kireno, Kichina Rahisi, Kivietinamu na Kiswahili. Rekodi za mtandaoni, majina, anwani na lebo zilizonukuliwa zinabaki katika lugha yake ya asili."
         }
       }
     },
@@ -56,6 +68,18 @@
         "pt": {
           "title": "Índice público (/data/lookup.json), margem do NCL e rótulos de destinatários verificados",
           "details": "Publicamos um índice JSON compacto, sem chave de API e com CORS aberto. Plataformas de governança e carteiras podem incorporar resumos verificados de financiamento e entrega pelo ID de ação CIP-1694 gov_action1..., endereço stake1..., identificador do proponente no DRepTalk ou nome do autor. Adicionamos a margem atual do limite de variação líquida (NCL) para 2025 (₳350M) e 2026–2027 (₳500M) e os rótulos originais dos destinatários com links para o DRepTalk, com base na pesquisa de katomm/dreptalk.com (Apache-2.0)."
+        },
+        "zh": {
+          "title": "公开嵌入索引（/data/lookup.json）、NCL 剩余额度与核验接收方标签",
+          "details": "发布紧凑、免 API 密钥且开放 CORS 的 /data/lookup.json 索引，支持按 CIP-1694 gov_action1... ID、stake1... 地址、DRepTalk 提案方标识和作者名查询，便于治理平台和钱包嵌入核验摘要。同时新增 2025（₳350M）与 2026–2027（₳500M）净变动上限（NCL）实时额度，以及附带 DRepTalk 链接的原文接收方标签（采用 katomm/dreptalk.com 的 Apache-2.0 研究成果）。"
+        },
+        "vi": {
+          "title": "Chỉ mục nhúng công khai (/data/lookup.json), hạn mức NCL & nhãn người nhận xác minh",
+          "details": "Xuất bản /data/lookup.json gọn nhẹ, không cần khóa API và mở CORS, tra cứu theo gov_action1..., địa chỉ stake1..., mã người đề xuất DRepTalk và tên tác giả. Bổ sung theo dõi hạn mức NCL 2025 (₳350M) và 2026–2027 (₳500M) cùng nhãn người nhận trích dẫn kèm liên kết DRepTalk (dựa trên nghiên cứu Apache-2.0 của katomm/dreptalk.com)."
+        },
+        "sw": {
+          "title": "Faharasa ya umma (/data/lookup.json), kikomo cha NCL na lebo zilizothibitishwa za wapokeaji",
+          "details": "Tumechapisha /data/lookup.json isiyohitaji ufunguo wa API yenye CORS wazi, ikiunganishwa kwa gov_action1..., anwani ya stake1..., kitambulisho cha DRepTalk na jina la mwandishi. Tumeongeza ufuatiliaji wa NCL ya 2025 (₳350M) na 2026–2027 (₳500M) pamoja na lebo za wapokeaji na viungo vya DRepTalk (kutoka utafiti wa Apache-2.0 wa katomm/dreptalk.com)."
         }
       }
     },
@@ -85,6 +109,18 @@
         "pt": {
           "title": "Auditoria de atribuições e exclusão dos orçamentos de Challenge Setting",
           "details": "Para evitar a dupla contagem, excluímos 64 propostas de Challenge Setting dos fundos 4–8 do Project Catalyst ($29.92M em orçamentos para o fundo seguinte). Separamos as 38 propostas da Five Binaries dos orçamentos da IOG para a Blockfrost Platform após a aquisição e das propostas de terceiros sobre Blockfrost. Reatribuímos 14 retiradas CIP-1694 da Intersect MBO aos fornecedores verificados na Sundae (Cardano Foundation, Anzens/EMURGO, IOG, Flowdesk, Supplyoneers, Eryx, NFTCDN, Go Maestro, Vacuumlabs, TxPipe, Midgard Labs). Corrigimos associações baseadas apenas em menções nos títulos (NMKR, PRAGMA/Amaru, Anastasia Labs/Midgard Labs, OpShin, MeshJS, Gimbalabs, Aiken) e erros de codificação nos títulos do Fundo 9."
+        },
+        "zh": {
+          "title": "机构归属深度审计与排除 Challenge Setting 预算池",
+          "details": "为消除重复统计，排除了 Project Catalyst 第 4–8 期共 64 项 Challenge Setting 类别预算池（$29.92M，非直接资助提案）；将 Five Binaries 的 38 项提案与收购后的 IOG Blockfrost 预算及第三方 Blockfrost 提案分离；依据 Sundae 链上合约将 14 笔 CIP-1694 提款从 Intersect MBO 重新归属至核验承建方；清除仅因标题提及造成的误匹配并修复第 9 期标题编码问题。"
+        },
+        "vi": {
+          "title": "Kiểm toán ánh xạ tổ chức & loại trừ quỹ danh mục Challenge Setting",
+          "details": "Loại trừ 64 đề xuất quỹ danh mục Challenge Setting của Catalyst Fund 4–8 ($29.92M, không phải khoản tài trợ trực tiếp) để tránh tính trùng; tách 38 đề xuất của Five Binaries khỏi ngân sách Blockfrost Platform của IOG sau mua lại và đề xuất bên thứ ba; gán lại 14 lệnh rút CIP-1694 từ Intersect MBO về đúng nhà cung cấp xác minh trên Sundae; loại bỏ lỗi ghép nhầm theo tiêu đề và sửa lỗi mã hóa ký tự Fund 9."
+        },
+        "sw": {
+          "title": "Ukaguzi wa uunganishaji wa taasisi na kuondoa bajeti za Challenge Setting",
+          "details": "Tumeondoa mapendekezo 64 ya bajeti ya Challenge Setting ya Catalyst Fund 4–8 ($29.92M) ili kuepuka kuhesabu mara mbili; kutenganisha mapendekezo 38 ya Five Binaries na bajeti ya Blockfrost ya IOG; kuhamisha utoaji 14 wa CIP-1694 kutoka Intersect MBO hadi watoa huduma waliothibitishwa kwenye Sundae; na kuondoa makosa ya uunganishaji wa vichwa pamoja na herufi za Fund 9."
         }
       }
     },
@@ -114,6 +150,18 @@
         "pt": {
           "title": "Entregas, ações CIP-1694 rejeitadas, saldos históricos e mais de 120 entidades",
           "details": "Adicionamos projetos concluídos, cancelados e ativos, relatórios de encerramento e taxa de conclusão por entidade e pessoa. Integramos as validações de marcos (PoA), a última atividade e a identificação de projetos parados do módulo de marcos do Catalyst. Publicamos as retiradas CIP-1694 rejeitadas ou expiradas com os votos finais dos DReps e do Comitê Constitucional, um ano de saldos por época e os pagamentos mensais on-chain da Intersect. Concluímos o mapeamento dos registros CIP-1694 e Intersect, ampliamos config/entities.json para mais de 120 entidades auditadas e publicamos este histórico."
+        },
+        "zh": {
+          "title": "交付记录、未通过 CIP-1694 行动、历史余额与 120+ 核验机构",
+          "details": "为每个机构和个人新增已完成、已取消、进行中、结项报告和完成率统计；接入 Catalyst 里程碑模块的成果证明（PoA）验收记录、最近活动日期及停滞检测；新增所有历史已过期/否决的 CIP-1694 提款与 DRep/宪法委员会最终投票、近一年按纪元国库余额及 Intersect 月度链上拨付；完成全部 CIP-1694 与 Intersect 链上记录映射，将机构数扩展至 120+ 并上线公开更新日志。"
+        },
+        "vi": {
+          "title": "Lịch sử hoàn thành, hành động CIP-1694 bị loại, số dư lịch sử & hơn 120 tổ chức",
+          "details": "Bổ sung chỉ số hoàn thành, hủy, đang chạy, báo cáo tổng kết và tỷ lệ hoàn thành cho mọi tổ chức và cá nhân; tích hợp phê duyệt cột mốc PoA, ngày hoạt động gần nhất và phát hiện dự án chậm trễ từ Catalyst; công bố toàn bộ lệnh rút CIP-1694 hết hạn/bị loại kèm kết quả phiếu DRep và Ủy ban Hiến pháp, lịch sử số dư ngân khố 1 năm và dòng tiền giải ngân hàng tháng của Intersect; mở rộng lên hơn 120 tổ chức được kiểm toán."
+        },
+        "sw": {
+          "title": "Rekodi za utekelezaji, hatua za CIP-1694 zilizokataliwa, salio la mwaka 1 na taasisi 120+",
+          "details": "Tumeongeza takwimu za ukamilishaji, ufutaji, miradi inayoendelea na ripoti za kufunga kwa kila taasisi na mtu; kuunganisha uthibitisho wa PoA na utambuzi wa miradi iliyokwama ya Catalyst; kuchapisha hatua zote za CIP-1694 zilizoisha muda au kukataliwa na kura za DRep na CC, historia ya salio ya mwaka 1 na malipo ya kila mwezi ya Intersect; na kupanua taasisi zilizokaguliwa zaidi ya 120."
         }
       }
     },
@@ -143,6 +191,18 @@
         "pt": {
           "title": "Arquivo completo do Project Catalyst (Fundo 2–Piloto 2026), 78 entidades e domínio oficial",
           "details": "Arquivamos 1,003 propostas encerradas dos fundos 2–8 de projectcatalyst.io junto aos marcos do Fundo 9 ao Piloto 2026, somando 2,301 propostas e 1,411 pessoas. Ampliamos o registro para 78 entidades auditadas com links verificados para protocolos de cardanodefi.io. O estado de conclusão segue o campo público projectStatus. Publicamos o site em treasury.cardanodefi.io."
+        },
+        "zh": {
+          "title": "完整 Project Catalyst 档案（第 2 期–2026 试点）、78 家机构与正式域名",
+          "details": "归档 projectcatalyst.io 第 2–8 期共 1,003 项已结项提案，并与第 9 期至 2026 试点实时里程碑数据合并；扩展至 78 家核验机构并接入 cardanodefi.io 协议跳转链接；完成状态严格对齐官方 projectStatus，并在 treasury.cardanodefi.io 正式上线。"
+        },
+        "vi": {
+          "title": "Kho lưu trữ đầy đủ Project Catalyst (Fund 2–Thử nghiệm 2026), 78 tổ chức & tên miền chính thức",
+          "details": "Lưu trữ 1,003 đề xuất đã đóng của Fund 2–8 từ projectcatalyst.io cùng dữ liệu cột mốc Fund 9–Thử nghiệm 2026; mở rộng lên 78 tổ chức được kiểm toán kèm liên kết tới giao thức trên cardanodefi.io; chuẩn hóa trạng thái hoàn thành theo projectStatus và triển khai trên treasury.cardanodefi.io."
+        },
+        "sw": {
+          "title": "Kumbukumbu kamili ya Project Catalyst (Fund 2–Pilot 2026), taasisi 78 na kikoa rasmi",
+          "details": "Tulihifadhi mapendekezo 1,003 yaliyofungwa ya Fund 2–8 kutoka projectcatalyst.io pamoja na rekodi za Fund 9–Pilot 2026; kupanua hadi taasisi 78 zilizokaguliwa zenye viungo vya cardanodefi.io; na kuzindua rasmi kwenye treasury.cardanodefi.io."
         }
       }
     },
@@ -172,6 +232,18 @@
         "pt": {
           "title": "Lançamento do registro de prestação de contas da tesouraria da Cardano",
           "details": "Lançamos treasury.cardanodefi.io com retiradas CIP-1694 on-chain (Koios), contratos de fornecedores on-chain da Intersect / Sundae (GraphQL) e marcos do Project Catalyst. Cada total pode ser conferido item a item, sem dupla contagem da Intersect e com ADA e USD separados. O site inclui busca global (⌘K), painéis de registros relacionados e imagens PNG para compartilhar."
+        },
+        "zh": {
+          "title": "Cardano 国库问责账本首次发布",
+          "details": "在 treasury.cardanodefi.io 上线，整合 CIP-1694 链上提款（Koios）、Intersect / Sundae 链上承建方合约（GraphQL）与 Project Catalyst 里程碑。支持 100% 逐项对账、零重复统计 Intersect、ADA 与 USD 严格分离、⌘K 全局搜索、关联详情抽屉及出版级 PNG 分享卡片。"
+        },
+        "vi": {
+          "title": "Ra mắt sổ cái minh bạch Ngân khố Cardano",
+          "details": "Ra mắt treasury.cardanodefi.io kết nối ba nguồn công khai: lệnh rút CIP-1694 on-chain (Koios), hợp đồng nhà cung cấp Intersect / Sundae (GraphQL) và cột mốc Project Catalyst, với đối soát chi tiết 100%, không tính trùng Intersect, tách riêng ADA và USD, tìm kiếm ⌘K, bảng chi tiết liên kết và thẻ PNG chia sẻ."
+        },
+        "sw": {
+          "title": "Uzinduzi wa Daftari la Uwazi la Hazina ya Cardano",
+          "details": "Tumezindua treasury.cardanodefi.io ikiunganisha utoaji wa CIP-1694 (Koios), mikataba ya Intersect / Sundae (GraphQL) na hatua za Project Catalyst kwa upatanishi wa asilimia 100 bila kuhesabu mara mbili, utenganishaji wa ADA na USD, utafutaji wa ⌘K, maelezo ya kina na kadi za PNG."
         }
       }
     }

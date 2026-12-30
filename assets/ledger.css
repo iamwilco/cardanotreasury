@@ -15,6 +15,10 @@
   --sans:Inter,"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;
   --mono:Geist,"Hiragino Sans","Yu Gothic","Noto Sans JP",monospace
 }
+:root[lang=zh]{
+  --sans:Inter,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --mono:Geist,"PingFang SC","Microsoft YaHei","Noto Sans SC",monospace
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);letter-spacing:-.015em;-webkit-font-smoothing:antialiased}
 .wrap{width:min(90%,1340px);margin:auto}
@@ -546,7 +550,7 @@ dialog::backdrop{background:#0c132a66}
   #toast:not(:empty){white-space:normal;max-width:92vw;width:max-content}
   :lang(ja) .ledger .brand{font-size:17px}
   :lang(ja) #dock [data-nav]{font-size:11px}
-  :lang(de) #dock [data-nav]{font-size:11px}
+  :lang(de) #dock [data-nav],:lang(vi) #dock [data-nav],:lang(sw) #dock [data-nav]{font-size:11px}
   :lang(ja) #ticker,:lang(ja) #ticker span{gap:3px}
   :lang(ja) #ticker span{padding-left:5px}
   :lang(ja) #updated time{font-size:10px}

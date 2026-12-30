@@ -6,6 +6,9 @@
     { "code": "es", "label": "Español", "short": "ES", "locale": "es-ES", "cjk": false },
     { "code": "fr", "label": "Français", "short": "FR", "locale": "fr-FR", "cjk": false },
     { "code": "de", "label": "Deutsch", "short": "DE", "locale": "de-DE", "cjk": false },
-    { "code": "pt", "label": "Português", "short": "PT", "locale": "pt-BR", "cjk": false }
+    { "code": "pt", "label": "Português", "short": "PT", "locale": "pt-BR", "cjk": false },
+    { "code": "zh", "label": "简体中文", "short": "ZH", "locale": "zh-CN", "cjk": true },
+    { "code": "vi", "label": "Tiếng Việt", "short": "VI", "locale": "vi-VN", "cjk": false },
+    { "code": "sw", "label": "Kiswahili", "short": "SW", "locale": "sw-KE", "cjk": false }
   ]
 }

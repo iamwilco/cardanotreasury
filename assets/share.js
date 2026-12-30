@@ -109,7 +109,8 @@ export async function exportCard(model, view, key, chart) {
   const style = getComputedStyle(document.documentElement)
   const color = key => style.getPropertyValue('--' + key).trim()
   const brand = t('site.title')
-  const cjk = getLang() === 'ja' ? ', "Hiragino Sans", "Yu Gothic", "Noto Sans JP"' : ''
+  const cjk = getLang() === 'ja' ? ', "Hiragino Sans", "Yu Gothic", "Noto Sans JP"' :
+    getLang() === 'zh' ? ', "PingFang SC", "Microsoft YaHei", "Noto Sans SC"' : ''
   const logo = new Image()
   const dark = document.documentElement.dataset.theme === 'dark'
   logo.src = 'assets/cardano-starburst-' + (dark ? 'white' : 'blue') + '.svg'
