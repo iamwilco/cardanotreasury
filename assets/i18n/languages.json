@@ -1,0 +1,11 @@
+{
+  "default": "en",
+  "languages": [
+    { "code": "en", "label": "English", "short": "EN", "locale": "en-US", "cjk": false },
+    { "code": "ja", "label": "日本語", "short": "JA", "locale": "ja-JP", "cjk": true },
+    { "code": "es", "label": "Español", "short": "ES", "locale": "es-ES", "cjk": false },
+    { "code": "fr", "label": "Français", "short": "FR", "locale": "fr-FR", "cjk": false },
+    { "code": "de", "label": "Deutsch", "short": "DE", "locale": "de-DE", "cjk": false },
+    { "code": "pt", "label": "Português", "short": "PT", "locale": "pt-BR", "cjk": false }
+  ]
+}

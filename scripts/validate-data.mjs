@@ -10,6 +10,7 @@ const DIRECTORY_PATH = new URL("../data/directory.json", import.meta.url);
 const LOOKUP_PATH = new URL("../data/lookup.json", import.meta.url);
 const ENTITIES_CFG_PATH = new URL("../config/entities.json", import.meta.url);
 const CHANGELOG_PATH = new URL("../config/changelog.json", import.meta.url);
+const I18N_DIR = new URL("../assets/i18n/", import.meta.url);
 
 let failures = 0;
 function check(name, fn) {
@@ -39,6 +40,10 @@ const lookupRaw = await readFile(LOOKUP_PATH, "utf8");
 const lookup = JSON.parse(lookupRaw);
 const cfg = JSON.parse(await readFile(ENTITIES_CFG_PATH, "utf8"));
 const changelog = JSON.parse(await readFile(CHANGELOG_PATH, "utf8"));
+const langManifest = JSON.parse(await readFile(new URL("languages.json", I18N_DIR), "utf8"));
+const i18nDicts = Object.fromEntries(await Promise.all(
+  langManifest.languages.map(async (l) => [l.code, JSON.parse(await readFile(new URL(`${l.code}.json`, I18N_DIR), "utf8"))])
+));
 
 check("Schema & timestamps valid across treasury.json and directory.json", () => {
   assert.ok(!Number.isNaN(Date.parse(treasury.generatedAt)), "Invalid treasury.generatedAt");
@@ -182,6 +187,26 @@ check("v1.3 NCL headroom, recipient labels & public lookup.json embed index", ()
   }
   assert.ok(Object.keys(lookup.byActionId).length >= treasury.cip1694.enactedCount + treasury.cip1694.rejectedOrExpiredCount, "Missing CIP-1694 actions in lookup.byActionId");
   assert.ok(lookup.byProposerSlug["intersect"] === "intersect-mbo", "Missing DRepTalk proposer alias intersect -> intersect-mbo");
+});
+
+check("i18n dictionaries 100% key & placeholder parity across all supported languages", () => {
+  const en = i18nDicts.en;
+  const enKeys = Object.keys(en).sort();
+  assert.ok(enKeys.length >= 200, `Expected >= 200 i18n keys in en.json, got ${enKeys.length}`);
+  const placeholders = (str) => [...String(str).matchAll(/\{([a-zA-Z0-9_]+)\}/g)].map((m) => m[1]).sort();
+  for (const { code } of langManifest.languages) {
+    const dict = i18nDicts[code];
+    assert.ok(dict, `Missing dictionary for ${code}`);
+    const keys = Object.keys(dict).sort();
+    const missing = enKeys.filter((k) => !Object.hasOwn(dict, k));
+    const extra = keys.filter((k) => !Object.hasOwn(en, k));
+    assert.deepEqual(missing, [], `${code}.json missing keys: ${missing.join(", ")}`);
+    assert.deepEqual(extra, [], `${code}.json has extra keys: ${extra.join(", ")}`);
+    for (const k of enKeys) {
+      assert.ok(typeof dict[k] === "string" && dict[k].trim().length > 0, `${code}.json empty value for ${k}`);
+      assert.deepEqual(placeholders(dict[k]), placeholders(en[k]), `${code}.json placeholder mismatch on ${k}`);
+    }
+  }
 });
 
 check("config/entities.json valid HTTPS evidence & unique IDs", () => {
