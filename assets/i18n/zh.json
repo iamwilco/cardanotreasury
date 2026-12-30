@@ -408,7 +408,7 @@
   "cdh.note.overview": "链下档案由 Intersect MBO 发布。2024 年 CDH 资助与合同由 Cardano Development Holdings 和 Intersect 在 CIP-1694 链上国库提款实施前提供资金。2025 年 Delivery Assurance 分包款项来自 CDH 或 Intersect 已获批的 2025 年度总预算。为防止重复计算，这些金额不计入链上国库总额。ADA、USD、EUR 和 GBP 分别统计。",
   "cdh.note.grant": "由 Intersect 管理的 2024 年 CDH 资助，属于 CIP-1694 之前的链下资金，不计入链上国库总额。",
   "cdh.note.translation": "档案注明“5,000 ADA per translation”，共完成 6/6 项翻译，估算金额为 6 × 5,000 ADA。",
-  "cdh.note.hub": "Intersect 第 4 批 Community Hubs 表格未公布合同金额（对应的 2024 年社区中心合同金额另列于 2024 CDH/Intersect 合同中；属 CIP-1694 之前的链下资助）。",
+  "cdh.note.hub": "来自 Intersect 知识库的 2024 年已签署社区中心（Community Hub）合同，并补充了第 4 批 Community Hubs 表格中的负责人归属信息（CIP-1694 之前的链下资助；不计入链上国库总额）。",
   "cdh.note.signed": "来自 Intersect 知识库的 2024 年已签合同。属于 CIP-1694 之前的链下资金，不计入链上国库总额。",
   "cdh.note.internal": "CDH 向 Intersect 提供行政经费的内部协议，可能与 2024 年 Intersect 合同列明的支出重叠，不计入链上国库总额。",
   "cdh.note.operational": "来自 Intersect 知识库的 2024 年运营或人员服务合同。属于 CIP-1694 之前的链下资金，不计入链上国库总额。",

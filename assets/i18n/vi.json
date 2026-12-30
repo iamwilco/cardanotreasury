@@ -408,7 +408,7 @@
   "cdh.note.overview": "Hồ sơ ngoài chuỗi do Intersect MBO công bố. Cardano Development Holdings và Intersect cấp vốn cho các khoản tài trợ và hợp đồng CDH năm 2024 trước khi có hoạt động rút ngân quỹ trên chuỗi theo CIP-1694. Các hợp đồng phụ Delivery Assurance năm 2025 được chi từ ngân sách chung năm 2025 đã được duyệt của CDH hoặc Intersect. Để tránh tính trùng, các khoản này không tính vào tổng ngân quỹ trên chuỗi. ADA, USD, EUR và GBP được tính riêng.",
   "cdh.note.grant": "Tài trợ CDH năm 2024 do Intersect quản lý. Vốn ngoài chuỗi trước CIP-1694, không tính vào tổng ngân quỹ trên chuỗi.",
   "cdh.note.translation": "Hồ sơ ghi “5,000 ADA per translation” cho 6/6 bản dịch, ước tính 6 × 5,000 ADA.",
-  "cdh.note.hub": "Bảng Community Hubs đợt 4 của Intersect không công bố giá trị hợp đồng (các giá trị hợp đồng Hub 2024 tương ứng được liệt kê riêng trong Hợp đồng CDH/Intersect 2024; vốn ngoài chuỗi trước CIP-1694).",
+  "cdh.note.hub": "Hợp đồng Community Hub năm 2024 đã ký từ Kho tri thức Intersect, bổ sung thông tin người phụ trách từ bảng Community Hubs đợt 4 của Intersect (vốn ngoài chuỗi trước CIP-1694; không tính vào tổng Ngân khố trên chuỗi).",
   "cdh.note.signed": "Hợp đồng ký năm 2024 theo kho kiến thức của Intersect. Vốn ngoài chuỗi trước CIP-1694, không tính vào tổng ngân quỹ trên chuỗi.",
   "cdh.note.internal": "Thỏa thuận nội bộ cấp kinh phí quản lý từ CDH cho Intersect. Có thể trùng với chi phí trong các hợp đồng Intersect năm 2024. Không tính vào tổng trên chuỗi.",
   "cdh.note.operational": "Hợp đồng dịch vụ vận hành hoặc nhân sự năm 2024 theo kho kiến thức của Intersect. Vốn ngoài chuỗi trước CIP-1694, không tính vào tổng trên chuỗi.",

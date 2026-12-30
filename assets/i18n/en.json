@@ -408,7 +408,7 @@
   "cdh.note.overview": "Archived off-chain records published by Intersect MBO. 2024 CDH grants & contracts were financed by Cardano Development Holdings / Intersect prior to CIP-1694 on-chain treasury withdrawals. 2025 Delivery Assurance sub-contracts were paid from CDH or Intersect's enacted 2025 umbrella budgets. All CDH/Intersect off-chain figures are kept strictly separate from on-chain Cardano Treasury totals to prevent double-counting, and currencies (ADA, USD, EUR, GBP) are never blended.",
   "cdh.note.grant": "Archived 2024 CDH grant administered by Intersect (pre-CIP-1694 off-chain funding; excluded from on-chain Treasury totals).",
   "cdh.note.translation": "Archive states \"5,000 ADA per translation\" across 6/6 translations (estimated 6 × 5,000 ADA).",
-  "cdh.note.hub": "Contract amount was not published in Intersect's Cohort 4 Community Hubs table (corresponding 2024 Hub contract values appear separately under 2024 CDH/Intersect Contracts; pre-CIP-1694 off-chain).",
+  "cdh.note.hub": "Archived 2024 signed Community Hub contract from Intersect's Knowledge Base, enriched with lead attribution from Intersect's Cohort 4 Community Hubs table (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals).",
   "cdh.note.signed": "Archived 2024 signed contract from Intersect's Knowledge Base (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals).",
   "cdh.note.internal": "Internal CDH → Intersect administration funding agreement; may overlap with spending itemized in 2024 Intersect Contracts (excluded from on-chain Treasury totals).",
   "cdh.note.operational": "Archived 2024 operational/staffing vendor contract from Intersect's Knowledge Base (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals).",

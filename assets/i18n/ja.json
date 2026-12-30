@@ -408,7 +408,7 @@
   "cdh.note.overview": "Intersect MBO が公開したオフチェーン記録です。2024 年の CDH 助成金と契約は、CIP-1694 に基づくオンチェーンのトレジャー引き出しが始まる前に Cardano Development Holdings / Intersect が資金を提供しました。2025 年の Delivery Assurance 再委託には CDH または Intersect の承認済みの 2025 年度包括予算が使われました。二重計上を防ぐため、これらの金額はオンチェーンのトレジャー合計から除外し、ADA、USD、EUR、GBP を通貨別に集計します。",
   "cdh.note.grant": "Intersect が管理した 2024 年の CDH 助成金です。CIP-1694 以前のオフチェーン資金で、オンチェーンのトレジャー合計から除外しています。",
   "cdh.note.translation": "原文に「5,000 ADA per translation」とあり、翻訳 6 件中 6 件が完了したため、6 × 5,000 ADA と推計しました。",
-  "cdh.note.hub": "Intersect の第 4 期 Community Hubs 一覧では契約額が非公開です（対応する 2024 年のハブ契約額は 2024 CDH/Intersect 契約に別途掲載されています。CIP-1694 以前のオフチェーン資金）。",
+  "cdh.note.hub": "Intersect のナレッジベースに掲載された 2024 年の Community Hub 署名済み契約で、第 4 期 Community Hubs 一覧の担当者情報を補完しています（CIP-1694 以前のオフチェーン資金、オンチェーン国庫合計からは除外）。",
   "cdh.note.signed": "Intersect のナレッジベースに掲載された 2024 年の締結済み契約です。CIP-1694 以前のオフチェーン資金で、オンチェーンのトレジャー合計から除外しています。",
   "cdh.note.internal": "CDH → Intersect の運営資金に関する内部契約です。2024 年の Intersect 契約の支出と重複する可能性があり、オンチェーンのトレジャー合計から除外しています。",
   "cdh.note.operational": "Intersect のナレッジベースに掲載された 2024 年の運営・人員に関する業務委託です。CIP-1694 以前のオフチェーン資金で、オンチェーンのトレジャー合計から除外しています。",

@@ -137,6 +137,7 @@ async function fetchMd(repoPath) {
 }
 
 const records = [];
+const hubLeadByKey = new Map();
 
 // 1. 2024 CDH Grants (Cohorts 1–4, HTML tables + Community Hubs Markdown pipe table)
 {
@@ -207,7 +208,8 @@ const records = [];
     }
   }
 
-  // Parse Cohort 4 Community Hubs Markdown pipe table
+// Parse Cohort 4 Community Hubs Markdown pipe table into a lead lookup map so we enrich
+  // the 6 priced 2024 Hub contracts directly instead of emitting 6 duplicate unpriced rows.
   const hubLines = md.split("\n");
   for (let i = 0; i < hubLines.length; i++) {
     if (!/^\|\s*Geographical location\s*\|/i.test(hubLines[i])) continue;
@@ -216,24 +218,19 @@ const records = [];
       if (!line.startsWith("|")) break;
       const parts = line.split("|").slice(1, -1).map((s) => s.trim());
       if (parts.length < 3 || !parts[0] || !parts[1]) continue;
-      const [region, lead, hubStatus] = parts;
-      records.push({
-        id: makeId("cdh", `hub2024|${region}|${lead}`),
-        program: "2024 CDH Grants",
-        fundingOrigin: "CDH off-chain (pre-CIP-1694)",
-        category: "Cohort 4 - Community Hubs",
-        grantee: lead,
-        title: `Community Hub (${region}) — ${lead}`,
-        currency: null,
-        amount: null,
-        status: normalizeStatus(hubStatus),
-        milestonesDone: null,
-        milestonesTotal: null,
-        date: hubStatus.match(/\b202\d\b/)?.[0] || "2024",
-        sourceUrl: "https://intersect.gitbook.io/intersect-community-grants/cohort-4/community-hubs",
-        archivePageUrl: pageUrl,
-        disclaimer: "Contract amount was not published in Intersect's Cohort 4 Community Hubs table (corresponding 2024 Hub contract values appear separately under 2024 CDH/Intersect Contracts; pre-CIP-1694 off-chain).",
-      });
+      const [region, lead] = parts;
+      const key = /latam/i.test(region) ? "latam"
+        : /japan/i.test(region) ? "japan"
+        : /sri lanka/i.test(region) ? "srilanka"
+        : /africa/i.test(region) ? "africa"
+        : /europe/i.test(region) ? "europe"
+        : /north america/i.test(region) ? "northamerica"
+        : null;
+      if (key) {
+        // Extract just the human lead portion if prefixed with org name (e.g. "AWEN - Ian McCullough" -> "Ian McCullough")
+        const cleanLead = lead.includes(" - ") ? lead.split(" - ").slice(1).join(" - ").trim() : lead;
+        hubLeadByKey.set(key, { region, fullLead: lead, cleanLead });
+      }
     }
   }
 }
@@ -266,12 +263,29 @@ for (const cfg of [
       const chosen = ada.amount ? { ...ada, currency: "ADA" } : fiat;
       const isInternal = /^CDH-Intersect$/i.test(supplier || "");
       const isOperational = /operational|resource/i.test(area || "") || isInternal;
+      // Fold Cohort 4 Community Hub lead attribution onto the matching priced 2024 Hub contract (1-to-1)
+      let grantee = supplier || "Unspecified supplier";
+      let hubMatch = null;
+      if (/community hubs\s*-\s*empower/i.test(project || "")) {
+        const sLow = (supplier || "").toLowerCase();
+        const hubKey = sLow.includes("latam") ? "latam"
+          : sLow.includes("japan") ? "japan"
+          : sLow.includes("ceylon") ? "srilanka"
+          : sLow.includes("wada") ? "africa"
+          : sLow.includes("clay nation") ? "europe"
+          : sLow.includes("awen") ? "northamerica"
+          : null;
+        hubMatch = hubKey ? hubLeadByKey.get(hubKey) : null;
+        if (hubMatch) grantee = `${supplier} (${hubMatch.cleanLead})`;
+      }
       const disclaimer = isInternal
         ? "Internal CDH → Intersect administration funding agreement; may overlap with spending itemized in 2024 Intersect Contracts (excluded from on-chain Treasury totals)."
-        : (chosen.note
-          || (isOperational
-            ? "Archived 2024 operational/staffing vendor contract from Intersect's Knowledge Base (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals)."
-            : "Archived 2024 signed contract from Intersect's Knowledge Base (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals)."));
+        : hubMatch
+          ? "Archived 2024 signed Community Hub contract from Intersect's Knowledge Base, enriched with lead attribution from Intersect's Cohort 4 Community Hubs table (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals)."
+          : (chosen.note
+            || (isOperational
+              ? "Archived 2024 operational/staffing vendor contract from Intersect's Knowledge Base (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals)."
+              : "Archived 2024 signed contract from Intersect's Knowledge Base (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals)."));
       records.push({
         id: makeId("cdh", `${cfg.program}|${i}|${supplier}|${project}|${chosen.currency}|${chosen.amount}`),
         program: cfg.program,
@@ -279,7 +293,7 @@ for (const cfg of [
         category: area || cfg.program,
         operational: isOperational,
         internalTransfer: isInternal,
-        grantee: supplier || "Unspecified supplier",
+        grantee,
         title: project ? `${supplier} — ${project}` : supplier,
         currency: chosen.currency,
         amount: chosen.amount,

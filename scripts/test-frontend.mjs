@@ -147,13 +147,13 @@ test('CDH search and deep links use their own group and never create funded prop
   const ian = search(model.index, 'Ian').person.find(h => h.title === 'Ian McCullough')
   assert.equal(ian.row.proposalCount, 3)
   assert.equal(ian.row.catalystAdaAwarded, 380000)
-  assert.equal(ian.row.cdh.count, 4)
-  for (const query of ['Ian', 'Ian McCullough', 'AWEN']) {
+  assert.equal(ian.row.cdh.count, 3)
+  for (const query of ['Ian', 'Ian McCullough', 'Awen']) {
     const ids = search(model.index, query).cdh.map(hit => hit.row.id)
     assert(ian.row.cdh.recordIds.every(id => ids.includes(id)), query)
   }
   const html = drawer(model, ian.key, 1)
-  for (const value of ['₳380,000', '$25,000 USD', '$5,000 USD', '₳16,217 ADA', '4 / 4', 'AWEN - Ian McCullough']) {
+  for (const value of ['₳380,000', '$25,000 USD', '$5,000 USD', '₳16,217 ADA', '4 / 4', 'Awen (Ian McCullough)']) {
     assert(html.includes(value), value)
   }
 })

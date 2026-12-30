@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-30T13:50:25.180Z",
+  "generatedAt": "2026-12-30T14:21:40.845Z",
   "sourceRepo": "https://github.com/IntersectMBO/Intersect-knowledge-base",
   "sourceCommitSha": "bbae87b88e33085bab5188255a108b559cd35ec2",
   "sourceUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services",
   "disclaimer": "Archived off-chain records published by Intersect MBO. 2024 CDH grants & contracts were financed by Cardano Development Holdings / Intersect prior to CIP-1694 on-chain treasury withdrawals. 2025 Delivery Assurance sub-contracts were paid from CDH or Intersect's enacted 2025 umbrella budgets. All CDH/Intersect off-chain figures are kept strictly separate from on-chain Cardano Treasury totals to prevent double-counting, and currencies (ADA, USD, EUR, GBP) are never blended.",
   "summary": {
-    "totalRecords": 181,
-    "unpricedCount": 7,
+    "totalRecords": 175,
+    "unpricedCount": 1,
     "totalsByCurrency": {
       "ADA": 38439293,
       "USD": 12641872,
@@ -15,12 +15,12 @@
     },
     "byProgram": {
       "2024 CDH Grants": {
-        "count": 75,
+        "count": 69,
         "ADA": 3726361,
         "USD": 0,
         "EUR": 0,
         "GBP": 0,
-        "unpriced": 6
+        "unpriced": 0
       },
       "2024 CDH Contracts": {
         "count": 46,
@@ -1223,108 +1223,6 @@
       "disclaimer": "Archived 2024 CDH grant administered by Intersect (pre-CIP-1694 off-chain funding; excluded from on-chain Treasury totals)."
     },
     {
-      "id": "cdh:b675b4a806",
-      "program": "2024 CDH Grants",
-      "fundingOrigin": "CDH off-chain (pre-CIP-1694)",
-      "category": "Cohort 4 - Community Hubs",
-      "grantee": "Mauro Andreoli",
-      "title": "Community Hub (LATAM (Brazil, Argentina, Colombia & Mexico)) — Mauro Andreoli",
-      "currency": null,
-      "amount": null,
-      "status": "Completed",
-      "milestonesDone": null,
-      "milestonesTotal": null,
-      "date": "2024",
-      "sourceUrl": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/community-hubs",
-      "archivePageUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-grants",
-      "disclaimer": "Contract amount was not published in Intersect's Cohort 4 Community Hubs table (corresponding 2024 Hub contract values appear separately under 2024 CDH/Intersect Contracts; pre-CIP-1694 off-chain)."
-    },
-    {
-      "id": "cdh:d62b03504b",
-      "program": "2024 CDH Grants",
-      "fundingOrigin": "CDH off-chain (pre-CIP-1694)",
-      "category": "Cohort 4 - Community Hubs",
-      "grantee": "Yuri Kuriyama and Yuta Create",
-      "title": "Community Hub (Japan) — Yuri Kuriyama and Yuta Create",
-      "currency": null,
-      "amount": null,
-      "status": "Completed",
-      "milestonesDone": null,
-      "milestonesTotal": null,
-      "date": "2024",
-      "sourceUrl": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/community-hubs",
-      "archivePageUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-grants",
-      "disclaimer": "Contract amount was not published in Intersect's Cohort 4 Community Hubs table (corresponding 2024 Hub contract values appear separately under 2024 CDH/Intersect Contracts; pre-CIP-1694 off-chain)."
-    },
-    {
-      "id": "cdh:a96c0c32a6",
-      "program": "2024 CDH Grants",
-      "fundingOrigin": "CDH off-chain (pre-CIP-1694)",
-      "category": "Cohort 4 - Community Hubs",
-      "grantee": "CoinCeylon - Kavinda Kariyapperuma",
-      "title": "Community Hub (Sri Lanka) — CoinCeylon - Kavinda Kariyapperuma",
-      "currency": null,
-      "amount": null,
-      "status": "Completed",
-      "milestonesDone": null,
-      "milestonesTotal": null,
-      "date": "2024",
-      "sourceUrl": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/community-hubs",
-      "archivePageUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-grants",
-      "disclaimer": "Contract amount was not published in Intersect's Cohort 4 Community Hubs table (corresponding 2024 Hub contract values appear separately under 2024 CDH/Intersect Contracts; pre-CIP-1694 off-chain)."
-    },
-    {
-      "id": "cdh:47288ed5c8",
-      "program": "2024 CDH Grants",
-      "fundingOrigin": "CDH off-chain (pre-CIP-1694)",
-      "category": "Cohort 4 - Community Hubs",
-      "grantee": "WADA - Josh Fielding",
-      "title": "Community Hub (Africa (Ghana, DRC & Kenya)) — WADA - Josh Fielding",
-      "currency": null,
-      "amount": null,
-      "status": "Completed",
-      "milestonesDone": null,
-      "milestonesTotal": null,
-      "date": "2024",
-      "sourceUrl": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/community-hubs",
-      "archivePageUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-grants",
-      "disclaimer": "Contract amount was not published in Intersect's Cohort 4 Community Hubs table (corresponding 2024 Hub contract values appear separately under 2024 CDH/Intersect Contracts; pre-CIP-1694 off-chain)."
-    },
-    {
-      "id": "cdh:5ca5ea62eb",
-      "program": "2024 CDH Grants",
-      "fundingOrigin": "CDH off-chain (pre-CIP-1694)",
-      "category": "Cohort 4 - Community Hubs",
-      "grantee": "Clay Nation - Lenna Onto & Issy Robson",
-      "title": "Community Hub (Europe) — Clay Nation - Lenna Onto & Issy Robson",
-      "currency": null,
-      "amount": null,
-      "status": "Completed",
-      "milestonesDone": null,
-      "milestonesTotal": null,
-      "date": "2024",
-      "sourceUrl": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/community-hubs",
-      "archivePageUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-grants",
-      "disclaimer": "Contract amount was not published in Intersect's Cohort 4 Community Hubs table (corresponding 2024 Hub contract values appear separately under 2024 CDH/Intersect Contracts; pre-CIP-1694 off-chain)."
-    },
-    {
-      "id": "cdh:19188afa17",
-      "program": "2024 CDH Grants",
-      "fundingOrigin": "CDH off-chain (pre-CIP-1694)",
-      "category": "Cohort 4 - Community Hubs",
-      "grantee": "AWEN - Ian McCullough",
-      "title": "Community Hub (North America) — AWEN - Ian McCullough",
-      "currency": null,
-      "amount": null,
-      "status": "Completed",
-      "milestonesDone": null,
-      "milestonesTotal": null,
-      "date": "2024",
-      "sourceUrl": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/community-hubs",
-      "archivePageUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-grants",
-      "disclaimer": "Contract amount was not published in Intersect's Cohort 4 Community Hubs table (corresponding 2024 Hub contract values appear separately under 2024 CDH/Intersect Contracts; pre-CIP-1694 off-chain)."
-    },
-    {
       "id": "cdh:ded262fc63",
       "program": "2024 CDH Contracts",
       "fundingOrigin": "CDH off-chain (pre-CIP-1694)",
@@ -1445,7 +1343,7 @@
       "category": "Membership and Community",
       "operational": false,
       "internalTransfer": false,
-      "grantee": "LATAM - Community Hub",
+      "grantee": "LATAM - Community Hub (Mauro Andreoli)",
       "title": "LATAM - Community Hub — Community Hubs - empower local communities to engage in Cardano governance.",
       "currency": "USD",
       "amount": 42000,
@@ -1455,7 +1353,7 @@
       "date": "2024",
       "sourceUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-contracts",
       "archivePageUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-contracts",
-      "disclaimer": "Archived 2024 signed contract from Intersect's Knowledge Base (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals)."
+      "disclaimer": "Archived 2024 signed Community Hub contract from Intersect's Knowledge Base, enriched with lead attribution from Intersect's Cohort 4 Community Hubs table (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals)."
     },
     {
       "id": "cdh:e006bc40a0",
@@ -1464,7 +1362,7 @@
       "category": "Membership and Community",
       "operational": false,
       "internalTransfer": false,
-      "grantee": "Japan - Community Hub",
+      "grantee": "Japan - Community Hub (Yuri Kuriyama and Yuta Create)",
       "title": "Japan - Community Hub — Community Hubs - empower local communities to engage in Cardano governance.",
       "currency": "USD",
       "amount": 28000,
@@ -1474,7 +1372,7 @@
       "date": "2024",
       "sourceUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-contracts",
       "archivePageUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-contracts",
-      "disclaimer": "Archived 2024 signed contract from Intersect's Knowledge Base (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals)."
+      "disclaimer": "Archived 2024 signed Community Hub contract from Intersect's Knowledge Base, enriched with lead attribution from Intersect's Cohort 4 Community Hubs table (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals)."
     },
     {
       "id": "cdh:baf91337b0",
@@ -1483,7 +1381,7 @@
       "category": "Membership and Community",
       "operational": false,
       "internalTransfer": false,
-      "grantee": "Coin Ceylon - Community Hub",
+      "grantee": "Coin Ceylon - Community Hub (Kavinda Kariyapperuma)",
       "title": "Coin Ceylon - Community Hub — Community Hubs - empower local communities to engage in Cardano governance.",
       "currency": "USD",
       "amount": 36000,
@@ -1493,7 +1391,7 @@
       "date": "2024",
       "sourceUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-contracts",
       "archivePageUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-contracts",
-      "disclaimer": "Archived 2024 signed contract from Intersect's Knowledge Base (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals)."
+      "disclaimer": "Archived 2024 signed Community Hub contract from Intersect's Knowledge Base, enriched with lead attribution from Intersect's Cohort 4 Community Hubs table (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals)."
     },
     {
       "id": "cdh:eebff00e2e",
@@ -1502,7 +1400,7 @@
       "category": "Membership and Community",
       "operational": false,
       "internalTransfer": false,
-      "grantee": "Wada - Community Hub",
+      "grantee": "Wada - Community Hub (Josh Fielding)",
       "title": "Wada - Community Hub — Community Hubs - empower local communities to engage in Cardano governance.",
       "currency": "USD",
       "amount": 30000,
@@ -1512,7 +1410,7 @@
       "date": "2024",
       "sourceUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-contracts",
       "archivePageUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-contracts",
-      "disclaimer": "Archived 2024 signed contract from Intersect's Knowledge Base (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals)."
+      "disclaimer": "Archived 2024 signed Community Hub contract from Intersect's Knowledge Base, enriched with lead attribution from Intersect's Cohort 4 Community Hubs table (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals)."
     },
     {
       "id": "cdh:8a8df7bdd4",
@@ -2452,7 +2350,7 @@
       "category": "Membership",
       "operational": false,
       "internalTransfer": false,
-      "grantee": "Clay Nation",
+      "grantee": "Clay Nation (Lenna Onto & Issy Robson)",
       "title": "Clay Nation — Community Hubs - empower local communities to engage in Cardano governance.",
       "currency": "ADA",
       "amount": 75758,
@@ -2462,7 +2360,7 @@
       "date": "2024",
       "sourceUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-intersect-contracts",
       "archivePageUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-intersect-contracts",
-      "disclaimer": "Archived 2024 signed contract from Intersect's Knowledge Base (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals)."
+      "disclaimer": "Archived 2024 signed Community Hub contract from Intersect's Knowledge Base, enriched with lead attribution from Intersect's Cohort 4 Community Hubs table (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals)."
     },
     {
       "id": "cdh:c3a456b4ea",
@@ -2471,7 +2369,7 @@
       "category": "Membership",
       "operational": false,
       "internalTransfer": false,
-      "grantee": "Awen",
+      "grantee": "Awen (Ian McCullough)",
       "title": "Awen — Community Hubs - empower local communities to engage in Cardano governance.",
       "currency": "USD",
       "amount": 25000,
@@ -2481,7 +2379,7 @@
       "date": "2024",
       "sourceUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-intersect-contracts",
       "archivePageUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-intersect-contracts",
-      "disclaimer": "Archived 2024 signed contract from Intersect's Knowledge Base (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals)."
+      "disclaimer": "Archived 2024 signed Community Hub contract from Intersect's Knowledge Base, enriched with lead attribution from Intersect's Cohort 4 Community Hubs table (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals)."
     },
     {
       "id": "cdh:caca3eb6b9",
