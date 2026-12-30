@@ -13,7 +13,6 @@
   "site.footerMethodology": "Same public sources and methods apply to every entity and person",
   "site.footerCorrections": "Corrections via GitHub PR",
   "site.lookupNote": "lookup.json provides a compact public embed index for governance platforms and wallets.",
-
   "nav.overview": "Overview",
   "nav.entities": "Funded entities",
   "nav.people": "People",
@@ -33,11 +32,9 @@
   "nav.collapseNav": "Collapse navigation",
   "nav.lightTheme": "Switch to light theme",
   "nav.darkTheme": "Switch to dark theme",
-
   "rail.cip1694": "CIP-1694",
   "rail.intersect": "Intersect Contracts",
   "rail.catalyst": "Catalyst",
-
   "search.short": "Names, addresses or codes",
   "search.placeholder": "Search names, proposals, addresses or codes",
   "search.close": "Close search",
@@ -54,7 +51,6 @@
   "search.matchMany": "{count} matches",
   "search.suggested": "Suggested records",
   "search.entityProposals": "{count} proposals",
-
   "status.Completed": "Completed",
   "status.Cancelled": "Cancelled",
   "status.ClosedPartial": "Closed (partial/cancelled)",
@@ -68,11 +64,9 @@
   "status.Onboarding": "Onboarding",
   "status.Pending": "Pending",
   "status.stalledBadge": "Stalled · {months}m",
-
   "role.lead": "Lead / solo",
   "role.co": "Co-proposer",
   "role.shared": "Shared",
-
   "action.about": "About {topic}",
   "action.copyWithSource": "Copy with source",
   "action.copyBalance": "Copy balance with source",
@@ -97,7 +91,6 @@
   "action.languageError": "Could not load this language. Please try again.",
   "action.tryAgain": "Try again",
   "action.findAddress": "Find proposals for this address",
-
   "overview.takeaway": "In {quarter}, the latest quarter with withdrawals, Cardano authorized {amount} across {count} actions.",
   "overview.balance": "Treasury balance",
   "overview.usdUnavailable": "USD price unavailable",
@@ -127,7 +120,6 @@
   "overview.railFunds29Awarded": "of {awarded} awarded",
   "overview.actionOne": "action",
   "overview.actionMany": "actions",
-
   "chart.history": "Treasury balance · 1 year",
   "chart.monthly": "Monthly on-chain disbursements",
   "chart.ariaSlider": "{title} · Arrow keys to inspect, Enter to copy",
@@ -136,18 +128,15 @@
   "chart.monthlyNote": "Milestone payments from Intersect treasury contracts.",
   "chart.change1y": "1-year change {amount}",
   "chart.noHistory": "No history available.",
-
   "changelog.unavailable": "Release history is unavailable.",
   "changelog.checkSource": "Check the source",
   "changelog.takeaway": "Version {version} was released on {date}.",
   "changelog.source": "Source",
-
   "summary.entities": "{entities} entities are linked to {mapped} proposals, leaving {unmapped} without an entity match.",
   "summary.people": "Of {people} indexed people, {multiple} are listed on more than one proposal.",
   "summary.proposals": "The ledger covers {total} records across {enacted} authorizations, {contracts} contracts and {catalyst} Catalyst projects.",
   "summary.contracts": "Vendors have withdrawn {pct} of the ADA committed across {contracts} Intersect contracts.",
   "summary.catalyst": "Across {funds} funds, {completed} projects are complete, {cancelled} are cancelled and {active} remain active, including {stalled} stalled projects.",
-
   "hint.entities": "Shared amounts cover the full authorization. Intersect payments draw on CIP-1694 funds. Catalyst columns show awards. To add or correct a mapping, submit a pull request for {link}.",
   "hint.people": "Roles follow author order. Each project amount covers the whole team. A co-proposer’s personal share is unknown.",
   "hint.proposals": "Enacted CIP-1694 authorizes withdrawals. Intersect pays vendors from those funds. Count each stage separately.",
@@ -157,7 +146,6 @@
   "hint.catalystPoa": "{signoffs} PoA sign-offs indexed · {reports} close-out reports. Active includes projects stalled for at least six months.",
   "hint.activeVotes": "Votes are in progress. A dash means no ADA request or unavailable data. These actions are excluded from all funded totals.",
   "hint.expiredVotes": "Final votes on withdrawals that expired or were dropped. These actions are excluded from all funded totals.",
-
   "filter.all": "All",
   "filter.catalyst": "Catalyst",
   "filter.authors": "CIP-108 Authors",
@@ -183,7 +171,6 @@
   "filter.recordOne": "{count} record",
   "filter.recordMany": "{count} records",
   "filter.empty": "No matching records.",
-
   "col.entity": "Entity",
   "col.directCip": "Direct CIP-1694",
   "col.sharedCip": "Shared CIP-1694",
@@ -229,7 +216,6 @@
   "col.adaDistributed": "ADA distributed",
   "col.usdAwarded": "USD awarded",
   "col.usdDistributed": "USD distributed",
-
   "delivery.counts": "{done} done / {cancelled} cancelled",
   "delivery.title": "Catalyst delivery",
   "delivery.completionRate": "Completion rate",
@@ -237,7 +223,6 @@
   "delivery.stalledOfWhich": "Of which stalled (≥6m)",
   "delivery.closeoutReports": "Close-out reports",
   "vote.drepThresholdCcNo": "DRep ≥67% · CC No",
-
   "proof.cardanoscan": "Cardanoscan",
   "proof.sundae": "Sundae",
   "proof.milestones": "Milestones",
@@ -251,7 +236,6 @@
   "proof.website": "Website",
   "proof.mappingEvidence": "Mapping evidence",
   "proof.inspectDeFi": "Inspect live TVL & markets on cardanodefi.io",
-
   "drawer.linkedEntities": "Linked entities",
   "drawer.linkedPeople": "Linked people",
   "drawer.proposalOne": "{count} proposal",
@@ -302,13 +286,11 @@
   "drawer.noteTeam": "Roles follow source order. Team amounts do not establish individual payments.",
   "drawer.unavailableTitle": "Record unavailable",
   "drawer.unavailableBody": "This ID is absent from the current snapshot.",
-
   "sheet.publicDatasets": "Public datasets",
   "sheet.sources": "Sources",
   "sheet.snapshotMeta": "{stamp} · {era} era · Block {block}",
   "sheet.errorTitle": "Snapshot unavailable",
   "sheet.errorBody": "Both data files must load and share the same timestamp.",
-
   "def.snapshot.title": "Data sources",
   "def.snapshot.body": "This snapshot joins public records by proposal, author and vendor IDs. The pipeline checks the itemized amounts before publishing. Each provider may update on a different schedule.",
   "def.ncl.title": "Net Change Limit (NCL)",
@@ -339,7 +321,6 @@
   "def.people.body": "The first listed author or submitter counts as lead or solo. Others count as co-proposers. Amounts cover whole projects and do not measure personal income. Completed counts refer to Catalyst projects.",
   "def.proposals.title": "Proposal explorer",
   "def.proposals.body": "The funded ledger includes enacted withdrawals, vendor contracts and Catalyst awards. Intersect uses money authorized through CIP-1694. Compare these records separately. The CIP-1694 tabs also show active and expired or dropped actions, excluded from all funded totals.",
-
   "card.period": "Period",
   "card.deliveryResolved": "Catalyst delivery · resolved grants",
   "card.proposalCoverage": "Proposal coverage",
@@ -364,7 +345,6 @@
   "card.noteExcluded": "Excluded from enacted withdrawals and funding totals.",
   "card.noteAuthSeparate": "Authorization and final spending are separate stages.",
   "card.noteWholeProject": "Figures cover the whole project.",
-
   "nav.index": "Ledger index",
   "nav.navigation": "Ledger navigation",
   "nav.mobile": "Mobile navigation",
@@ -392,7 +372,6 @@
   "changelog.Accuracy": "Accuracy",
   "changelog.Launch": "Launch",
   "changelog.UI": "Interface",
-
   "nav.cdh": "CDH / Intersect Archive",
   "cdh.section": "Intersect / CDH Archive (Off-Chain / Sub-Contracts)",
   "cdh.takeaway": "The off-chain archive covers {count} records from 2024–2025, including {unpriced} with no published amount.",
@@ -429,12 +408,14 @@
   "cdh.note.overview": "Archived off-chain records published by Intersect MBO. 2024 CDH grants & contracts were financed by Cardano Development Holdings / Intersect prior to CIP-1694 on-chain treasury withdrawals. 2025 Delivery Assurance sub-contracts were paid from CDH or Intersect's enacted 2025 umbrella budgets. All CDH/Intersect off-chain figures are kept strictly separate from on-chain Cardano Treasury totals to prevent double-counting, and currencies (ADA, USD, EUR, GBP) are never blended.",
   "cdh.note.grant": "Archived 2024 CDH grant administered by Intersect (pre-CIP-1694 off-chain funding; excluded from on-chain Treasury totals).",
   "cdh.note.translation": "Archive states \"5,000 ADA per translation\" across 6/6 translations (estimated 6 × 5,000 ADA).",
-  "cdh.note.hub": "Contract amount was not published in Intersect's Cohort 4 Community Hubs table; listed for attribution completeness (pre-CIP-1694 off-chain).",
+  "cdh.note.hub": "Contract amount was not published in Intersect's Cohort 4 Community Hubs table (corresponding 2024 Hub contract values appear separately under 2024 CDH/Intersect Contracts; pre-CIP-1694 off-chain).",
   "cdh.note.signed": "Archived 2024 signed contract from Intersect's Knowledge Base (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals).",
   "cdh.note.internal": "Internal CDH → Intersect administration funding agreement; may overlap with spending itemized in 2024 Intersect Contracts (excluded from on-chain Treasury totals).",
   "cdh.note.operational": "Archived 2024 operational/staffing vendor contract from Intersect's Knowledge Base (off-chain, pre-CIP-1694; excluded from on-chain Treasury totals).",
   "cdh.note.tenThousand": "Published as \"$10,000 USD equivalent paid in ada\"; recorded in stated USD denomination.",
   "cdh.note.twoThousand": "Published as \"$2,000 USD equivalent paid in ada\"; recorded in stated USD denomination.",
   "cdh.note.declined": "Archive explicitly notes: grantee chose not to receive the payment ($0 disbursed).",
-  "cdh.note.subcontract": "2025 Intersect Delivery Assurance sub-contract (funded via CDH or Intersect's 2025 umbrella budget; excluded from on-chain Treasury totals to avoid double-counting)."
+  "cdh.note.subcontract": "2025 Intersect Delivery Assurance sub-contract (funded via CDH or Intersect's 2025 umbrella budget; excluded from on-chain Treasury totals to avoid double-counting).",
+  "cdh.note.monthlyBitergia": "Archive states \"$1,350 per month\" for Jan–Dec 2025 (annualized 12 × $1,350 = $16,200; excluded from on-chain Treasury totals).",
+  "cdh.note.japanHubTypo": "Upstream Intersect archive table literally lists 6 + 2 + 2 + 1 = 11 ADA (likely an upstream unit typo compared to other ~15K–23K ADA hub interim contracts; displayed verbatim and excluded from on-chain totals)."
 }

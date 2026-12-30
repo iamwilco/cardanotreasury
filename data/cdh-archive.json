@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T13:14:22.849Z",
+  "generatedAt": "2026-12-30T13:50:25.180Z",
   "sourceRepo": "https://github.com/IntersectMBO/Intersect-knowledge-base",
   "sourceCommitSha": "bbae87b88e33085bab5188255a108b559cd35ec2",
   "sourceUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services",
@@ -8,8 +8,8 @@
     "totalRecords": 181,
     "unpricedCount": 7,
     "totalsByCurrency": {
-      "ADA": 38439297,
-      "USD": 12627022,
+      "ADA": 38439293,
+      "USD": 12641872,
       "EUR": 1556745,
       "GBP": 3054791
     },
@@ -40,8 +40,8 @@
       },
       "2025 Intersect Sub-Contracts": {
         "count": 26,
-        "ADA": 111418,
-        "USD": 249919,
+        "ADA": 111414,
+        "USD": 264769,
         "EUR": 336000,
         "GBP": 0,
         "unpriced": 0
@@ -1237,7 +1237,7 @@
       "date": "2024",
       "sourceUrl": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/community-hubs",
       "archivePageUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-grants",
-      "disclaimer": "Contract amount was not published in Intersect's Cohort 4 Community Hubs table; listed for attribution completeness (pre-CIP-1694 off-chain)."
+      "disclaimer": "Contract amount was not published in Intersect's Cohort 4 Community Hubs table (corresponding 2024 Hub contract values appear separately under 2024 CDH/Intersect Contracts; pre-CIP-1694 off-chain)."
     },
     {
       "id": "cdh:d62b03504b",
@@ -1254,7 +1254,7 @@
       "date": "2024",
       "sourceUrl": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/community-hubs",
       "archivePageUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-grants",
-      "disclaimer": "Contract amount was not published in Intersect's Cohort 4 Community Hubs table; listed for attribution completeness (pre-CIP-1694 off-chain)."
+      "disclaimer": "Contract amount was not published in Intersect's Cohort 4 Community Hubs table (corresponding 2024 Hub contract values appear separately under 2024 CDH/Intersect Contracts; pre-CIP-1694 off-chain)."
     },
     {
       "id": "cdh:a96c0c32a6",
@@ -1271,7 +1271,7 @@
       "date": "2024",
       "sourceUrl": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/community-hubs",
       "archivePageUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-grants",
-      "disclaimer": "Contract amount was not published in Intersect's Cohort 4 Community Hubs table; listed for attribution completeness (pre-CIP-1694 off-chain)."
+      "disclaimer": "Contract amount was not published in Intersect's Cohort 4 Community Hubs table (corresponding 2024 Hub contract values appear separately under 2024 CDH/Intersect Contracts; pre-CIP-1694 off-chain)."
     },
     {
       "id": "cdh:47288ed5c8",
@@ -1288,7 +1288,7 @@
       "date": "2024",
       "sourceUrl": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/community-hubs",
       "archivePageUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-grants",
-      "disclaimer": "Contract amount was not published in Intersect's Cohort 4 Community Hubs table; listed for attribution completeness (pre-CIP-1694 off-chain)."
+      "disclaimer": "Contract amount was not published in Intersect's Cohort 4 Community Hubs table (corresponding 2024 Hub contract values appear separately under 2024 CDH/Intersect Contracts; pre-CIP-1694 off-chain)."
     },
     {
       "id": "cdh:5ca5ea62eb",
@@ -1305,7 +1305,7 @@
       "date": "2024",
       "sourceUrl": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/community-hubs",
       "archivePageUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-grants",
-      "disclaimer": "Contract amount was not published in Intersect's Cohort 4 Community Hubs table; listed for attribution completeness (pre-CIP-1694 off-chain)."
+      "disclaimer": "Contract amount was not published in Intersect's Cohort 4 Community Hubs table (corresponding 2024 Hub contract values appear separately under 2024 CDH/Intersect Contracts; pre-CIP-1694 off-chain)."
     },
     {
       "id": "cdh:19188afa17",
@@ -1322,7 +1322,7 @@
       "date": "2024",
       "sourceUrl": "https://intersect.gitbook.io/intersect-community-grants/cohort-4/community-hubs",
       "archivePageUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2024-intersect-cdh-and-grant-contracts/2024-cdh-grants",
-      "disclaimer": "Contract amount was not published in Intersect's Cohort 4 Community Hubs table; listed for attribution completeness (pre-CIP-1694 off-chain)."
+      "disclaimer": "Contract amount was not published in Intersect's Cohort 4 Community Hubs table (corresponding 2024 Hub contract values appear separately under 2024 CDH/Intersect Contracts; pre-CIP-1694 off-chain)."
     },
     {
       "id": "cdh:ded262fc63",
@@ -2995,7 +2995,7 @@
       "date": "01/04/2025 - 30/06/2025",
       "sourceUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2025-delivery-assurance-contract-updates/membership-and-community-committee-contracts/japan-community-hub-interim-contract",
       "archivePageUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2025-delivery-assurance-contract-updates/membership-and-community-committee-contracts/japan-community-hub-interim-contract",
-      "disclaimer": "2025 Intersect Delivery Assurance sub-contract (funded via CDH or Intersect's 2025 umbrella budget; excluded from on-chain Treasury totals to avoid double-counting)."
+      "disclaimer": "Upstream Intersect archive table literally lists 6 + 2 + 2 + 1 = 11 ADA (likely an upstream unit typo compared to other ~15K–23K ADA hub interim contracts; displayed verbatim and excluded from on-chain totals)."
     },
     {
       "id": "cdh:b0262a0168",
@@ -3056,14 +3056,14 @@
       "grantee": "Bitergia",
       "title": "Bitergia Analytics Subscription",
       "currency": "USD",
-      "amount": 1350,
-      "status": "Published",
+      "amount": 16200,
+      "status": "In progress",
       "milestonesDone": 0,
       "milestonesTotal": 1,
       "date": "1st January 2025 - 31st December 2025",
       "sourceUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2025-delivery-assurance-contract-updates/open-source-committee/bitergia-analytics-subscription",
       "archivePageUrl": "https://docs.intersectmbo.org/intersect-knowledge-base/archive/cardano-budget-archive/intersect-operational-services/2025-delivery-assurance-contract-updates/open-source-committee/bitergia-analytics-subscription",
-      "disclaimer": "2025 Intersect Delivery Assurance sub-contract (funded via CDH or Intersect's 2025 umbrella budget; excluded from on-chain Treasury totals to avoid double-counting)."
+      "disclaimer": "Archive states \"$1,350 per month\" for Jan–Dec 2025 (annualized 12 × $1,350 = $16,200; excluded from on-chain Treasury totals)."
     },
     {
       "id": "cdh:13614e5799",
@@ -3073,7 +3073,7 @@
       "grantee": "Aleksei Seregin",
       "title": "Developer Advocate",
       "currency": "ADA",
-      "amount": 5001,
+      "amount": 5000,
       "status": "Completed",
       "milestonesDone": 3,
       "milestonesTotal": 3,
@@ -3090,7 +3090,7 @@
       "grantee": "Bernard Sibanda",
       "title": "Developer Advocate",
       "currency": "ADA",
-      "amount": 5001,
+      "amount": 5000,
       "status": "Completed",
       "milestonesDone": 3,
       "milestonesTotal": 3,
@@ -3107,7 +3107,7 @@
       "grantee": "Suganya Raju",
       "title": "Developer Advocate",
       "currency": "ADA",
-      "amount": 5001,
+      "amount": 5000,
       "status": "Completed",
       "milestonesDone": 3,
       "milestonesTotal": 3,
@@ -3124,7 +3124,7 @@
       "grantee": "Udai Solanki",
       "title": "Developer Advocate",
       "currency": "ADA",
-      "amount": 5001,
+      "amount": 5000,
       "status": "Completed",
       "milestonesDone": 3,
       "milestonesTotal": 3,

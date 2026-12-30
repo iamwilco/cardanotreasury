@@ -13,7 +13,6 @@
   "site.footerMethodology": "Cùng nguồn dữ liệu công khai và phương pháp áp dụng cho mọi tổ chức và cá nhân",
   "site.footerCorrections": "Đề xuất chỉnh sửa qua GitHub PR",
   "site.lookupNote": "lookup.json cung cấp chỉ mục công khai gọn nhẹ cho các nền tảng quản trị và ví.",
-
   "nav.overview": "Tổng quan",
   "nav.entities": "Tổ chức nhận tài trợ",
   "nav.people": "Cá nhân",
@@ -33,11 +32,9 @@
   "nav.collapseNav": "Thu gọn điều hướng",
   "nav.lightTheme": "Chuyển sang giao diện sáng",
   "nav.darkTheme": "Chuyển sang giao diện tối",
-
   "rail.cip1694": "CIP-1694",
   "rail.intersect": "Hợp đồng Intersect",
   "rail.catalyst": "Catalyst",
-
   "search.short": "Tên, địa chỉ hoặc mã",
   "search.placeholder": "Tìm tên, đề xuất, địa chỉ hoặc mã hợp đồng",
   "search.close": "Đóng tìm kiếm",
@@ -54,7 +51,6 @@
   "search.matchMany": "{count} kết quả",
   "search.suggested": "Mục gợi ý",
   "search.entityProposals": "{count} đề xuất",
-
   "status.Completed": "Hoàn thành",
   "status.Cancelled": "Đã hủy",
   "status.ClosedPartial": "Đã đóng (một phần/hủy)",
@@ -68,11 +64,9 @@
   "status.Onboarding": "Đang khởi tạo",
   "status.Pending": "Đang chờ",
   "status.stalledBadge": "Chậm trễ · {months}t",
-
   "role.lead": "Trưởng nhóm / cá nhân",
   "role.co": "Đồng đề xuất",
   "role.shared": "Đồng sở hữu",
-
   "action.about": "Về {topic}",
   "action.copyWithSource": "Sao chép kèm nguồn",
   "action.copyBalance": "Sao chép số dư kèm nguồn",
@@ -97,7 +91,6 @@
   "action.languageError": "Không thể tải ngôn ngữ này. Vui lòng thử lại.",
   "action.tryAgain": "Thử lại",
   "action.findAddress": "Tìm đề xuất cho địa chỉ này",
-
   "overview.takeaway": "Trong {quarter}, quý gần nhất có rút vốn, Cardano đã phê duyệt {amount} qua {count} hành động.",
   "overview.balance": "Số dư ngân khố",
   "overview.usdUnavailable": "Không có giá USD",
@@ -127,7 +120,6 @@
   "overview.railFunds29Awarded": "trên {awarded} được duyệt",
   "overview.actionOne": "hành động",
   "overview.actionMany": "hành động",
-
   "chart.history": "Số dư ngân khố · 1 năm",
   "chart.monthly": "Giải ngân on-chain hàng tháng",
   "chart.ariaSlider": "{title} · Phím mũi tên để xem, Enter để sao chép",
@@ -136,18 +128,15 @@
   "chart.monthlyNote": "Các khoản thanh toán theo cột mốc từ hợp đồng ngân khố Intersect.",
   "chart.change1y": "Thay đổi 1 năm {amount}",
   "chart.noHistory": "Không có dữ liệu lịch sử.",
-
   "changelog.unavailable": "Không thể tải nhật ký phiên bản.",
   "changelog.checkSource": "Xem tệp nguồn",
   "changelog.takeaway": "Phiên bản {version} được phát hành vào ngày {date}.",
   "changelog.source": "Nguồn",
-
   "summary.entities": "{entities} tổ chức được liên kết với {mapped} đề xuất, còn {unmapped} đề xuất chưa gắn tổ chức.",
   "summary.people": "Trong số {people} cá nhân được lập chỉ mục, có {multiple} người xuất hiện ở nhiều hơn một đề xuất.",
   "summary.proposals": "Sổ cái bao gồm {total} bản ghi: {enacted} phê duyệt, {contracts} hợp đồng và {catalyst} dự án Catalyst.",
   "summary.contracts": "Các nhà cung cấp đã rút {pct} tổng số ADA cam kết trên {contracts} hợp đồng Intersect.",
   "summary.catalyst": "Qua {funds} vòng, có {completed} dự án hoàn thành, {cancelled} đã hủy và {active} đang hoạt động (gồm {stalled} dự án chậm trễ).",
-
   "hint.entities": "Khoản đồng sở hữu hiển thị toàn bộ mức phê duyệt. Thanh toán Intersect dùng vốn CIP-1694. Cột Catalyst hiển thị ngân sách được duyệt. Để thêm hoặc sửa ánh xạ, hãy gửi PR tới {link}.",
   "hint.people": "Vai trò theo thứ tự tác giả. Mỗi khoản ngân sách tính cho cả nhóm, không phản ánh thu nhập cá nhân.",
   "hint.proposals": "CIP-1694 phê duyệt rút vốn; Intersect chi trả nhà cung cấp từ nguồn đó. Hãy tách riêng từng giai đoạn.",
@@ -157,7 +146,6 @@
   "hint.catalystPoa": "{signoffs} xác nhận PoA đã lập chỉ mục · {reports} báo cáo tổng kết. Đang hoạt động bao gồm các dự án không có cập nhật ít nhất sáu tháng.",
   "hint.activeVotes": "Đang bỏ phiếu. Dấu gạch ngang nghĩa là không yêu cầu ADA hoặc chưa có dữ liệu. Không tính vào tổng vốn đã cấp.",
   "hint.expiredVotes": "Kết quả bỏ phiếu cuối cùng cho các lệnh rút hết hạn hoặc bị loại. Không tính vào tổng vốn đã cấp.",
-
   "filter.all": "Tất cả",
   "filter.catalyst": "Catalyst",
   "filter.authors": "Tác giả CIP-108",
@@ -183,7 +171,6 @@
   "filter.recordOne": "{count} bản ghi",
   "filter.recordMany": "{count} bản ghi",
   "filter.empty": "Không có bản ghi phù hợp.",
-
   "col.entity": "Tổ chức",
   "col.directCip": "CIP-1694 trực tiếp",
   "col.sharedCip": "CIP-1694 đồng sở hữu",
@@ -229,7 +216,6 @@
   "col.adaDistributed": "ADA đã phân bổ",
   "col.usdAwarded": "USD được duyệt",
   "col.usdDistributed": "USD đã phân bổ",
-
   "delivery.counts": "{done} xong / {cancelled} hủy",
   "delivery.title": "Tiến độ Catalyst",
   "delivery.completionRate": "Tỷ lệ hoàn thành",
@@ -237,7 +223,6 @@
   "delivery.stalledOfWhich": "Trong đó chậm trễ (≥6t)",
   "delivery.closeoutReports": "Báo cáo tổng kết",
   "vote.drepThresholdCcNo": "DRep ≥67% · CC Không",
-
   "proof.cardanoscan": "Cardanoscan",
   "proof.sundae": "Sundae",
   "proof.milestones": "Cột mốc",
@@ -251,7 +236,6 @@
   "proof.website": "Trang web",
   "proof.mappingEvidence": "Bằng chứng ánh xạ",
   "proof.inspectDeFi": "Xem TVL & thị trường trên cardanodefi.io",
-
   "drawer.linkedEntities": "Tổ chức liên quan",
   "drawer.linkedPeople": "Cá nhân liên quan",
   "drawer.proposalOne": "{count} đề xuất",
@@ -302,13 +286,11 @@
   "drawer.noteTeam": "Vai trò theo thứ tự nguồn dữ liệu. Tổng nhóm không khẳng định khoản chi cho từng cá nhân.",
   "drawer.unavailableTitle": "Bản ghi không khả dụng",
   "drawer.unavailableBody": "ID này không có trong bản chụp hiện tại.",
-
   "sheet.publicDatasets": "Bộ dữ liệu công khai",
   "sheet.sources": "Nguồn",
   "sheet.snapshotMeta": "{stamp} · Kỷ nguyên {era} · Khối {block}",
   "sheet.errorTitle": "Bản chụp không khả dụng",
   "sheet.errorBody": "Cả hai tệp dữ liệu phải tải thành công và có cùng mốc thời gian.",
-
   "def.snapshot.title": "Nguồn dữ liệu",
   "def.snapshot.body": "Bản chụp kết nối các hồ sơ công khai theo ID đề xuất, tác giả và nhà cung cấp. Hệ thống tự động đối soát từng khoản chi tiết trước khi xuất bản.",
   "def.ncl.title": "Giới hạn Biến động Ròng (NCL)",
@@ -339,7 +321,6 @@
   "def.people.body": "Tác giả hoặc người nộp đầu tiên được tính là trưởng nhóm/cá nhân, những người sau là đồng đề xuất. Số tiền tính cho cả dự án, không phải thu nhập cá nhân.",
   "def.proposals.title": "Trình khám phá đề xuất",
   "def.proposals.body": "Bao gồm lệnh rút đã ban hành, hợp đồng nhà cung cấp và dự án Catalyst. So sánh riêng từng giai đoạn. Thẻ CIP-1694 cũng hiển thị các hành động đang bỏ phiếu và đã hết hạn.",
-
   "card.period": "Giai đoạn",
   "card.deliveryResolved": "Tiến độ Catalyst · dự án đã kết thúc",
   "card.proposalCoverage": "Phạm vi đề xuất",
@@ -364,7 +345,6 @@
   "card.noteExcluded": "Không tính vào lệnh rút đã ban hành và tổng vốn cấp.",
   "card.noteAuthSeparate": "Phê duyệt và chi tiêu thực tế là hai giai đoạn tách biệt.",
   "card.noteWholeProject": "Số liệu tính cho toàn bộ dự án.",
-
   "nav.index": "Mục lục sổ cái",
   "nav.navigation": "Điều hướng sổ cái",
   "nav.mobile": "Điều hướng di động",
@@ -392,7 +372,6 @@
   "changelog.Accuracy": "Độ chính xác",
   "changelog.Launch": "Ra mắt",
   "changelog.UI": "Giao diện",
-
   "nav.cdh": "Kho lưu trữ CDH / Intersect",
   "cdh.section": "Hồ sơ Intersect / CDH (ngoài chuỗi / hợp đồng phụ)",
   "cdh.takeaway": "Kho lưu trữ có {count} hồ sơ ngoài chuỗi giai đoạn 2024–2025, trong đó {unpriced} hồ sơ không công bố số tiền.",
@@ -429,12 +408,14 @@
   "cdh.note.overview": "Hồ sơ ngoài chuỗi do Intersect MBO công bố. Cardano Development Holdings và Intersect cấp vốn cho các khoản tài trợ và hợp đồng CDH năm 2024 trước khi có hoạt động rút ngân quỹ trên chuỗi theo CIP-1694. Các hợp đồng phụ Delivery Assurance năm 2025 được chi từ ngân sách chung năm 2025 đã được duyệt của CDH hoặc Intersect. Để tránh tính trùng, các khoản này không tính vào tổng ngân quỹ trên chuỗi. ADA, USD, EUR và GBP được tính riêng.",
   "cdh.note.grant": "Tài trợ CDH năm 2024 do Intersect quản lý. Vốn ngoài chuỗi trước CIP-1694, không tính vào tổng ngân quỹ trên chuỗi.",
   "cdh.note.translation": "Hồ sơ ghi “5,000 ADA per translation” cho 6/6 bản dịch, ước tính 6 × 5,000 ADA.",
-  "cdh.note.hub": "Bảng Community Hubs đợt 4 của Intersect không công bố giá trị hợp đồng. Hồ sơ này ghi nhận bên liên quan đến vốn ngoài chuỗi trước CIP-1694.",
+  "cdh.note.hub": "Bảng Community Hubs đợt 4 của Intersect không công bố giá trị hợp đồng (các giá trị hợp đồng Hub 2024 tương ứng được liệt kê riêng trong Hợp đồng CDH/Intersect 2024; vốn ngoài chuỗi trước CIP-1694).",
   "cdh.note.signed": "Hợp đồng ký năm 2024 theo kho kiến thức của Intersect. Vốn ngoài chuỗi trước CIP-1694, không tính vào tổng ngân quỹ trên chuỗi.",
   "cdh.note.internal": "Thỏa thuận nội bộ cấp kinh phí quản lý từ CDH cho Intersect. Có thể trùng với chi phí trong các hợp đồng Intersect năm 2024. Không tính vào tổng trên chuỗi.",
   "cdh.note.operational": "Hợp đồng dịch vụ vận hành hoặc nhân sự năm 2024 theo kho kiến thức của Intersect. Vốn ngoài chuỗi trước CIP-1694, không tính vào tổng trên chuỗi.",
   "cdh.note.tenThousand": "Nguồn ghi “$10,000 USD equivalent paid in ada”. Số tiền được ghi bằng USD theo đơn vị công bố.",
   "cdh.note.twoThousand": "Nguồn ghi “$2,000 USD equivalent paid in ada”. Số tiền được ghi bằng USD theo đơn vị công bố.",
   "cdh.note.declined": "Hồ sơ xác nhận bên nhận đã từ chối khoản thanh toán. Số tiền giải ngân là $0.",
-  "cdh.note.subcontract": "Hợp đồng phụ Delivery Assurance của Intersect năm 2025 do ngân sách chung năm 2025 của CDH hoặc Intersect chi trả. Không tính vào tổng trên chuỗi để tránh tính trùng."
+  "cdh.note.subcontract": "Hợp đồng phụ Delivery Assurance của Intersect năm 2025 do ngân sách chung năm 2025 của CDH hoặc Intersect chi trả. Không tính vào tổng trên chuỗi để tránh tính trùng.",
+  "cdh.note.monthlyBitergia": "Hồ sơ lưu trữ ghi \"$1,350 mỗi tháng\" cho giai đoạn Thg 1–Thg 12/2025 (quy đổi cả năm 12 × $1,350 = $16,200; không tính vào tổng Ngân khố trên chuỗi).",
+  "cdh.note.japanHubTypo": "Bảng gốc của Intersect ghi nguyên văn 6 + 2 + 2 + 1 = 11 ADA (nhiều khả năng là lỗi đơn vị ở nguồn gốc so với các hợp đồng tạm thời ~15K–23K ADA khác; hiển thị nguyên văn và loại khỏi tổng trên chuỗi)."
 }

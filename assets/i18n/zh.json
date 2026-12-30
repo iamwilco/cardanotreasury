@@ -13,7 +13,6 @@
   "site.footerMethodology": "对所有机构和个人适用相同的公开数据源与统计方法",
   "site.footerCorrections": "通过 GitHub PR 提交修正",
   "site.lookupNote": "lookup.json 为治理平台和钱包提供轻量级公开嵌入索引。",
-
   "nav.overview": "概览",
   "nav.entities": "受资助机构",
   "nav.people": "相关人员",
@@ -33,11 +32,9 @@
   "nav.collapseNav": "收起导航",
   "nav.lightTheme": "切换浅色主题",
   "nav.darkTheme": "切换深色主题",
-
   "rail.cip1694": "CIP-1694",
   "rail.intersect": "Intersect 合约",
   "rail.catalyst": "Catalyst",
-
   "search.short": "名称、地址或代码",
   "search.placeholder": "搜索名称、提案、地址或合约代码",
   "search.close": "关闭搜索",
@@ -54,7 +51,6 @@
   "search.matchMany": "{count} 条匹配",
   "search.suggested": "推荐记录",
   "search.entityProposals": "{count} 项提案",
-
   "status.Completed": "已完成",
   "status.Cancelled": "已取消",
   "status.ClosedPartial": "已关闭（部分/取消）",
@@ -68,11 +64,9 @@
   "status.Onboarding": "接入中",
   "status.Pending": "待处理",
   "status.stalledBadge": "停滞 · {months}个月",
-
   "role.lead": "负责人 / 独立",
   "role.co": "联合提案人",
   "role.shared": "联合",
-
   "action.about": "关于{topic}",
   "action.copyWithSource": "附来源复制",
   "action.copyBalance": "附来源复制余额",
@@ -97,7 +91,6 @@
   "action.languageError": "无法加载该语言，请重试。",
   "action.tryAgain": "重试",
   "action.findAddress": "查找该地址关联的提案",
-
   "overview.takeaway": "在最近发生提款的季度 {quarter}，Cardano 通过 {count} 项治理行动共授权 {amount}。",
   "overview.balance": "国库余额",
   "overview.usdUnavailable": "USD 价格暂不可用",
@@ -127,7 +120,6 @@
   "overview.railFunds29Awarded": "获批总额 {awarded}",
   "overview.actionOne": "项行动",
   "overview.actionMany": "项行动",
-
   "chart.history": "国库余额 · 近一年",
   "chart.monthly": "月度链上拨付额",
   "chart.ariaSlider": "{title} · 方向键查看，回车键复制",
@@ -136,18 +128,15 @@
   "chart.monthlyNote": "来自 Intersect 国库合约的里程碑拨付记录。",
   "chart.change1y": "近一年变化 {amount}",
   "chart.noHistory": "暂无历史数据。",
-
   "changelog.unavailable": "版本更新记录暂不可用。",
   "changelog.checkSource": "查看源文件",
   "changelog.takeaway": "版本 {version} 发布于 {date}。",
   "changelog.source": "源文件",
-
   "summary.entities": "已有 {entities} 个机构关联至 {mapped} 项提案，另有 {unmapped} 项尚未匹配机构。",
   "summary.people": "在已索引的 {people} 位人员中，有 {multiple} 位出现在多项提案中。",
   "summary.proposals": "账本共收录 {total} 条记录，包含 {enacted} 项生效授权、{contracts} 份合约及 {catalyst} 个 Catalyst 项目。",
   "summary.contracts": "在 {contracts} 份 Intersect 合约中，承建方已提取承诺 ADA 的 {pct}。",
   "summary.catalyst": "跨 {funds} 期基金中，已完成 {completed} 项、已取消 {cancelled} 项、进行中 {active} 项（含 {stalled} 项停滞）。",
-
   "hint.entities": "联合授权显示完整行动金额。Intersect 付款来源于 CIP-1694 资金。Catalyst 列显示获批预算。如需新增或更正映射，请向 {link} 提交 PR。",
   "hint.people": "角色按提案作者顺序划分。金额为整个团队项目预算，不代表个人收入或分成。",
   "hint.proposals": "已生效 CIP-1694 为提款授权，Intersect 从该笔资金向承建方付款，请将各阶段分开统计。",
@@ -157,7 +146,6 @@
   "hint.catalystPoa": "已索引 {signoffs} 条 PoA 验收记录 · {reports} 份结项报告。进行中包含至少六个月无更新的停滞项目。",
   "hint.activeVotes": "投票进行中。短横线表示无 ADA 申请或数据不可用。此类行动不计入任何获批总额。",
   "hint.expiredVotes": "已过期或已否决提款的最终投票结果。此类行动不计入任何获批总额。",
-
   "filter.all": "全部",
   "filter.catalyst": "Catalyst",
   "filter.authors": "CIP-108 作者",
@@ -183,7 +171,6 @@
   "filter.recordOne": "{count} 条记录",
   "filter.recordMany": "{count} 条记录",
   "filter.empty": "没有匹配的记录。",
-
   "col.entity": "机构",
   "col.directCip": "CIP-1694 单独",
   "col.sharedCip": "CIP-1694 联合",
@@ -229,7 +216,6 @@
   "col.adaDistributed": "ADA 已发放",
   "col.usdAwarded": "USD 获批",
   "col.usdDistributed": "USD 已发放",
-
   "delivery.counts": "完成 {done} / 取消 {cancelled}",
   "delivery.title": "Catalyst 交付记录",
   "delivery.completionRate": "完成率",
@@ -237,7 +223,6 @@
   "delivery.stalledOfWhich": "其中停滞 (≥6月)",
   "delivery.closeoutReports": "结项报告",
   "vote.drepThresholdCcNo": "DRep ≥67% · CC 反对",
-
   "proof.cardanoscan": "Cardanoscan",
   "proof.sundae": "Sundae",
   "proof.milestones": "里程碑",
@@ -251,7 +236,6 @@
   "proof.website": "官网",
   "proof.mappingEvidence": "映射依据",
   "proof.inspectDeFi": "在 cardanodefi.io 查看实时 TVL 与市场",
-
   "drawer.linkedEntities": "关联机构",
   "drawer.linkedPeople": "关联人员",
   "drawer.proposalOne": "{count} 项提案",
@@ -302,13 +286,11 @@
   "drawer.noteTeam": "角色按原始记录顺序排列，团队总额不代表个人收入。",
   "drawer.unavailableTitle": "记录不可用",
   "drawer.unavailableBody": "当前快照中不存在该 ID。",
-
   "sheet.publicDatasets": "公开数据集",
   "sheet.sources": "数据来源",
   "sheet.snapshotMeta": "{stamp} · {era} 时代 · 区块 {block}",
   "sheet.errorTitle": "快照暂不可用",
   "sheet.errorBody": "两个数据文件必须同时加载并保持时间戳一致。",
-
   "def.snapshot.title": "数据来源",
   "def.snapshot.body": "本快照按提案、作者及承建方 ID 关联公开记录。数据流水线在发布前会逐项核对金额总和。各上游数据源更新周期可能不同。",
   "def.ncl.title": "净变动上限 (NCL)",
@@ -339,7 +321,6 @@
   "def.people.body": "首位署名作者或提交者记为负责人/独立提案人，其余记为联合提案人。金额涵盖整个项目，不代表个人收入。",
   "def.proposals.title": "提案浏览器",
   "def.proposals.body": "涵盖已生效提款、承建方合约与 Catalyst 资助。请将各阶段分开比较。CIP-1694 标签页同时收录投票中及已过期/否决行动，但不计入资助总额。",
-
   "card.period": "周期",
   "card.deliveryResolved": "Catalyst 交付 · 已结项资助",
   "card.proposalCoverage": "提案覆盖",
@@ -364,7 +345,6 @@
   "card.noteExcluded": "不计入已生效提款及资助总额。",
   "card.noteAuthSeparate": "授权与最终支出属于不同阶段。",
   "card.noteWholeProject": "金额覆盖整个项目。",
-
   "nav.index": "账本索引",
   "nav.navigation": "账本导航",
   "nav.mobile": "移动端导航",
@@ -392,7 +372,6 @@
   "changelog.Accuracy": "准确性",
   "changelog.Launch": "发布",
   "changelog.UI": "界面",
-
   "nav.cdh": "CDH / Intersect 档案",
   "cdh.section": "Intersect / CDH 档案（链下资助与分包合同）",
   "cdh.takeaway": "2024–2025 年共有 {count} 条链下记录，其中 {unpriced} 条未公布金额。",
@@ -429,12 +408,14 @@
   "cdh.note.overview": "链下档案由 Intersect MBO 发布。2024 年 CDH 资助与合同由 Cardano Development Holdings 和 Intersect 在 CIP-1694 链上国库提款实施前提供资金。2025 年 Delivery Assurance 分包款项来自 CDH 或 Intersect 已获批的 2025 年度总预算。为防止重复计算，这些金额不计入链上国库总额。ADA、USD、EUR 和 GBP 分别统计。",
   "cdh.note.grant": "由 Intersect 管理的 2024 年 CDH 资助，属于 CIP-1694 之前的链下资金，不计入链上国库总额。",
   "cdh.note.translation": "档案注明“5,000 ADA per translation”，共完成 6/6 项翻译，估算金额为 6 × 5,000 ADA。",
-  "cdh.note.hub": "Intersect 第 4 批 Community Hubs 表格未公布合同金额。此处列出是为了完整记录 CIP-1694 之前的链下资助归属。",
+  "cdh.note.hub": "Intersect 第 4 批 Community Hubs 表格未公布合同金额（对应的 2024 年社区中心合同金额另列于 2024 CDH/Intersect 合同中；属 CIP-1694 之前的链下资助）。",
   "cdh.note.signed": "来自 Intersect 知识库的 2024 年已签合同。属于 CIP-1694 之前的链下资金，不计入链上国库总额。",
   "cdh.note.internal": "CDH 向 Intersect 提供行政经费的内部协议，可能与 2024 年 Intersect 合同列明的支出重叠，不计入链上国库总额。",
   "cdh.note.operational": "来自 Intersect 知识库的 2024 年运营或人员服务合同。属于 CIP-1694 之前的链下资金，不计入链上国库总额。",
   "cdh.note.tenThousand": "原文为“$10,000 USD equivalent paid in ada”。按公布的计价币种 USD 记录。",
   "cdh.note.twoThousand": "原文为“$2,000 USD equivalent paid in ada”。按公布的计价币种 USD 记录。",
   "cdh.note.declined": "档案明确指出受资助方选择拒绝收款，实际支付 $0。",
-  "cdh.note.subcontract": "2025 年 Intersect Delivery Assurance 分包合同，资金来自 CDH 或 Intersect 的 2025 年度总预算。为避免重复计算，不计入链上国库总额。"
+  "cdh.note.subcontract": "2025 年 Intersect Delivery Assurance 分包合同，资金来自 CDH 或 Intersect 的 2025 年度总预算。为避免重复计算，不计入链上国库总额。",
+  "cdh.note.monthlyBitergia": "档案标注 2025 年 1 月至 12 月为“每月 $1,350”（按年折算 12 × $1,350 = $16,200；不计入链上国库总额）。",
+  "cdh.note.japanHubTypo": "Intersect 原始档案表格字面记录为 6 + 2 + 2 + 1 = 11 ADA（相较其他约 1.5 万至 2.3 万 ADA 的临时合同，极可能为原始档案单位笔误；按原文显示且不计入链上总额）。"
 }

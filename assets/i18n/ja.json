@@ -13,7 +13,6 @@
   "site.footerMethodology": "すべての団体・個人に同一の公開データソースと手法を適用",
   "site.footerCorrections": "修正は GitHub PR にて受付",
   "site.lookupNote": "lookup.json はガバナンスプラットフォームやウォレット向けの軽量な公開埋め込みインデックスです。",
-
   "nav.overview": "概要",
   "nav.entities": "助成対象団体",
   "nav.people": "関係者",
@@ -33,11 +32,9 @@
   "nav.collapseNav": "ナビゲーションを折りたたむ",
   "nav.lightTheme": "ライトテーマに切替",
   "nav.darkTheme": "ダークテーマに切替",
-
   "rail.cip1694": "CIP-1694",
   "rail.intersect": "Intersect 契約",
   "rail.catalyst": "Catalyst",
-
   "search.short": "名称・提案・アドレス・コード",
   "search.placeholder": "名称・提案・アドレス・コードで検索",
   "search.close": "検索を閉じる",
@@ -54,7 +51,6 @@
   "search.matchMany": "{count} 件一致",
   "search.suggested": "おすすめの項目",
   "search.entityProposals": "{count} 件の提案",
-
   "status.Completed": "完了",
   "status.Cancelled": "中止",
   "status.ClosedPartial": "終了（一部・中止）",
@@ -68,11 +64,9 @@
   "status.Onboarding": "オンボーディング",
   "status.Pending": "保留中",
   "status.stalledBadge": "停滞 · {months}か月",
-
   "role.lead": "代表 / 単独",
   "role.co": "共同提案者",
   "role.shared": "共同",
-
   "action.about": "{topic}について",
   "action.copyWithSource": "出典付きでコピー",
   "action.copyBalance": "残高を出典付きでコピー",
@@ -97,7 +91,6 @@
   "action.languageError": "言語ファイルを読み込めませんでした。もう一度お試しください。",
   "action.tryAgain": "再試行",
   "action.findAddress": "このアドレスの提案を検索",
-
   "overview.takeaway": "直近の引き出し四半期である {quarter} に、Cardano は {count} 件のアクションで合計 {amount} を承認しました。",
   "overview.balance": "トレジャリー残高",
   "overview.usdUnavailable": "USD 価格取得不可",
@@ -127,7 +120,6 @@
   "overview.railFunds29Awarded": "採択総額 {awarded} 中",
   "overview.actionOne": "件",
   "overview.actionMany": "件",
-
   "chart.history": "トレジャリー残高 · 1年間",
   "chart.monthly": "月別のオンチェーン支払額",
   "chart.ariaSlider": "{title} · 矢印キーで選択、Enter でコピー",
@@ -136,18 +128,15 @@
   "chart.monthlyNote": "Intersect トレジャリー契約からのマイルストーン支払実績です。",
   "chart.change1y": "1年間の変化 {amount}",
   "chart.noHistory": "履歴データがありません。",
-
   "changelog.unavailable": "更新履歴を取得できません。",
   "changelog.checkSource": "ソースを確認",
   "changelog.takeaway": "バージョン {version} は {date} に公開されました。",
   "changelog.source": "ソース",
-
   "summary.entities": "{entities} 団体が {mapped} 件の提案に紐付けられており、未紐付けは {unmapped} 件です。",
   "summary.people": "登録された {people} 名のうち、{multiple} 名が複数の提案に記載されています。",
   "summary.proposals": "成立済アクション {enacted} 件、契約 {contracts} 件、Catalyst {catalyst} 件の計 {total} 件を収録しています。",
   "summary.contracts": "Intersect の {contracts} 契約について、契約額の {pct} がベンダーに引き出されています。",
   "summary.catalyst": "全 {funds} ファンド中、完了 {completed} 件、中止 {cancelled} 件、進行中 {active} 件（うち停滞 {stalled} 件）です。",
-
   "hint.entities": "共同承認額はアクション全額を表示しています。Intersect の支払原資は CIP-1694 です。Catalyst 列は採択予算額です。紐付けの追加・修正は {link} へ PR をお送りください。",
   "hint.people": "役割は記載順に基づきます。各金額はチーム全体の予算であり、個人の受取額を示すものではありません。",
   "hint.proposals": "成立済 CIP-1694 は引き出し承認、Intersect はその原資からの契約支払です。各段階を分けて集計してください。",
@@ -157,7 +146,6 @@
   "hint.catalystPoa": "PoA 承認記録 {signoffs} 件を収録 · 完了報告書 {reports} 件。進行中には6か月以上動きのない停滞案件を含みます。",
   "hint.activeVotes": "投票が進行中です。ハイフンは ADA 要求なしまたはデータ未取得を示します。これらは成立総額から除外されます。",
   "hint.expiredVotes": "期限切れ・却下となった引き出しアクションの最終投票結果です。これらは成立総額から除外されます。",
-
   "filter.all": "すべて",
   "filter.catalyst": "Catalyst",
   "filter.authors": "CIP-108 著者",
@@ -183,7 +171,6 @@
   "filter.recordOne": "{count} 件",
   "filter.recordMany": "{count} 件",
   "filter.empty": "一致する項目がありません。",
-
   "col.entity": "団体",
   "col.directCip": "CIP-1694 単独",
   "col.sharedCip": "CIP-1694 共同",
@@ -229,7 +216,6 @@
   "col.adaDistributed": "ADA 配布済",
   "col.usdAwarded": "USD 採択額",
   "col.usdDistributed": "USD 配布済",
-
   "delivery.counts": "完了 {done} / 中止 {cancelled}",
   "delivery.title": "Catalyst 達成実績",
   "delivery.completionRate": "完了率",
@@ -237,7 +223,6 @@
   "delivery.stalledOfWhich": "うち停滞 (6か月以上)",
   "delivery.closeoutReports": "完了報告書",
   "vote.drepThresholdCcNo": "DRep ≥67% · CC 反対",
-
   "proof.cardanoscan": "Cardanoscan",
   "proof.sundae": "Sundae",
   "proof.milestones": "マイルストーン",
@@ -251,7 +236,6 @@
   "proof.website": "公式サイト",
   "proof.mappingEvidence": "紐付け根拠",
   "proof.inspectDeFi": "cardanodefi.io で TVL・市場データを確認",
-
   "drawer.linkedEntities": "関連団体",
   "drawer.linkedPeople": "関連する人物",
   "drawer.proposalOne": "{count} 件の提案",
@@ -302,13 +286,11 @@
   "drawer.noteTeam": "役割は出典の記載順に従います。チーム総額は個人の受取額を示すものではありません。",
   "drawer.unavailableTitle": "項目が見つかりません",
   "drawer.unavailableBody": "この ID は現在のスナップショットに存在しません。",
-
   "sheet.publicDatasets": "公開データセット",
   "sheet.sources": "出典",
   "sheet.snapshotMeta": "{stamp} · {era} 期 · ブロック {block}",
   "sheet.errorTitle": "スナップショットを読み込めません",
   "sheet.errorBody": "両方のデータファイルが同一タイムスタンプで読み込まれる必要があります。",
-
   "def.snapshot.title": "データソース",
   "def.snapshot.body": "提案 ID、著者 ID、ベンダー ID に基づき公開記録を突合しています。公開前にすべての明細合計の整合性を自動検証しています。各データ提供元の更新頻度は異なります。",
   "def.ncl.title": "純変動上限 (NCL)",
@@ -339,7 +321,6 @@
   "def.people.body": "先頭記載の著者・提案者を代表/単独、その他を共同提案者として分類します。金額はプロジェクト全体額であり個人収入ではありません。",
   "def.proposals.title": "提案エクスプローラー",
   "def.proposals.body": "成立済引き出し、ベンダー契約、Catalyst 採択案件を収録しています。Intersect 契約は CIP-1694 承認資金を使用するため別々に比較してください。CIP-1694 タブでは審議中および期限切れ・却下案件も閲覧できます。",
-
   "card.period": "期間",
   "card.deliveryResolved": "Catalyst 達成率 · 確定案件",
   "card.proposalCoverage": "収録提案数",
@@ -364,7 +345,6 @@
   "card.noteExcluded": "成立済引き出しおよび資金総額から除外されます。",
   "card.noteAuthSeparate": "承認と最終支出は別段階です。",
   "card.noteWholeProject": "数値はプロジェクト全体の金額です。",
-
   "nav.index": "台帳の索引",
   "nav.navigation": "台帳のナビゲーション",
   "nav.mobile": "モバイルナビゲーション",
@@ -392,7 +372,6 @@
   "changelog.Accuracy": "精度",
   "changelog.Launch": "公開",
   "changelog.UI": "画面",
-
   "nav.cdh": "CDH / Intersect アーカイブ",
   "cdh.section": "Intersect / CDH アーカイブ（オフチェーン・再委託）",
   "cdh.takeaway": "2024～2025 年のオフチェーン記録 {count} 件のうち、{unpriced} 件は金額が非公開です。",
@@ -429,12 +408,14 @@
   "cdh.note.overview": "Intersect MBO が公開したオフチェーン記録です。2024 年の CDH 助成金と契約は、CIP-1694 に基づくオンチェーンのトレジャー引き出しが始まる前に Cardano Development Holdings / Intersect が資金を提供しました。2025 年の Delivery Assurance 再委託には CDH または Intersect の承認済みの 2025 年度包括予算が使われました。二重計上を防ぐため、これらの金額はオンチェーンのトレジャー合計から除外し、ADA、USD、EUR、GBP を通貨別に集計します。",
   "cdh.note.grant": "Intersect が管理した 2024 年の CDH 助成金です。CIP-1694 以前のオフチェーン資金で、オンチェーンのトレジャー合計から除外しています。",
   "cdh.note.translation": "原文に「5,000 ADA per translation」とあり、翻訳 6 件中 6 件が完了したため、6 × 5,000 ADA と推計しました。",
-  "cdh.note.hub": "Intersect の第 4 期 Community Hubs 一覧では契約額が非公開です。関係者の記録のために掲載しています（CIP-1694 以前のオフチェーン資金）。",
+  "cdh.note.hub": "Intersect の第 4 期 Community Hubs 一覧では契約額が非公開です（対応する 2024 年のハブ契約額は 2024 CDH/Intersect 契約に別途掲載されています。CIP-1694 以前のオフチェーン資金）。",
   "cdh.note.signed": "Intersect のナレッジベースに掲載された 2024 年の締結済み契約です。CIP-1694 以前のオフチェーン資金で、オンチェーンのトレジャー合計から除外しています。",
   "cdh.note.internal": "CDH → Intersect の運営資金に関する内部契約です。2024 年の Intersect 契約の支出と重複する可能性があり、オンチェーンのトレジャー合計から除外しています。",
   "cdh.note.operational": "Intersect のナレッジベースに掲載された 2024 年の運営・人員に関する業務委託です。CIP-1694 以前のオフチェーン資金で、オンチェーンのトレジャー合計から除外しています。",
   "cdh.note.tenThousand": "原文は「$10,000 USD equivalent paid in ada」です。記載に従い USD で記録しています。",
   "cdh.note.twoThousand": "原文は「$2,000 USD equivalent paid in ada」です。記載に従い USD で記録しています。",
   "cdh.note.declined": "受給者が支払いを辞退したと明記されています。支払額は $0 です。",
-  "cdh.note.subcontract": "2025 年の Intersect Delivery Assurance 再委託です。CDH または Intersect の 2025 年度包括予算から支払われ、二重計上を防ぐためオンチェーンのトレジャー合計から除外しています。"
+  "cdh.note.subcontract": "2025 年の Intersect Delivery Assurance 再委託です。CDH または Intersect の 2025 年度包括予算から支払われ、二重計上を防ぐためオンチェーンのトレジャー合計から除外しています。",
+  "cdh.note.monthlyBitergia": "アーカイブには 2025 年 1 月〜12 月で「月額 $1,350」と記載されています（年額換算 12 × $1,350 = $16,200。オンチェーン国庫合計からは除外）。",
+  "cdh.note.japanHubTypo": "Intersect の原文テーブルでは 6 + 2 + 2 + 1 = 11 ADA と記載されています（他地域の約 1.5 万〜2.3 万 ADA 規模の暫定契約と比べ原文の単位誤記の可能性が高いですが、そのまま表示しオンチェーン合計からは除外しています）。"
 }

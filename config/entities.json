@@ -10,7 +10,9 @@
       "cip1694Ids": [
         "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqyxzxz7k",
         "gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8s24l0u4y",
-        "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpvhtd5td"
+        "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpvhtd5td",
+        "gov_action1pkdqx3znue3fhmys936p23ftm4j5yhglkvcedk76r5nt9zl6092sqvsveqr",
+        "gov_action1x7fdwl580t7elpy9razxtpz289g62ka42q5uhjd5z5rmnyvcdnksqeywc8p"
       ],
       "excludeProposalIds": ["cat:1100171"],
       "titlePatterns": ["^IOG\\b", "^IOR\\b", "^IOE\\b", "^IO\\s*[:&]", "Input Output", "^Cardano Vision Work Program", "^Mithril Protocol", "Catalyst FC - Catalyst 2025", "IOG Catalyst Team", "Blockfrost Platform community budget"],
@@ -1235,7 +1237,6 @@
       "id": "danogo",
       "name": "Danogo",
       "kind": "Protocol",
-      "cardanodefiSlug": "danogo",
       "website": "https://danogo.io/",
       "evidenceUrl": "https://projectcatalyst.io/",
       "titlePatterns": ["\\bDanogo\\b"],

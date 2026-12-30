@@ -967,6 +967,7 @@ function buildDirectory({ cip1694, intersect, catalyst, cdhArchive, entitiesCfg 
   const ORG_AUTHOR_NAMES = new Set([
     "intersect", "intersect mbo", "input output global", "input output", "iog", "ior", "ioe",
     "emurgo", "cardano foundation", "catalyst team", "midnight foundation",
+    "snek foundation", "eternl",
   ]);
   // A. Enacted CIP-1694 proposals
   for (const p of cip1694.enacted) {
@@ -1094,6 +1095,111 @@ function buildDirectory({ cip1694, intersect, catalyst, cdhArchive, entitiesCfg 
     });
   }
 
+  // Reconcile split person identities (Catalyst Fund 14 DID migration `pc:cardano/...` <-> legacy `pc:<num>`,
+  // CIP-108 author <-> Catalyst submitter, and duplicate full-name IdeaScale accounts) while NEVER merging
+  // ambiguous single-word first names (e.g. "Mike", "Justin").
+  const normCompact = (s) => String(s || "").normalize("NFKD").replace(/\p{Mark}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  const normWords = (s) => String(s || "").normalize("NFKD").replace(/\p{Mark}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const byCompact = new Map();
+  for (const p of peopleMap.values()) {
+    const k = normCompact(p.name);
+    if (!k) continue;
+    if (!byCompact.has(k)) byCompact.set(k, []);
+    byCompact.get(k).push(p);
+  }
+  const AMBIGUOUS_SINGLE_NAMES = new Set(["mike", "justin", "hendrik"]);
+  const aliasToCanonical = new Map();
+  for (const [k, group] of byCompact.entries()) {
+    if (group.length < 2 || AMBIGUOUS_SINGLE_NAMES.has(k)) continue;
+    // Allow merge when: (a) any member has a multi-word or separator-delimited full name (e.g. "Philip DiSarro" / "michiel.vanroey"),
+    // OR (b) members share an explicit entity ID (e.g. Nucast, Josef/Vellum Labs), OR (c) exact single-handle Catalyst DID migration (Sapient).
+    const hasMultiWord = group.some((p) => /[\s._-]/.test(p.name.trim()) && normWords(p.name).includes(" "));
+    const sharedEntity = (() => {
+      const counts = new Map();
+      for (const p of group) for (const eid of p.entityIds) counts.set(eid, (counts.get(eid) || 0) + 1);
+      return [...counts.values()].some((c) => c >= 2);
+    })();
+    const isDidMigration = group.some((p) => p.id.startsWith("pc:cardano/")) && group.some((p) => /^pc:\d+$/.test(p.id));
+    if (!hasMultiWord && !sharedEntity && !(isDidMigration && k.length >= 6)) continue;
+
+    // Choose canonical ID: prefer legacy numeric `pc:<num>` with most proposals (preserves existing deep links), else highest proposal count
+    group.sort((a, b) => {
+      const aLegacy = /^pc:\d+$/.test(a.id) ? 1 : 0;
+      const bLegacy = /^pc:\d+$/.test(b.id) ? 1 : 0;
+      if (aLegacy !== bLegacy) return bLegacy - aLegacy;
+      return b.proposalIds.length - a.proposalIds.length;
+    });
+    const canon = group[0];
+    // Pick cleanest human-cased display name (prefer mixed case with spaces over all-caps or slugified handle)
+    const nameScore = (n) => (n.includes(" ") ? 4 : 0) + (/[a-z]/.test(n) && /[A-Z]/.test(n) ? 2 : 0) - (n.includes(".") ? 2 : 0);
+    for (const dup of group.slice(1)) {
+      aliasToCanonical.set(dup.id, canon.id);
+      if (nameScore(dup.name) > nameScore(canon.name)) canon.name = dup.name;
+      if (!canon.username && dup.username) canon.username = dup.username;
+      if (dup.source === "CIP-108 Author") canon.source = "CIP-108 Author";
+      for (const eid of dup.entityIds) canon.entityIds.add(eid);
+      for (const pid of dup.proposalIds) {
+        if (canon.proposalIds.includes(pid)) {
+          // Promote to solo/lead if the duplicate account was lead on a co-authored proposal
+          if (dup.soloOrLeadIds.includes(pid) && !canon.soloOrLeadIds.includes(pid)) {
+            canon.soloOrLeadIds.push(pid);
+            canon.coProposerIds = canon.coProposerIds.filter((x) => x !== pid);
+          }
+          continue;
+        }
+        canon.proposalIds.push(pid);
+        if (dup.soloOrLeadIds.includes(pid)) canon.soloOrLeadIds.push(pid);
+        else canon.coProposerIds.push(pid);
+      }
+      peopleMap.delete(dup.id);
+    }
+    // Recompute canonical totals directly from deduplicated proposalIds (prevents double-counting when two merged accounts co-authored the same proposal)
+    const propLookup = new Map(proposals.map((p) => [p.id, p]));
+    canon.cip1694Ada = 0;
+    canon.catalystAdaAwarded = 0;
+    canon.catalystAdaDistributed = 0;
+    canon.catalystUsdAwarded = 0;
+    canon.catalystUsdDistributed = 0;
+    canon.completedCount = 0;
+    canon.cancelledCount = 0;
+    canon.activeCount = 0;
+    canon.stalledCount = 0;
+    canon.closeoutReportCount = 0;
+    for (const pid of canon.proposalIds) {
+      const pr = propLookup.get(pid);
+      if (!pr) continue;
+      if (pr.rail === "cip1694") {
+        canon.cip1694Ada += pr.awarded;
+      } else if (pr.rail === "catalyst") {
+        if (pr.currency === "ADA") {
+          canon.catalystAdaAwarded += pr.awarded;
+          canon.catalystAdaDistributed += pr.disbursed || 0;
+        } else {
+          canon.catalystUsdAwarded += pr.awarded;
+          canon.catalystUsdDistributed += pr.disbursed || 0;
+        }
+        if (pr.completed) canon.completedCount += 1;
+        else if (pr.cancelled) canon.cancelledCount += 1;
+        else {
+          canon.activeCount += 1;
+          if (pr.stalledMonths != null && pr.stalledMonths >= 6) canon.stalledCount += 1;
+        }
+        if (pr.hasCloseoutReport) canon.closeoutReportCount += 1;
+      }
+    }
+  }
+  if (aliasToCanonical.size > 0) {
+    for (const prop of proposals) {
+      if (!prop.peopleIds.length) continue;
+      const rewritten = [];
+      for (const pid of prop.peopleIds) {
+        const cid = aliasToCanonical.get(pid) || pid;
+        if (!rewritten.includes(cid)) rewritten.push(cid);
+      }
+      prop.peopleIds = rewritten;
+    }
+  }
+
   // Aggregate Entities with 100% exact itemized proposalIds (zero silent drops, zero double-counting!)
   const propById = new Map(proposals.map((p) => [p.id, p]));
   const entities = rules.map((r) => {
@@ -1208,12 +1314,16 @@ function buildDirectory({ cip1694, intersect, catalyst, cdhArchive, entitiesCfg 
 
   // Attach archived Intersect / CDH off-chain grants & sub-contracts strictly separately
   // (NEVER blended into on-chain directAdaAwarded, proposalIds, or CIP-1694/Intersect/Catalyst totals!)
-  const normName = (s) => String(s || "").normalize("NFKD").replace(/\p{Mark}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const normName = (s) => String(s || "").normalize("NFKD").replace(/\p{Mark}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const entityIdSet = new Set(entities.map((e) => e.id));
+  const entityNormNames = new Set(entities.map((e) => normName(e.name)));
   const peopleByFullName = new Map();
   for (const p of people) {
     const n = normName(p.name);
-    // Only auto-index multi-word personal names (never single words like "Mike" or org names)
-    if (n.includes(" ") && !peopleByFullName.has(n)) peopleByFullName.set(n, p.id);
+    // Only auto-index multi-word personal names (never single words like "Mike" or org accounts that already match an Entity)
+    if (!n.includes(" ") || peopleByFullName.has(n)) continue;
+    if (entityNormNames.has(n) || rules.some((r) => entityIdSet.has(r.id) && r.vendorRes.some((re) => re.test(p.name)))) continue;
+    peopleByFullName.set(n, p.id);
   }
   // Explicit verified person-to-CDH-grantee links documented in Intersect's Cohort 4 Community Hubs table
   const EXPLICIT_CDH_PEOPLE = [
@@ -1234,7 +1344,6 @@ function buildDirectory({ cip1694, intersect, catalyst, cdhArchive, entitiesCfg 
     { re: /\brami hanania\b/i, name: "rami hanania" },
   ];
 
-  const entityIdSet = new Set(entities.map((e) => e.id));
   const cdhByEntity = new Map();
   const cdhByPerson = new Map();
   const emptyCdh = () => ({ count: 0, ada: 0, usd: 0, eur: 0, gbp: 0, unpricedCount: 0, recordIds: [] });
@@ -1441,6 +1550,7 @@ function buildLookup({ generatedAt, cip1694, directory, entitiesCfg, govCtx }) {
   }
   const byProposerSlug = {};
   for (const eid of entityIdSet) byProposerSlug[eid] = eid;
+  if (entityIdSet.has("anzens")) byProposerSlug["emurgo"] = "anzens";
   for (const dp of (govCtx?.dreptalkProposers || [])) {
     if (!entityIdSet.has(dp.entityId)) continue;
     byProposerSlug[dp.dreptalkSlug] = dp.entityId;

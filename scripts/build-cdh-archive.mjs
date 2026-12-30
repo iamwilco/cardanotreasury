@@ -38,24 +38,25 @@ function normalizeStatus(raw) {
   return raw.trim();
 }
 
-function parseMoneyCell(rawText) {
+function parseMoneyCell(rawText, { round = true, contractMonths = null } = {}) {
   const t = String(rawText || "").trim();
   if (!t || t === "-" || t === "—") return { currency: null, amount: null, note: null };
   // Handle "5,000 ADA per translation"
   if (/per translation/i.test(t)) {
     const m = t.match(/([\d,]+(?:\.\d+)?)/);
     if (m) {
+      const val = Number(m[1].replace(/,/g, "")) * 6;
       return {
         currency: "ADA",
-        amount: Math.round(Number(m[1].replace(/,/g, "")) * 6),
+        amount: round ? Math.round(val) : val,
         note: `Archive states "${t}" across 6/6 translations (estimated 6 × ${m[1]} ADA).`,
       };
     }
   }
   const numMatch = t.match(/([\d,]+(?:\.\d+)?)/);
   if (!numMatch) return { currency: null, amount: null, note: `Unparsed published value: "${t}"` };
-  const amount = Math.round(Number(numMatch[1].replace(/,/g, "")));
-  if (!Number.isFinite(amount) || amount <= 0) return { currency: null, amount: null, note: null };
+  let rawAmount = Number(numMatch[1].replace(/,/g, ""));
+  if (!Number.isFinite(rawAmount) || rawAmount <= 0) return { currency: null, amount: null, note: null };
 
   let currency = null;
   let note = null;
@@ -64,6 +65,18 @@ function parseMoneyCell(rawText) {
   else if (/gbp|£/i.test(t)) currency = "GBP";
   else if (/ada|₳/i.test(t)) currency = "ADA";
 
+  // Handle recurring monthly subscription figures (e.g., "$1,350 per month" over Jan–Dec 2025)
+  if (/per\s*month|\/\s*month\b/i.test(t)) {
+    const months = contractMonths || 12;
+    const total = Math.round(rawAmount * months);
+    return {
+      currency,
+      amount: total,
+      note: `Archive states "${t}" for Jan–Dec 2025 (annualized ${months} × $${rawAmount.toLocaleString("en-US")} = $${total.toLocaleString("en-US")}; excluded from on-chain Treasury totals).`,
+    };
+  }
+
+  const amount = round ? Math.round(rawAmount) : rawAmount;
   if (/equivalent paid in ada/i.test(t)) {
     note = `Published as "${t}"; recorded in stated USD denomination.`;
   }
@@ -219,7 +232,7 @@ const records = [];
         date: hubStatus.match(/\b202\d\b/)?.[0] || "2024",
         sourceUrl: "https://intersect.gitbook.io/intersect-community-grants/cohort-4/community-hubs",
         archivePageUrl: pageUrl,
-        disclaimer: "Contract amount was not published in Intersect's Cohort 4 Community Hubs table; listed for attribution completeness (pre-CIP-1694 off-chain).",
+        disclaimer: "Contract amount was not published in Intersect's Cohort 4 Community Hubs table (corresponding 2024 Hub contract values appear separately under 2024 CDH/Intersect Contracts; pre-CIP-1694 off-chain).",
       });
     }
   }
@@ -349,16 +362,23 @@ for (const cfg of [
     const amtIdx = msTable.headers.findIndex((h) => /milestone amount|amount/i.test(h));
     const stIdx = msTable.headers.findIndex((h) => /status/i.test(h));
     let totalByCur = {};
-    let msTotal = 0, msDone = 0;
+    let msTotal = 0, msDone = 0, msInProgress = 0;
     let extraNote = null;
+    const isFullYear2025 = /jan(?:uary)?\s*2025.*dec(?:ember)?\s*2025/i.test(contractDate);
 
     for (const row of msTable.rows) {
       const firstCell = (row[0]?.text || "").toLowerCase();
       if (/^total\b/.test(firstCell)) continue;
       msTotal++;
-      if (stIdx >= 0 && /complete/i.test(row[stIdx]?.text || "")) msDone++;
+      const rowSt = stIdx >= 0 ? (row[stIdx]?.text || "") : "";
+      if (/complete/i.test(rowSt)) msDone++;
+      else if (/track|progress|ongoing|delay/i.test(rowSt)) msInProgress++;
       if (amtIdx >= 0) {
-        const parsed = parseMoneyCell(row[amtIdx]?.text || "");
+        // Keep exact float per milestone, then round once after summing (avoids 1,666.67 × 3 -> 5,001 rounding drift)
+        const parsed = parseMoneyCell(row[amtIdx]?.text || "", {
+          round: false,
+          contractMonths: isFullYear2025 ? 12 : null,
+        });
         if (parsed.currency && parsed.amount) {
           totalByCur[parsed.currency] = (totalByCur[parsed.currency] || 0) + parsed.amount;
         }
@@ -368,11 +388,14 @@ for (const cfg of [
 
     const currencies = Object.keys(totalByCur);
     const currency = currencies.length === 1 ? currencies[0] : (currencies[0] || null);
-    const amount = currency ? totalByCur[currency] : null;
+    const amount = currency ? Math.round(totalByCur[currency]) : null;
     if (currencies.length > 1) {
-      extraNote = `Mixed milestone currencies in archive (${currencies.map((c) => `${c} ${totalByCur[c]}`).join(", ")}); showing ${currency} portion.`;
+      extraNote = `Mixed milestone currencies in archive (${currencies.map((c) => `${c} ${Math.round(totalByCur[c])}`).join(", ")}); showing ${currency} portion.`;
     }
-    const status = msTotal > 0 && msDone === msTotal ? "Completed" : (msDone > 0 ? "In progress" : "Published");
+    if (/japan community hub interim contract/i.test(contractName) && currency === "ADA" && amount === 11) {
+      extraNote = "Upstream Intersect archive table literally lists 6 + 2 + 2 + 1 = 11 ADA (likely an upstream unit typo compared to other ~15K–23K ADA hub interim contracts; displayed verbatim and excluded from on-chain totals).";
+    }
+    const status = msTotal > 0 && msDone === msTotal ? "Completed" : ((msDone > 0 || msInProgress > 0) ? "In progress" : "Published");
 
     records.push({
       id: makeId("cdh", `da2025|${rel}|${supplier}|${contractName}`),

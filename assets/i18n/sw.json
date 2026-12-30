@@ -13,7 +13,6 @@
   "site.footerMethodology": "Vyanzo na mbinu sawa za umma zinatumika kwa kila taasisi na mtu",
   "site.footerCorrections": "Marekebisho kupitia GitHub PR",
   "site.lookupNote": "lookup.json hutoa faharasa fupi ya umma kwa majukwaa ya utawala na pochi.",
-
   "nav.overview": "Muhtasari",
   "nav.entities": "Taasisi zilizofadhiliwa",
   "nav.people": "Watu",
@@ -33,11 +32,9 @@
   "nav.collapseNav": "Kunja urambazaji",
   "nav.lightTheme": "Badili hadi mwonekano mweupe",
   "nav.darkTheme": "Badili hadi mwonekano mweusi",
-
   "rail.cip1694": "CIP-1694",
   "rail.intersect": "Mikataba ya Intersect",
   "rail.catalyst": "Catalyst",
-
   "search.short": "Majina, anwani au misimbo",
   "search.placeholder": "Tafuta majina, mapendekezo, anwani au misimbo",
   "search.close": "Funga utafutaji",
@@ -54,7 +51,6 @@
   "search.matchMany": "Matokeo {count}",
   "search.suggested": "Rekodi zilizopendekezwa",
   "search.entityProposals": "Mapendekezo {count}",
-
   "status.Completed": "Imekamilika",
   "status.Cancelled": "Imefutwa",
   "status.ClosedPartial": "Imefungwa (sehemu/futwa)",
@@ -68,11 +64,9 @@
   "status.Onboarding": "Inaanza",
   "status.Pending": "Inasubiri",
   "status.stalledBadge": "Imekwama · {months}m",
-
   "role.lead": "Kiongozi / pekee",
   "role.co": "Mpendekezaji mwenza",
   "role.shared": "Pamoja",
-
   "action.about": "Kuhusu {topic}",
   "action.copyWithSource": "Nakili na chanzo",
   "action.copyBalance": "Nakili salio na chanzo",
@@ -97,7 +91,6 @@
   "action.languageError": "Haikuweza kupakia lugha hii. Tafadhali jaribu tena.",
   "action.tryAgain": "Jaribu tena",
   "action.findAddress": "Tafuta mapendekezo ya anwani hii",
-
   "overview.takeaway": "Katika {quarter}, robo ya hivi karibuni yenye utoaji wa fedha, Cardano iliidhinisha {amount} kupitia hatua {count}.",
   "overview.balance": "Salio la hazina",
   "overview.usdUnavailable": "Bei ya USD haipatikani",
@@ -127,7 +120,6 @@
   "overview.railFunds29Awarded": "kati ya {awarded} zilizotolewa",
   "overview.actionOne": "hatua",
   "overview.actionMany": "hatua",
-
   "chart.history": "Salio la hazina · Mwaka 1",
   "chart.monthly": "Malipo ya mwezi mtandaoni",
   "chart.ariaSlider": "{title} · Vitufe vya mishale kukagua, Enter kunakili",
@@ -136,18 +128,15 @@
   "chart.monthlyNote": "Malipo ya hatua kutoka mikataba ya hazina ya Intersect.",
   "chart.change1y": "Mabadiliko ya mwaka 1 {amount}",
   "chart.noHistory": "Hakuna historia inayopatikana.",
-
   "changelog.unavailable": "Historia ya matoleo haipatikani.",
   "changelog.checkSource": "Angalia chanzo",
   "changelog.takeaway": "Toleo {version} lilitolewa tarehe {date}.",
   "changelog.source": "Chanzo",
-
   "summary.entities": "Taasisi {entities} zimeunganishwa na mapendekezo {mapped}, zikibaki {unmapped} bila taasisi.",
   "summary.people": "Kati ya watu {people} walioorodheshwa, {multiple} wametajwa katika zaidi ya pendekezo moja.",
   "summary.proposals": "Daftari lina rekodi {total}: uidhinishaji {enacted}, mikataba {contracts} na miradi {catalyst} ya Catalyst.",
   "summary.contracts": "Watoa huduma wametoa {pct} ya ADA iliyotengwa katika mikataba {contracts} ya Intersect.",
   "summary.catalyst": "Katika mizunguko {funds}, miradi {completed} imekamilika, {cancelled} imefutwa na {active} inaendelea (ikiwemo {stalled} iliyokwama).",
-
   "hint.entities": "Kiasi cha pamoja kinaonyesha uidhinishaji kamili. Malipo ya Intersect hutoka kwa fedha za CIP-1694. Safu za Catalyst zinaonyesha bajeti. Kuongeza au kurekebisha, tuma PR kwa {link}.",
   "hint.people": "Majukumu hufuata mpangilio wa waandishi. Kiasi ni cha timu nzima na hakionyeshi malipo ya mtu binafsi.",
   "hint.proposals": "CIP-1694 inaidhinisha utoaji; Intersect hulipa watoa huduma kutoka fedha hizo. Hesabu kila hatua kando.",
@@ -157,7 +146,6 @@
   "hint.catalystPoa": "Uthibitisho wa PoA {signoffs} · ripoti za kufunga {reports}. Zinazoendelea zinajumuisha miradi isiyo na shughuli kwa angalau miezi sita.",
   "hint.activeVotes": "Upigaji kura unaendelea. Kistari kinamaanisha hakuna ombi la ADA au data haipo. Hazijumuishwi katika jumla za ufadhili.",
   "hint.expiredVotes": "Kura za mwisho za maombi yaliyoisha muda au kutupiliwa mbali. Hazijumuishwi katika jumla za ufadhili.",
-
   "filter.all": "Zote",
   "filter.catalyst": "Catalyst",
   "filter.authors": "Waandishi CIP-108",
@@ -183,7 +171,6 @@
   "filter.recordOne": "Rekodi {count}",
   "filter.recordMany": "Rekodi {count}",
   "filter.empty": "Hakuna rekodi zinazolingana.",
-
   "col.entity": "Taasisi",
   "col.directCip": "CIP-1694 moja kwa moja",
   "col.sharedCip": "CIP-1694 pamoja",
@@ -229,7 +216,6 @@
   "col.adaDistributed": "ADA iliyosambazwa",
   "col.usdAwarded": "USD iliyotolewa",
   "col.usdDistributed": "USD iliyosambazwa",
-
   "delivery.counts": "{done} kamili / {cancelled} futwa",
   "delivery.title": "Uwasilishaji wa Catalyst",
   "delivery.completionRate": "Kiwango cha ukamilishaji",
@@ -237,7 +223,6 @@
   "delivery.stalledOfWhich": "Kati ya hizo zilizokwama (≥6m)",
   "delivery.closeoutReports": "Ripoti za kufunga",
   "vote.drepThresholdCcNo": "DRep ≥67% · CC Hapana",
-
   "proof.cardanoscan": "Cardanoscan",
   "proof.sundae": "Sundae",
   "proof.milestones": "Hatua",
@@ -251,7 +236,6 @@
   "proof.website": "Tovuti",
   "proof.mappingEvidence": "Ushahidi wa uunganishaji",
   "proof.inspectDeFi": "Angalia TVL na masoko kwenye cardanodefi.io",
-
   "drawer.linkedEntities": "Taasisi zinazohusika",
   "drawer.linkedPeople": "Watu wanaohusika",
   "drawer.proposalOne": "Pendekezo {count}",
@@ -302,13 +286,11 @@
   "drawer.noteTeam": "Majukumu hufuata mpangilio wa chanzo. Jumla ya timu haithibitishi malipo ya mtu binafsi.",
   "drawer.unavailableTitle": "Rekodi haipatikani",
   "drawer.unavailableBody": "Kitambulisho hiki hakipo kwenye nakala ya sasa.",
-
   "sheet.publicDatasets": "Seti za data za umma",
   "sheet.sources": "Vyanzo",
   "sheet.snapshotMeta": "{stamp} · Kipindi cha {era} · Bloku {block}",
   "sheet.errorTitle": "Nakala haipatikani",
   "sheet.errorBody": "Faili zote mbili za data lazima zipakie na kuwa na muda sawa.",
-
   "def.snapshot.title": "Vyanzo vya data",
   "def.snapshot.body": "Nakala hii inaunganisha rekodi za umma kwa vitambulisho vya mapendekezo, waandishi na watoa huduma. Mfumo hukagua hesabu zote kabla ya kuchapisha.",
   "def.ncl.title": "Kikomo cha Mabadiliko Halisi (NCL)",
@@ -339,7 +321,6 @@
   "def.people.body": "Mwandishi wa kwanza huhesabiwa kama kiongozi au pekee, wengine kama wapendekezaji wenza. Kiasi kinahusu miradi yote na si kipato binafsi.",
   "def.proposals.title": "Kivinjari cha mapendekezo",
   "def.proposals.body": "Inajumuisha utoaji uliopitishwa, mikataba ya watoa huduma na miradi ya Catalyst. Linganisha kila hatua kando. Vichupo vya CIP-1694 pia vinaonyesha hatua zinazoendelea na zilizoisha muda.",
-
   "card.period": "Kipindi",
   "card.deliveryResolved": "Uwasilishaji wa Catalyst · miradi iliyohitimishwa",
   "card.proposalCoverage": "Wigo wa mapendekezo",
@@ -364,7 +345,6 @@
   "card.noteExcluded": "Haijumuishwi katika utoaji uliopitishwa na jumla za ufadhili.",
   "card.noteAuthSeparate": "Uidhinishaji na matumizi ya mwisho ni hatua tofauti.",
   "card.noteWholeProject": "Takwimu zinahusu mradi mzima.",
-
   "nav.index": "Faharasa ya daftari",
   "nav.navigation": "Urambazaji wa daftari",
   "nav.mobile": "Urambazaji wa simu",
@@ -392,7 +372,6 @@
   "changelog.Accuracy": "Usahihi",
   "changelog.Launch": "Uzinduzi",
   "changelog.UI": "Kiolesura",
-
   "nav.cdh": "Kumbukumbu za CDH / Intersect",
   "cdh.section": "Kumbukumbu za Intersect / CDH (nje ya mnyororo / mikataba midogo)",
   "cdh.takeaway": "Kuna rekodi {count} za nje ya mnyororo za 2024–2025, zikiwemo {unpriced} ambazo kiasi chake hakikuchapishwa.",
@@ -429,12 +408,14 @@
   "cdh.note.overview": "Rekodi za nje ya mnyororo zilizochapishwa na Intersect MBO. Cardano Development Holdings na Intersect zilifadhili ruzuku na mikataba ya CDH ya 2024 kabla ya uondoaji wa fedha za hazina kwenye mnyororo kupitia CIP-1694. Mikataba midogo ya Delivery Assurance ya 2025 ililipwa kutoka bajeti kuu za CDH au Intersect zilizoidhinishwa kwa 2025. Ili kuzuia kuhesabu mara mbili, kiasi hiki hakijumuishwi kwenye jumla za hazina kwenye mnyororo. ADA, USD, EUR na GBP huhesabiwa kando.",
   "cdh.note.grant": "Ruzuku ya CDH ya 2024 iliyosimamiwa na Intersect. Fedha zilitolewa nje ya mnyororo kabla ya CIP-1694 na hazijumuishwi katika jumla za hazina kwenye mnyororo.",
   "cdh.note.translation": "Kumbukumbu inasema “5,000 ADA per translation” kwa tafsiri 6 kati ya 6. Makadirio ni 6 × 5,000 ADA.",
-  "cdh.note.hub": "Jedwali la Community Hubs la kundi la 4 la Intersect halikuchapisha kiasi cha mkataba. Rekodi inaonyesha mhusika wa ufadhili wa nje ya mnyororo kabla ya CIP-1694.",
+  "cdh.note.hub": "Jedwali la Community Hubs la kundi la 4 la Intersect halikuchapisha kiasi cha mkataba (thamani za mikataba ya Hub za 2024 zinaonekana kando chini ya Mikataba ya CDH/Intersect 2024; ufadhili wa nje ya mnyororo kabla ya CIP-1694).",
   "cdh.note.signed": "Mkataba uliotiwa saini mwaka 2024 kutoka hifadhi ya maarifa ya Intersect. Fedha zilitolewa nje ya mnyororo kabla ya CIP-1694 na hazijumuishwi katika jumla za kwenye mnyororo.",
   "cdh.note.internal": "Makubaliano ya ndani ya fedha za usimamizi kutoka CDH hadi Intersect. Huenda baadhi ya gharama pia zimo kwenye mikataba ya Intersect ya 2024. Hazijumuishwi katika jumla za kwenye mnyororo.",
   "cdh.note.operational": "Mkataba wa huduma za uendeshaji au wafanyakazi wa 2024 kutoka hifadhi ya maarifa ya Intersect. Ni wa nje ya mnyororo kabla ya CIP-1694 na haujumuishwi katika jumla za kwenye mnyororo.",
   "cdh.note.tenThousand": "Chanzo kinasema “$10,000 USD equivalent paid in ada”. Kiasi kimerekodiwa kwa USD kama kilivyochapishwa.",
   "cdh.note.twoThousand": "Chanzo kinasema “$2,000 USD equivalent paid in ada”. Kiasi kimerekodiwa kwa USD kama kilivyochapishwa.",
   "cdh.note.declined": "Kumbukumbu inathibitisha kuwa mpokeaji alikataa malipo. Kiasi kilicholipwa ni $0.",
-  "cdh.note.subcontract": "Mkataba mdogo wa Delivery Assurance wa Intersect wa 2025 ulilipwa kutoka bajeti kuu ya 2025 ya CDH au Intersect. Haujumuishwi kwenye jumla za mnyororo ili kuzuia kuhesabu mara mbili."
+  "cdh.note.subcontract": "Mkataba mdogo wa Delivery Assurance wa Intersect wa 2025 ulilipwa kutoka bajeti kuu ya 2025 ya CDH au Intersect. Haujumuishwi kwenye jumla za mnyororo ili kuzuia kuhesabu mara mbili.",
+  "cdh.note.monthlyBitergia": "Kumbukumbu inataja \"$1,350 kwa mwezi\" kwa Jan–Des 2025 (jumla ya mwaka 12 × $1,350 = $16,200; haijumuishwi katika jumla ya Hazina ya mnyororo).",
+  "cdh.note.japanHubTypo": "Jedwali la awali la Intersect linaonyesha 6 + 2 + 2 + 1 = 11 ADA (huenda ni kosa la kipimo kwenye chanzo ikilinganishwa na mikataba mingine ya mpito ya ~15K–23K ADA; inaonyeshwa kama ilivyo na haijumuishwi katika jumla za mnyororo)."
 }

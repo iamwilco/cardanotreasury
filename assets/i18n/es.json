@@ -13,7 +13,6 @@
   "site.footerMethodology": "Las mismas fuentes públicas y métodos se aplican a cada entidad y persona",
   "site.footerCorrections": "Correcciones vía PR en GitHub",
   "site.lookupNote": "lookup.json ofrece un índice público compacto para plataformas de gobernanza y billeteras.",
-
   "nav.overview": "Resumen",
   "nav.entities": "Entidades financiadas",
   "nav.people": "Personas",
@@ -33,11 +32,9 @@
   "nav.collapseNav": "Contraer navegación",
   "nav.lightTheme": "Cambiar a tema claro",
   "nav.darkTheme": "Cambiar a tema oscuro",
-
   "rail.cip1694": "CIP-1694",
   "rail.intersect": "Contratos Intersect",
   "rail.catalyst": "Catalyst",
-
   "search.short": "Nombres, direcciones o códigos",
   "search.placeholder": "Buscar nombres, propuestas, direcciones o códigos",
   "search.close": "Cerrar búsqueda",
@@ -54,7 +51,6 @@
   "search.matchMany": "{count} resultados",
   "search.suggested": "Registros sugeridos",
   "search.entityProposals": "{count} propuestas",
-
   "status.Completed": "Completado",
   "status.Cancelled": "Cancelado",
   "status.ClosedPartial": "Cerrado (parcial/cancelado)",
@@ -68,11 +64,9 @@
   "status.Onboarding": "Incorporación",
   "status.Pending": "Pendiente",
   "status.stalledBadge": "Estancado · {months}m",
-
   "role.lead": "Líder / individual",
   "role.co": "Coproponente",
   "role.shared": "Compartido",
-
   "action.about": "Acerca de {topic}",
   "action.copyWithSource": "Copiar con fuente",
   "action.copyBalance": "Copiar saldo con fuente",
@@ -97,7 +91,6 @@
   "action.languageError": "No se pudo cargar el idioma. Inténtalo de nuevo.",
   "action.tryAgain": "Reintentar",
   "action.findAddress": "Buscar propuestas con esta dirección",
-
   "overview.takeaway": "En {quarter}, el último trimestre con retiros, Cardano autorizó {amount} en {count} acciones.",
   "overview.balance": "Saldo de tesorería",
   "overview.usdUnavailable": "Precio USD no disponible",
@@ -127,7 +120,6 @@
   "overview.railFunds29Awarded": "de {awarded} adjudicados",
   "overview.actionOne": "acción",
   "overview.actionMany": "acciones",
-
   "chart.history": "Saldo de tesorería · 1 año",
   "chart.monthly": "Desembolsos mensuales on-chain",
   "chart.ariaSlider": "{title} · Flechas para inspeccionar, Enter para copiar",
@@ -136,18 +128,15 @@
   "chart.monthlyNote": "Pagos por hitos de contratos de tesorería de Intersect.",
   "chart.change1y": "Cambio en 1 año {amount}",
   "chart.noHistory": "Sin historial disponible.",
-
   "changelog.unavailable": "Historial de versiones no disponible.",
   "changelog.checkSource": "Ver fuente",
   "changelog.takeaway": "La versión {version} se publicó el {date}.",
   "changelog.source": "Fuente",
-
   "summary.entities": "{entities} entidades están vinculadas a {mapped} propuestas, quedando {unmapped} sin entidad asignada.",
   "summary.people": "De {people} personas indexadas, {multiple} figuran en más de una propuesta.",
   "summary.proposals": "El registro abarca {total} entradas: {enacted} autorizaciones, {contracts} contratos y {catalyst} proyectos Catalyst.",
   "summary.contracts": "Los proveedores han retirado el {pct} del ADA comprometido en {contracts} contratos de Intersect.",
   "summary.catalyst": "En {funds} fondos, {completed} proyectos están completados, {cancelled} cancelados y {active} activos (incluidos {stalled} estancados).",
-
   "hint.entities": "Los importes compartidos muestran la autorización completa. Los pagos de Intersect provienen de fondos CIP-1694. Las columnas de Catalyst muestran adjudicaciones. Para añadir o corregir una entidad, envía un PR a {link}.",
   "hint.people": "Los roles siguen el orden de autores. Cada monto cubre a todo el equipo y no indica ingresos personales.",
   "hint.proposals": "CIP-1694 promulga retiros; Intersect paga a proveedores con esos fondos. Cuenta cada etapa por separado.",
@@ -157,7 +146,6 @@
   "hint.catalystPoa": "{signoffs} aprobaciones PoA indexadas · {reports} informes de cierre. Activos incluye proyectos sin actividad durante al menos seis meses.",
   "hint.activeVotes": "Votación en curso. Un guion indica sin solicitud de ADA o dato no disponible. Excluidas de todos los totales financiados.",
   "hint.expiredVotes": "Votos finales de retiros que expiraron o fueron descartados. Excluidas de todos los totales financiados.",
-
   "filter.all": "Todos",
   "filter.catalyst": "Catalyst",
   "filter.authors": "Autores CIP-108",
@@ -183,7 +171,6 @@
   "filter.recordOne": "{count} registro",
   "filter.recordMany": "{count} registros",
   "filter.empty": "No hay registros coincidentes.",
-
   "col.entity": "Entidad",
   "col.directCip": "CIP-1694 directo",
   "col.sharedCip": "CIP-1694 compartido",
@@ -229,7 +216,6 @@
   "col.adaDistributed": "ADA distribuido",
   "col.usdAwarded": "USD adjudicado",
   "col.usdDistributed": "USD distribuido",
-
   "delivery.counts": "{done} completados / {cancelled} cancelados",
   "delivery.title": "Entrega Catalyst",
   "delivery.completionRate": "Tasa de finalización",
@@ -237,7 +223,6 @@
   "delivery.stalledOfWhich": "De los cuales estancados (≥6m)",
   "delivery.closeoutReports": "Informes de cierre",
   "vote.drepThresholdCcNo": "DRep ≥67% · CC No",
-
   "proof.cardanoscan": "Cardanoscan",
   "proof.sundae": "Sundae",
   "proof.milestones": "Hitos",
@@ -251,7 +236,6 @@
   "proof.website": "Sitio web",
   "proof.mappingEvidence": "Evidencia de mapeo",
   "proof.inspectDeFi": "Ver TVL y mercados en cardanodefi.io",
-
   "drawer.linkedEntities": "Entidades vinculadas",
   "drawer.linkedPeople": "Personas vinculadas",
   "drawer.proposalOne": "{count} propuesta",
@@ -302,13 +286,11 @@
   "drawer.noteTeam": "Los roles siguen el orden de la fuente. Los montos de equipo no acreditan pagos individuales.",
   "drawer.unavailableTitle": "Registro no disponible",
   "drawer.unavailableBody": "Este ID no se encuentra en la instantánea actual.",
-
   "sheet.publicDatasets": "Conjuntos de datos públicos",
   "sheet.sources": "Fuentes",
   "sheet.snapshotMeta": "{stamp} · Era {era} · Bloque {block}",
   "sheet.errorTitle": "Instantánea no disponible",
   "sheet.errorBody": "Ambos archivos de datos deben cargarse y compartir la misma marca de tiempo.",
-
   "def.snapshot.title": "Fuentes de datos",
   "def.snapshot.body": "Esta instantánea vincula registros públicos por ID de propuesta, autor y proveedor. El pipeline verifica cada importe desglosado antes de publicar. Cada proveedor actualiza en su propio horario.",
   "def.ncl.title": "Límite de Cambio Neto (NCL)",
@@ -339,7 +321,6 @@
   "def.people.body": "El primer autor o proponente cuenta como líder/individual y el resto como coproponentes. Los montos cubren proyectos completos y no miden ingresos personales.",
   "def.proposals.title": "Explorador de propuestas",
   "def.proposals.body": "Incluye retiros promulgados, contratos de proveedores y adjudicaciones Catalyst. Compara cada etapa por separado. Las pestañas CIP-1694 también muestran acciones activas y expiradas, excluidas de los totales financiados.",
-
   "card.period": "Período",
   "card.deliveryResolved": "Entrega Catalyst · subvenciones resueltas",
   "card.proposalCoverage": "Cobertura de propuestas",
@@ -364,7 +345,6 @@
   "card.noteExcluded": "Excluida de retiros promulgados y totales financiados.",
   "card.noteAuthSeparate": "Autorización y gasto final son etapas separadas.",
   "card.noteWholeProject": "Las cifras cubren todo el proyecto.",
-
   "nav.index": "Índice del registro",
   "nav.navigation": "Navegación del registro",
   "nav.mobile": "Navegación móvil",
@@ -392,7 +372,6 @@
   "changelog.Accuracy": "Precisión",
   "changelog.Launch": "Lanzamiento",
   "changelog.UI": "Interfaz",
-
   "nav.cdh": "Archivo CDH / Intersect",
   "cdh.section": "Archivo de Intersect / CDH (fuera de la cadena / subcontratos)",
   "cdh.takeaway": "El archivo reúne {count} registros fuera de la cadena de 2024–2025, de los cuales {unpriced} no indican el importe.",
@@ -429,12 +408,14 @@
   "cdh.note.overview": "Registros fuera de la cadena publicados por Intersect MBO. Cardano Development Holdings e Intersect financiaron las subvenciones y contratos de CDH de 2024 antes de los retiros de tesorería en cadena de CIP-1694. Los subcontratos de Delivery Assurance de 2025 se pagaron con los presupuestos globales de CDH o Intersect aprobados para 2025. Para evitar duplicidades se excluyen de los totales de tesorería en cadena. ADA, USD, EUR y GBP se contabilizan por separado.",
   "cdh.note.grant": "Subvención de CDH de 2024 administrada por Intersect. Financiación fuera de la cadena anterior a CIP-1694, excluida de los totales de tesorería en cadena.",
   "cdh.note.translation": "El archivo indica «5,000 ADA per translation» y 6 de 6 traducciones completadas. Estimación de 6 × 5,000 ADA.",
-  "cdh.note.hub": "Intersect no publicó el importe del contrato en la tabla de Community Hubs de la cohorte 4. Se incluye para documentar la atribución fuera de la cadena anterior a CIP-1694.",
+  "cdh.note.hub": "Intersect no publicó el importe en la tabla de Community Hubs de la cohorte 4 (los contratos correspondientes de 2024 figuran por separado en Contratos CDH/Intersect 2024; financiación fuera de cadena anterior a CIP-1694).",
   "cdh.note.signed": "Contrato firmado en 2024 según la base de conocimientos de Intersect. Es anterior a CIP-1694 y queda fuera de los totales de tesorería en cadena.",
   "cdh.note.internal": "Acuerdo interno de financiación administrativa de CDH a Intersect. Podría coincidir con gastos de contratos de Intersect de 2024. Se excluye de los totales de tesorería en cadena.",
   "cdh.note.operational": "Contrato de servicios operativos o de personal de 2024 según la base de conocimientos de Intersect. Es anterior a CIP-1694 y se excluye de los totales en cadena.",
   "cdh.note.tenThousand": "La fuente indica «$10,000 USD equivalent paid in ada». Se registra en USD, la moneda declarada.",
   "cdh.note.twoThousand": "La fuente indica «$2,000 USD equivalent paid in ada». Se registra en USD, la moneda declarada.",
   "cdh.note.declined": "El archivo indica que el beneficiario rechazó el pago. Se desembolsaron $0.",
-  "cdh.note.subcontract": "Subcontrato de Delivery Assurance de Intersect de 2025 financiado con el presupuesto global de CDH o Intersect de 2025. Se excluye de los totales en cadena para evitar duplicidades."
+  "cdh.note.subcontract": "Subcontrato de Delivery Assurance de Intersect de 2025 financiado con el presupuesto global de CDH o Intersect de 2025. Se excluye de los totales en cadena para evitar duplicidades.",
+  "cdh.note.monthlyBitergia": "El archivo indica \"$1,350 al mes\" para ene–dic de 2025 (anualizado: 12 × $1,350 = $16,200; excluido de los totales en cadena del Tesoro).",
+  "cdh.note.japanHubTypo": "La tabla original de Intersect indica literalmente 6 + 2 + 2 + 1 = 11 ADA (posible errata de unidad en la fuente frente a otros contratos interinos de ~15K–23K ADA; se muestra tal cual y se excluye de los totales en cadena)."
 }
