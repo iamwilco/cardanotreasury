@@ -1,30 +1,31 @@
-import {compact, definitions, esc, figure, fmt, icon, info, money} from './ui.js'
+import {t} from './i18n.mjs'
+import {compact, sources, esc, figure, fmt, icon, info, money} from './ui.js'
 
 export const change = n => (n < 0 ? '−' : n > 0 ? '+' : '') + money(Math.abs(n))
-const titles = {history: 'Treasury balance · 1 year', monthly: 'Monthly on-chain disbursements'}
 
 export function chart(key) {
+  const title = t('chart.' + key)
   return `<section class="chart series" data-chart="${key}">
-    <div class="toolbar"><h2>${titles[key]} ${info(key)}</h2>
-      <button class="png" data-png aria-label="Download ${titles[key]} PNG">${icon('download')} PNG</button>
+    <div class="toolbar"><h2>${title} ${info(key)}</h2>
+      <button class="png" data-png aria-label="${t('action.downloadChartPng', {title})}">${icon('download')} PNG</button>
     </div>
     <div class="reading"></div>
-    <div class="plot" tabindex="0" role="slider" aria-label="${titles[key]} · Arrow keys to inspect, Enter to copy" aria-valuemin="1"></div>
+    <div class="plot" tabindex="0" role="slider" aria-label="${t('chart.ariaSlider', {title})}" aria-valuemin="1"></div>
   </section>`
 }
 
-export function series(t, key) {
+export function series(treasury, key) {
   const monthly = key === 'monthly'
-  const rows = monthly ? t.intersect.monthlyDisbursed : t.macro.treasuryHistory
+  const rows = monthly ? treasury.intersect.monthlyDisbursed : treasury.macro.treasuryHistory
   const points = rows.map(p => monthly ? {
-    date: p.month, value: p.ada, detail: fmt(p.milestonesWithdrawn) + ' milestones'
+    date: p.month, value: p.ada, detail: t('chart.milestones', {count: fmt(p.milestonesWithdrawn)})
   } : {
-    date: p.date, value: p.treasuryAda, detail: 'Epoch ' + p.epoch + (p.netChangeAda == null ? '' : ' · ' + change(p.netChangeAda))
+    date: p.date, value: p.treasuryAda, detail: t('site.epochLabel', {epoch: p.epoch}) + (p.netChangeAda == null ? '' : ' · ' + change(p.netChangeAda))
   })
-  const difference = monthly ? Math.abs(t.intersect.totalDisbursedAda - rows.reduce((s, p) => s + p.ada, 0)) : 0
-  const note = monthly ? (difference ? `Monthly amounts and contract totals differ by ${money(difference)} due to rounding.` :
-    'Milestone payments from Intersect treasury contracts.') : '1-year change ' + change(t.macro.treasuryChange1yAda)
-  return {monthly, points, title: titles[key], note, source: definitions[key][2][0]}
+  const difference = monthly ? Math.abs(treasury.intersect.totalDisbursedAda - rows.reduce((s, p) => s + p.ada, 0)) : 0
+  const note = monthly ? (difference ? t('chart.roundingDiff', {amount: money(difference)}) : t('chart.monthlyNote')) :
+    t('chart.change1y', {amount: change(treasury.macro.treasuryChange1yAda)})
+  return {monthly, points, title: t('chart.' + key), note, source: sources[key][0]}
 }
 
 // SVG and the high-resolution share card use the same scale, ticks and paths.
@@ -58,7 +59,7 @@ export function geometry({monthly, points}, width, height, font) {
 }
 
 let observer
-export function bindCharts(root, treasury) {
+export function bindCharts(root, treasury, selection) {
   observer?.disconnect()
   const el = root.querySelector('[data-chart]')
   if (!el) return
@@ -66,13 +67,13 @@ export function bindCharts(root, treasury) {
   const {points, monthly, title} = data
   const plot = el.querySelector('.plot'), reading = el.querySelector('.reading')
   if (!points.length) {
-    plot.replaceWith('No history available.')
+    plot.replaceWith(t('chart.noHistory'))
     el.querySelector('[data-png]').remove()
     return
   }
   if (monthly) el.insertAdjacentHTML('beforeend', `<p class="hint">${esc(data.note)}</p>`)
   plot.setAttribute('aria-valuemax', points.length)
-  let selected = points.length - 1, graph
+  let selected = selection ?? points.length - 1, graph
   function select(index) {
     selected = Math.min(points.length - 1, Math.max(0, index))
     el.dataset.selected = selected

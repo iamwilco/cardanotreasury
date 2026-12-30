@@ -1,6 +1,7 @@
+import {detectLang, getLang, loadLanguage, t} from './i18n.mjs'
 import {buildLedger, inspectionKey, loadChangelog, railNames} from './model.mjs'
 import {bindCharts} from './charts.js'
-import {$, amount, definitions, esc, figure, fmt, icon, link, site, stamp} from './ui.js'
+import {$, amount, esc, figure, fmt, icon, languageSelect, link, nclTitle, site, sources, stamp} from './ui.js'
 import {initialFilters, pages, renderView, results} from './views.js'
 import {drawer} from './inspect.js'
 import {setupSearch} from './search.js'
@@ -10,9 +11,68 @@ const main = $('main'), panel = $('#entity'), sheet = $('#sheet'), palette = $('
 const root = document.documentElement
 const directory = ['entities', 'people', 'proposals']
 const rails = ['cip1694', 'contracts', 'catalyst']
-const names = {...pages, search: 'Search', sources: 'Data sources', directory: 'Directory',
-  rails: 'Rails', menu: 'Menu', cip1694: 'CIP-1694', defi: 'Cardano DeFi'}
-let model, state, openSearch, timer
+let model, state, search, timer
+const narrow = matchMedia('(max-width: 540px)')
+
+function searchPrompt() {
+  $('#query').placeholder = t(narrow.matches ? 'search.short' : 'search.placeholder')
+}
+
+function translateChrome() {
+  root.lang = root.dataset.lang = getLang()
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n)
+  for (const el of document.querySelectorAll('[data-aria]')) el.setAttribute('aria-label', t(el.dataset.aria))
+  searchPrompt()
+  $('#language').innerHTML = languageSelect()
+}
+
+// Preserve the active language when a navigation link opens in another tab.
+function localizeLinks(container) {
+  for (const link of container.querySelectorAll('a[href]:not([target]):not(.skip)')) {
+    const url = new URL(link.getAttribute('href'), location.origin)
+    if (url.origin !== location.origin || !url.hash) continue
+    if (getLang() === 'en') url.searchParams.delete('lang')
+    else url.searchParams.set('lang', getLang())
+    link.setAttribute('href', url.search + url.hash)
+  }
+}
+
+async function switchLanguage(select) {
+  const requested = select.value, previous = getLang()
+  if (requested === previous) return
+  const host = select.closest('dialog,header')
+  const selectors = document.querySelectorAll('[data-language]')
+  for (const el of selectors) el.disabled = true
+  const next = await loadLanguage(requested).catch(() => null)
+  if (next !== requested) {
+    await loadLanguage(previous)
+    for (const el of selectors) {
+      el.value = previous
+      el.disabled = false
+    }
+    return toast(t('action.languageError'))
+  }
+  try { localStorage.setItem('ct-lang', next) } catch { /* Storage is optional. */ }
+  const y = window.scrollY, top = panel.scrollTop, sheetTop = sheet.scrollTop
+  const selection = main.querySelector('[data-chart]')?.dataset.selected
+  document.body.append($('#toast'))
+  $('#toast').textContent = ''
+  translateChrome()
+  header()
+  render(selection == null ? undefined : Number(selection))
+  updateNav()
+  renderRecord()
+  panel.scrollTop = top
+  if (sheet.open) {
+    if (sheet.dataset.menu) showMenu(sheet.dataset.menu)
+    else if (sheet.dataset.info) showInfo(sheet.dataset.info)
+    sheet.scrollTop = sheetTop
+  }
+  search.refresh()
+  host.querySelector('[data-language]')?.focus({preventScroll: true})
+  window.scrollTo(0, y)
+  save()
+}
 
 function preference(key, value) {
   root.dataset[key] = value
@@ -25,11 +85,11 @@ function syncPreferences() {
   const dark = root.dataset.theme === 'dark'
   const collapse = $('#collapse'), theme = $('#theme')
   collapse.innerHTML = icon('panel')
-  collapse.title = compact ? 'Expand navigation' : 'Collapse navigation'
+  collapse.title = compact ? t('nav.expandNav') : t('nav.collapseNav')
   collapse.setAttribute('aria-label', collapse.title)
   collapse.setAttribute('aria-expanded', String(!compact))
   theme.innerHTML = icon(dark ? 'sun' : 'moon')
-  theme.title = dark ? 'Switch to light theme' : 'Switch to dark theme'
+  theme.title = dark ? t('nav.lightTheme') : t('nav.darkTheme')
   theme.setAttribute('aria-label', theme.title)
 }
 
@@ -38,11 +98,11 @@ function navigation(keys, title = '') {
 }
 
 function navItem(key) {
-  const attrs = `data-nav="${key}" aria-label="${names[key]}" title="${names[key]}"`
-  const contents = icon(({cip1694: 'treasury', defi: 'chain'})[key] || key) + '<span>' + names[key] + '</span>'
+  const attrs = `data-nav="${key}" aria-label="${t('nav.' + key)}" title="${t('nav.' + key)}"`
+  const contents = icon(({cip1694: 'treasury', defi: 'chain'})[key] || key) + '<span>' + t('nav.' + key) + '</span>'
   if (key === 'defi') return `<a ${attrs} href="https://cardanodefi.io" target="_blank" rel="noopener">${contents}${icon('out')}</a>`
   if (key === 'cip1694') return `<a ${attrs} href="?rail=cip1694#proposals">${contents}</a>`
-  if (Object.hasOwn(pages, key)) return `<a ${attrs} href="#${key}">${contents}</a>`
+  if (pages.includes(key)) return `<a ${attrs} href="#${key}">${contents}</a>`
   const shortcut = /Mac/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'
   return `<button ${attrs} aria-haspopup="dialog">${contents}${key === 'search' ? '<kbd>' + shortcut + '</kbd>' : ''}</button>`
 }
@@ -57,48 +117,54 @@ function updateNav() {
 }
 
 function header() {
-  $('#views').innerHTML = navigation(['overview', 'search']) + navigation(directory, 'Directory') +
-    navigation(rails, 'Funding rails') + navigation(['sources', 'changelog', 'defi'])
+  $('#views').innerHTML = navigation(['overview', 'search']) + navigation(directory, t('nav.directory')) +
+    navigation(rails, t('nav.fundingRails')) + navigation(['sources', 'changelog', 'defi'])
   $('#dock').innerHTML = ['overview', 'search', 'directory', 'rails', 'menu'].map(navItem).join('')
   const {macro, generatedAt} = model.treasury
-  const price = macro.adaPriceUsd ? 'ADA ' + figure('ADA price', '$' + macro.adaPriceUsd, 'price', '$' + fmt(macro.adaPriceUsd, 4)) : ''
-  $('#ticker').innerHTML = `${price}<span>Epoch <b>${fmt(macro.epoch)}</b></span>`
-  $('#updated').innerHTML = `<span>Updated</span><time datetime="${esc(generatedAt)}">${stamp(generatedAt)}</time>`
+  const price = macro.adaPriceUsd ? 'ADA ' + figure(t('def.price.title'), '$' + macro.adaPriceUsd, 'price', '$' + fmt(macro.adaPriceUsd, 4)) : ''
+  $('#ticker').innerHTML = `${price}<span>${t('site.epoch')} <b>${fmt(macro.epoch)}</b></span>`
+  $('#updated').innerHTML = `<span>${t('site.updated')}</span><time datetime="${esc(generatedAt)}">${stamp(generatedAt)}</time>`
   syncPreferences()
+  localizeLinks($('#rail'))
+  localizeLinks($('header'))
+  localizeLinks($('#dock'))
 }
 
-function openSheet(title, html, menu = false) {
-  sheet.classList.toggle('menu', menu)
-  sheet.innerHTML = `<div class="sheetHead"><h2 id="sheet-title">${title}</h2>
-    <button data-close aria-label="Close dialog">${icon('close')}</button></div>${html}`
-  sheet.showModal()
+function openSheet(title, html, menu = '', info = '') {
+  sheet.dataset.info = info
+  sheet.dataset.menu = menu
+  sheet.classList.toggle('menu', !!menu)
+  sheet.innerHTML = `<div class="sheetHead"><h2 id="sheet-title">${title}</h2>${info ? languageSelect() : ''}
+    <button data-close aria-label="${t('action.closeDialog')}">${icon('close')}</button></div>${html}`
+  if (!sheet.open) sheet.showModal()
+  localizeLinks(sheet)
   sheet.scrollTop = 0
 }
 
 function showInfo(key) {
-  const [title, definition, sources] = definitions[key]
   const {generatedAt, macro, cip1694} = model.treasury
   let context = ''
   if (key === 'snapshot') {
-    context = `<p>${stamp(generatedAt)} · ${esc(macro.era)} era · Block ${fmt(macro.blockHeight)}</p>
-      <h3>Public datasets</h3>${$('footer .data-files').outerHTML}${$('footer .lookup-note').outerHTML}`
+    const meta = t('sheet.snapshotMeta', {stamp: stamp(generatedAt), era: esc(macro.era), block: fmt(macro.blockHeight)})
+    context = `<p>${meta}</p><h3>${t('sheet.publicDatasets')}</h3>${$('footer .data-files').outerHTML}${$('footer .lookup-note').outerHTML}`
   }
   if (key === 'ncl') {
     const period = cip1694.nclPeriods.find(p => p.status === 'Active')
-    const revision = period.previousCeilingAda == null ? '' :
-      ` The previous ceiling was ${amount(period.label + ' · Previous ceiling', period.previousCeilingAda, period.sourceUrl)}.`
-    context = `<p>Epochs ${period.startEpoch}–${period.endEpoch}.${revision}</p>
-      <div class="source-list">${link(period.sourceUrl, period.attribution)}</div>`
+    const epochs = t('overview.nclEpochs', {start: period.startEpoch, end: period.endEpoch})
+    const revision = period.previousCeilingAda == null ? '' : t('overview.nclPreviousCeiling', {
+      amount: amount(nclTitle(period) + ' · ' + t('overview.previousCeiling'), period.previousCeilingAda, period.sourceUrl)
+    })
+    context = `<p>${epochs} ${revision}</p><div class="source-list">${link(period.sourceUrl, period.attribution)}</div>`
   }
-  openSheet(title, `<p class="definition">${definition}</p>${context}<h3>Sources</h3>
-    <div class="source-list">${sources.map(url => link(url, url)).join('')}</div>`)
+  openSheet(t('def.' + key + '.title'), `<p class="definition">${t('def.' + key + '.body')}</p>${context}<h3>${t('sheet.sources')}</h3>
+    <div class="source-list">${sources[key].map(url => link(url, url)).join('')}</div>`, '', key)
 }
 
 function showMenu(key) {
   const theme = `<button data-theme-action>${$('#theme').innerHTML}${$('#theme').title}</button>`
   const contents = key === 'directory' ? navigation(directory) : key === 'rails' ? navigation(rails) :
-    navigation(['sources', 'changelog', 'defi']) + theme
-  openSheet(names[key], contents, true)
+    navigation(['sources', 'changelog', 'defi']) + languageSelect(true) + theme
+  openSheet(t('nav.' + key), contents, key)
   updateNav()
 }
 
@@ -116,7 +182,7 @@ async function copy(text, message) {
     await navigator.clipboard.writeText(text)
     toast(message)
   } catch {
-    openSheet('Copy text', `<textarea readonly rows="6">${esc(text)}</textarea>`)
+    openSheet(t('action.copyTextTitle'), `<textarea readonly rows="6">${esc(text)}</textarea>`)
     sheet.querySelector('textarea').select()
   }
 }
@@ -125,12 +191,13 @@ async function copy(text, message) {
 // filters and both scroll positions. Opening a record leaves the table mounted.
 function route(url) {
   const hash = url.hash.slice(1)
-  const view = Object.hasOwn(pages, hash) ? hash : 'overview'
+  const view = pages.includes(hash) ? hash : 'overview'
   return {view, filters: initialFilters(view, url.searchParams), y: 0, top: 0, key: '', depth: 0}
 }
 
 function path(s) {
   const query = new URLSearchParams()
+  if (getLang() !== 'en') query.set('lang', getLang())
   const f = s.filters
   if (s.view === 'proposals') {
     if (model.recipients.has(f.query)) query.set('q', f.query)
@@ -154,9 +221,10 @@ function save() {
   history.replaceState(state, '', path(state))
 }
 
-function render() {
+function render(selection) {
   main.innerHTML = renderView(model, state.view, state.filters)
-  bindCharts(main, model.treasury)
+  bindCharts(main, model.treasury, selection)
+  localizeLinks(main)
 }
 
 function show(next, redraw = false) {
@@ -166,25 +234,30 @@ function show(next, redraw = false) {
   document.body.append($('#toast'))
   const previous = state
   state = next
-  const {view, key, depth, filters} = state
+  const {view, key, filters} = state
   if (!key) panel.close()
   if (redraw || previous?.view !== view || JSON.stringify(previous?.filters) !== JSON.stringify(filters)) {
     render()
     if (previous && !key) main.focus({preventScroll: true})
   }
   updateNav()
-  const title = model.index.get(key)?.title || pages[view]
-  document.title = title + ' · Cardano Treasury'
+  renderRecord()
   if (key) {
-    panel.innerHTML = drawer(model, key, depth)
     if (!panel.open) panel.showModal()
     panel.querySelector('[data-dismiss]').focus({preventScroll: true})
     panel.scrollTop = state.top
   }
   window.scrollTo(0, state.y)
-  if (previous?.view !== view && Object.hasOwn(pages, view)) {
+  if (previous?.view !== view && pages.includes(view)) {
     window.va?.('pageview', {path: view === 'overview' ? '/' : '/' + view})
   }
+}
+
+function renderRecord() {
+  const {key, view, depth} = state
+  const title = model.index.get(key)?.title || t('nav.' + view)
+  document.title = title + ' · ' + t('site.title')
+  if (key) panel.innerHTML = drawer(model, key, depth)
 }
 
 function push(next) {
@@ -215,7 +288,10 @@ function restore() {
 function refresh(full = false) {
   const {view, filters} = state
   if (full) render()
-  else $('#ledger-results').innerHTML = results(model, view, filters)
+  else {
+    $('#ledger-results').innerHTML = results(model, view, filters)
+    localizeLinks($('#ledger-results'))
+  }
   updateNav()
   save()
 }
@@ -272,16 +348,16 @@ function onClick(event) {
   if ('back' in d) return history.back()
   if (d.info) return showInfo(d.info)
   if (d.nav === 'sources') return showInfo('snapshot')
-  if (d.nav === 'search' || d.address) return openSearch(d.address)
+  if (d.nav === 'search' || d.address) return search.open(d.address)
   if (d.nav) return showMenu(d.nav)
   if (d.inspect) return inspect(d.inspect)
   if (d.jump) return panel.querySelector('[data-ledger="' + d.jump + '"]').scrollIntoView({block: 'start'})
   if ('copyBalance' in d) return $('.balance .primary .number').click()
-  if ('permalink' in d) return copy(site + path(state), 'Link copied')
-  if (d.copy) return copy(citation(d, model.treasury.generatedAt, path(state)), 'Copied with source')
+  if ('permalink' in d) return copy(site + path(state), t('action.linkCopied'))
+  if (d.copy) return copy(citation(d, model.treasury.generatedAt, path(state)), t('action.copiedWithSource'))
   if ('png' in d) {
     const chart = button.closest('[data-chart]')?.dataset
-    exportCard(model, state.view, state.key, chart).catch(() => toast('Could not export this PNG. Please retry.'))
+    exportCard(model, state.view, state.key, chart).catch(() => toast(t('action.pngError')))
     return
   }
   const f = state.filters
@@ -324,29 +400,43 @@ async function read(file) {
 }
 
 async function start() {
+  let stored
+  try { stored = localStorage.getItem('ct-lang') } catch { /* Storage is optional. */ }
+  const lang = detectLang({search: location.search, stored, navigatorLangs: navigator.languages})
   try {
+    await loadLanguage(lang).catch(() => loadLanguage('en'))
+    translateChrome()
     const [treasury, directory, changelog] = await Promise.all([
       read('treasury'), read('directory'), loadChangelog().catch(() => null)
     ])
     model = buildLedger(treasury, directory)
     model.changelog = changelog
   } catch {
-    main.innerHTML = '<h1>Snapshot unavailable</h1><p>Both data files must load and share the same timestamp. <button data-retry>Try again</button></p>'
+    // These elements also have readable defaults if even the base dictionary failed.
+    main.replaceChildren(...$('#load-error').children)
     $('[data-retry]').addEventListener('click', () => location.reload())
     return
   }
   history.scrollRestoration = 'manual'
   header()
-  openSearch = setupSearch(model, inspect)
+  search = setupSearch(model, inspect)
+  narrow.addEventListener('change', searchPrompt)
   document.addEventListener('click', onClick)
+  document.addEventListener('change', e => { if (e.target.matches('[data-language]')) switchLanguage(e.target) })
   main.addEventListener('input', e => { if (e.target.matches('input[data-filter]')) filter(e.target) })
   main.addEventListener('change', e => { if (e.target.matches('select[data-filter]')) filter(e.target) })
   panel.addEventListener('cancel', e => { e.preventDefault(); dismiss() })
   window.addEventListener('popstate', event => {
-    if (event.state?.filters?.stage) show(event.state)
+    if (event.state?.filters?.stage) {
+      show(event.state)
+      history.replaceState(state, '', path(state))
+    }
     else restore()
   })
-  if (history.state?.filters?.stage) show(history.state)
+  if (history.state?.filters?.stage) {
+    show(history.state)
+    history.replaceState(state, '', path(state))
+  }
   else restore()
 }
 

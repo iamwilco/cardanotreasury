@@ -5,13 +5,98 @@ import test from 'node:test'
 import {drawer} from '../assets/inspect.js'
 import {geometry, series} from '../assets/charts.js'
 import {buildLedger, catalystMatches, inspectionKey, itemize, loadChangelog, quarter, roleFor, search} from '../assets/model.mjs'
-import {initialFilters} from '../assets/views.js'
-import {esc} from '../assets/ui.js'
+import {detectLang, getLang, loadLanguage, setMessages, SUPPORTED_LANGS, t} from '../assets/i18n.mjs'
+import {pageCard, recordCard} from '../assets/share.js'
+import {initialFilters, pages, renderView} from '../assets/views.js'
+import {esc, languageSelect, statusLabel} from '../assets/ui.js'
 
 const read = async file => JSON.parse(await readFile(new URL('../data/' + file + '.json', import.meta.url)))
 const treasury = await read('treasury')
 const directory = await read('directory')
 const model = buildLedger(treasury, directory)
+const localFile = async url => new Response(await readFile(url))
+await loadLanguage('en', localFile)
+
+test('language detection prefers the URL, then storage, then the first supported browser locale', () => {
+  const prefs = {stored: 'pt_BR', navigatorLangs: ['nl', 'ja-JP', 'en']}
+  assert.equal(detectLang({...prefs, search: '?rail=catalyst&lang=FR-ca'}), 'fr')
+  assert.equal(detectLang({...prefs, search: '?lang=en'}), 'en')
+  assert.equal(detectLang({...prefs, search: '?lang=unknown'}), 'pt')
+  assert.equal(detectLang({...prefs, stored: 'invalid'}), 'ja')
+  assert.equal(detectLang({navigatorLangs: ['nl']}), 'en')
+})
+
+test('unavailable languages and missing messages fall back to English before interpolation', async () => {
+  // Keep the partial test dictionary out of the shared renderer cache.
+  const engine = await import('../assets/i18n.mjs?fallback')
+  const request = url => url.pathname.endsWith('/en.json') ? localFile(url) : new Response(null, {status: 404})
+  assert.equal(await engine.loadLanguage('de', request), 'en')
+  assert.equal(await engine.loadLanguage('invalid', request), 'en')
+  engine.setMessages('de', {'nav.search': 'Suche'})
+  assert.equal(engine.t('nav.search'), 'Suche')
+  assert.equal(engine.t('site.epochLabel', {epoch: 123}), 'Epoch 123')
+  assert.equal(engine.t('unknown.label'), 'unknown.label')
+})
+
+test('every language renders views, raw status filters, records and share cards without missing messages', async () => {
+  assert.deepEqual(SUPPORTED_LANGS, ['en', 'ja', 'es', 'fr', 'de', 'pt'])
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8')
+  const changelog = await loadChangelog(path => localFile(new URL('../' + path, import.meta.url)))
+  const snapshot = {...model, changelog}
+  const view = (name, query = '') => renderView(snapshot, name, initialFilters(name, new URLSearchParams(query)))
+  const records = [directory.entities[0], directory.people[0], model.expired[0], model.pending[0],
+    ...['cip1694', 'intersect', 'catalyst'].map(rail => directory.proposals.find(p => p.rail === rail))]
+  for (const code of SUPPORTED_LANGS) {
+    assert.equal(await loadLanguage(code, localFile), code)
+    assert.equal(getLang(), code)
+    const messages = JSON.parse(await readFile(new URL('../assets/i18n/' + code + '.json', import.meta.url)))
+    assert.equal(t('nav.search'), messages['nav.search'])
+    assert.equal(t('site.epochLabel', {epoch: 123}), messages['site.epochLabel'].replace('{epoch}', '123'))
+    // Catch incorrect dynamic keys even when t() could fall back to the English dictionary.
+    setMessages(code, new Proxy(messages, {get(dict, key) {
+      assert(Object.hasOwn(dict, key), code + ' missing ' + key)
+      return dict[key]
+    }}))
+    try {
+      const output = [languageSelect(), languageSelect(true)]
+      for (const [, key] of html.matchAll(/data-(?:i18n|aria)="([^"]+)"/g)) output.push(t(key))
+      for (const name of pages) {
+        const content = view(name)
+        assert(content.includes(t(name === 'overview' ? 'overview.balance' : 'nav.' + name)))
+        if (name === 'changelog') {
+          for (const entry of changelog) {
+            const release = code === 'en' || !entry.translations ? entry : entry.translations[code]
+            assert(release?.title && content.includes(esc(release.title)))
+            assert(release?.details && content.includes(esc(release.details)))
+          }
+        }
+        output.push(content)
+        if (name !== 'changelog') output.push(pageCard(model, name))
+      }
+      for (const stage of ['enacted', 'active', 'expired']) output.push(view('proposals', 'rail=cip1694&stage=' + stage))
+      for (const group of ['all', 'stalled', 'active', 'completed', 'cancelled']) output.push(view('catalyst', 'group=' + group))
+      const completed = view('proposals', 'rail=catalyst&completed=1')
+      assert(completed.includes('value="Completed" selected>' + esc(t('status.Completed')) + '</option>'))
+      assert.equal(statusLabel('In progress'), t('status.InProgress'))
+      assert.equal(statusLabel('Closed (partial/cancelled)'), t('status.ClosedPartial'))
+      output.push(completed, series(treasury, 'history'), series(treasury, 'monthly'))
+      for (const row of records.filter(Boolean)) {
+        const type = row.rail ? 'proposal' : row.kind ? 'entity' : 'person'
+        const key = type + ':' + row.id
+        const details = drawer(model, key, 2)
+        const card = recordCard(model, model.index.get(key))
+        assert(details.includes(esc(row.name || row.title)))
+        assert.equal(card.value, row.name || row.title)
+        output.push(details, card)
+      }
+      const leak = JSON.stringify(output).match(/\{\w+\}/)
+      assert.equal(leak?.[0], undefined, code + ' contains an unresolved placeholder')
+    } finally {
+      setMessages(code, messages)
+      await loadLanguage('en', localFile)
+    }
+  }
+})
 
 test('NCL windows reconcile to enacted withdrawals and exclude pending requests from usage', () => {
   const {nclPeriods, active} = treasury.cip1694

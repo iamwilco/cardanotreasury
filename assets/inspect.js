@@ -1,82 +1,78 @@
-import {itemize, railNames, roleFor} from './model.mjs'
-import {amount, ccVotes, delivery, drepVote, esc, figure, fmt, icon, info, inspect, link, money, pngButton, poa, progress, proofLinks, status, voteNote} from './ui.js'
+import {t} from './i18n.mjs'
+import {itemize, roleFor} from './model.mjs'
+import {amount, ccVotes, delivery, drepVote, esc, figure, fmt, icon, info, inspect, kindLabel, languageSelect, link, paidLabel, periodLabel, proposalCount, stageLabel, money, pngButton, poa, progress, proofLinks, status, voteNote} from './ui.js'
 
 const item = (name, value) => `<div class="row"><span>${name}</span><div>${value}</div></div>`
-const groupLabels = {
-  direct: 'Direct CIP-1694', shared: 'Shared CIP-1694', intersect: 'Intersect contracts',
-  ada: 'Catalyst ADA', usd: 'Catalyst USD'
-}
-const stages = {cip1694: 'Authorized', intersect: 'Contracted', catalyst: 'Awarded'}
-const payments = {intersect: 'Disbursed', catalyst: 'Distributed'}
+const roleLabel = (person, id) => t(roleFor(person, id) === 'Lead / solo' ? 'role.lead' : 'role.co')
 
 function connections(model, ids, type, proposalId) {
   if (!ids.length) return ''
-  const title = type === 'entity' ? 'Linked entities' : 'Linked people'
+  const title = type === 'entity' ? t('drawer.linkedEntities') : t('drawer.linkedPeople')
   return `<section><h3>${title} <small>${ids.length}</small></h3>${ids.map(id => {
     const record = model[type].get(id)
-    const role = type === 'person' && proposalId ? roleFor(record, proposalId) : ''
+    const role = type === 'person' && proposalId ? roleLabel(record, proposalId) : ''
     return `<div class="connection">${inspect(type, record)}<small>${role}</small>${icon('next')}</div>`
   }).join('')}</section>`
 }
 
 function overviewTotals(profile, groups, person) {
   const count = person ? `<div class="roles">
-    <span><b>${profile.soloOrLeadCount}</b> Lead / solo</span><span><b>${profile.coProposerCount}</b> Co-proposer</span></div>` : ''
+    <span><b>${profile.soloOrLeadCount}</b> ${t('role.lead')}</span><span><b>${profile.coProposerCount}</b> ${t('role.co')}</span></div>` : ''
   const lines = groups.map(g => {
-    const name = groupLabels[g.key]
-    const prefix = (person ? 'Team projects · ' : '') + profile.name + ' · ' + name
+    const name = t('drawer.group.' + g.key)
+    const prefix = (person ? t('drawer.team') + ' · ' : '') + profile.name + ' · ' + name
     return `<div class="group-total">
       <button data-jump="${g.key}">${name} ${icon('next')}</button>
-      <div><small>${stages[g.rail]}</small>${amount(prefix + ' · ' + stages[g.rail], g.awarded, g.rail, g.currency)}</div>
-      ${g.disbursed == null ? '' : `<div><small>${payments[g.rail]}</small>${amount(prefix + ' · ' + payments[g.rail], g.disbursed, g.rail, g.currency)}</div>`}
+      <div><small>${stageLabel(g.rail)}</small>${amount(prefix + ' · ' + stageLabel(g.rail), g.awarded, g.rail, g.currency)}</div>
+      ${g.disbursed == null ? '' : `<div><small>${paidLabel(g.rail)}</small>${amount(prefix + ' · ' + paidLabel(g.rail), g.disbursed, g.rail, g.currency)}</div>`}
     </div>`
   }).join('')
-  return `<section class="totals"><h3>${fmt(profile.proposalCount)} ${profile.proposalCount === 1 ? 'proposal' : 'proposals'} ${info(person ? 'people' : 'entities')}</h3>${count}${lines}</section>`
+  return `<section class="totals"><h3>${proposalCount(profile.proposalCount)} ${info(person ? 'people' : 'entities')}</h3>${count}${lines}</section>`
 }
 
 function attribution(groups, person) {
   const notes = []
-  if (person) notes.push('Amounts cover whole projects. The first listed author is lead or solo. No personal payment or co-proposer share can be inferred.')
-  if (groups.some(g => g.rail === 'cip1694')) notes.push('Enactment authorizes a withdrawal. Final spending requires separate evidence.')
-  if (groups.some(g => g.key === 'shared')) notes.push('Shared actions show the full authorization for each ' + (person ? 'author.' : 'mapped entity.'))
-  if (groups.some(g => g.rail === 'intersect')) notes.push('CIP-1694 withdrawals fund Intersect contracts. Keep these totals separate.')
+  if (person) notes.push(t('drawer.attrPerson'))
+  if (groups.some(g => g.rail === 'cip1694')) notes.push(t('drawer.attrCip'))
+  if (groups.some(g => g.key === 'shared')) notes.push(t(person ? 'drawer.attrSharedPerson' : 'drawer.attrSharedEntity'))
+  if (groups.some(g => g.rail === 'intersect')) notes.push(t('drawer.attrIntersect'))
   return notes.length ? `<p class="attribution">${notes.join(' ')}</p>` : ''
 }
 
 function ledgerGroup(g, person) {
-  const cells = (a, b) => `<div class="pair"><span>${a}</span>${b == null ? '' : `<span>${b}</span>`}</div>`
+  const cells = (a, b) => `<div class="pair"><span data-label="${stageLabel(g.rail)}">${a}</span>${b == null ? '' : `<span data-label="${paidLabel(g.rail)}">${b}</span>`}</div>`
   const values = p => cells(money(p.awarded, p.currency), p.disbursed == null ? null : money(p.disbursed, p.currency))
   return `<section class="itemized" data-ledger="${g.key}">
-    <h3>${g.title} <small>${g.items.length}</small>${info(g.rail)}</h3>
-    <div class="line headings"><span>Proposal</span>${cells(stages[g.rail], payments[g.rail])}</div>
+    <h3>${t('drawer.ledger.' + g.key)} <small>${g.items.length}</small>${info(g.rail)}</h3>
+    <div class="line headings"><span>${t('col.proposal')}</span>${cells(stageLabel(g.rail), paidLabel(g.rail))}</div>
     ${g.items.map(p => {
-      const role = person ? roleFor(person, p.id) : p.entityIds.length > 1 ? 'Shared' : ''
-      const meta = [p.rail === 'intersect' ? p.id.split(':')[1] : p.period, role].filter(Boolean).join(' · ')
+      const role = person ? roleLabel(person, p.id) : p.entityIds.length > 1 ? t('role.shared') : ''
+      const meta = [p.rail === 'intersect' ? p.id.split(':')[1] : periodLabel(p.period), role].filter(Boolean).join(' · ')
       return `<div class="line entry">
         <div>${inspect('proposal', p)}<small>${esc(meta)} · ${status(p)}</small>${proofLinks(p)}</div>
         ${values(p)}
       </div>`
     }).join('')}
-    <div class="line subtotal"><strong>Subtotal</strong>${values(g)}</div>
+    <div class="line subtotal"><strong>${t('drawer.subtotal')}</strong>${values(g)}</div>
   </section>`
 }
 
 function trackRecord(profile) {
   const m = profile.catalyst || profile
-  const count = (name, value) => figure(profile.name + ' · Catalyst ' + name, fmt(value), 'delivery')
-  return `<section class="delivery"><h3>Catalyst delivery ${info('delivery')}</h3>
-    ${item('Completion rate', delivery(profile))}
-    ${item('Active', count('active', m.activeCount))}
-    ${item('Of which stalled (≥6m)', count('stalled', m.stalledCount))}
-    ${item('Close-out reports', count('close-out reports', m.closeoutReportCount))}
+  const count = (key, value) => item(t(key), figure(profile.name + ' · Catalyst · ' + t(key), fmt(value), 'delivery'))
+  return `<section class="delivery"><h3>${t('delivery.title')} ${info('delivery')}</h3>
+    ${item(t('delivery.completionRate'), delivery(profile))}
+    ${count('delivery.active', m.activeCount)}
+    ${count('delivery.stalledOfWhich', m.stalledCount)}
+    ${count('delivery.closeoutReports', m.closeoutReportCount)}
   </section>`
 }
 
 function profileDetails(model, profile, person) {
   const groups = itemize(model, profile)
   const markets = !person && profile.cardanodefiSlug ?
-    link('https://www.cardanodefi.io/?inspect=' + encodeURIComponent(profile.cardanodefiSlug), 'Inspect live TVL & markets on cardanodefi.io') : ''
-  const links = person ? '' : `<div class="links">${link(profile.website, 'Website')}${link(profile.evidenceUrl, 'Mapping evidence')}${markets}</div>`
+    link('https://www.cardanodefi.io/?inspect=' + encodeURIComponent(profile.cardanodefiSlug), t('proof.inspectDeFi')) : ''
+  const links = person ? '' : `<div class="links">${link(profile.website, t('proof.website'))}${link(profile.evidenceUrl, t('proof.mappingEvidence'))}${markets}</div>`
   return links + attribution(groups, person) + overviewTotals(profile, groups, person) + trackRecord(profile) +
     groups.map(g => ledgerGroup(g, person && profile)).join('') +
     (person ? connections(model, profile.entityIds, 'entity') : connections(model, profile.peopleIds, 'person'))
@@ -86,8 +82,8 @@ function address(label, code, value = '', recipient) {
   if (!code) return ''
   return `<div class="address"><div>${label}<b>${value}</b></div>
     ${recipient?.label ? `<strong>${esc(recipient.label)}</strong>` : ''}
-    <button data-address="${esc(code)}" title="Find proposals for this address">${esc(code)} ${icon('search')}</button>
-    ${link(recipient?.dreptalkUrl, 'View on DRepTalk')}</div>`
+    <button data-address="${esc(code)}" title="${t('action.findAddress')}">${esc(code)} ${icon('search')}</button>
+    ${link(recipient?.dreptalkUrl, t('proof.viewDrepTalk'))}</div>`
 }
 
 function sourced(p, label, value) {
@@ -97,53 +93,51 @@ function sourced(p, label, value) {
 function actionInfo(model, p) {
   const action = model.actions.get(p.id)
   if (p.stage) {
-    const final = p.stage === 'expired' ? 'Final ' : ''
-    return (p.expirationEpoch ? item('Expires', 'Epoch ' + p.expirationEpoch) : '') +
-      item(final + 'DRep Yes', sourced(p, final + 'DRep Yes', drepVote(p)) + voteNote(p)) +
-      item(final + 'CC Yes / No', sourced(p, final + 'CC Yes / No', ccVotes(p))) +
-      (p.authors.length ? item('Authors', esc(p.authors.join(', '))) : '') +
-      address('Requested recipient', p.recipientStake, '', model.recipients.get(p.recipientStake))
+    const drep = t(p.stage === 'expired' ? 'drawer.finalDrepYes' : 'col.drepYes')
+    const cc = t(p.stage === 'expired' ? 'drawer.finalCcYesNo' : 'col.ccYesNo')
+    return (p.expirationEpoch ? item(t('drawer.expires'), t('site.epochLabel', {epoch: p.expirationEpoch})) : '') +
+      item(drep, sourced(p, drep, drepVote(p)) + voteNote(p)) +
+      item(cc, sourced(p, cc, ccVotes(p))) +
+      (p.authors.length ? item(t('drawer.authors'), esc(p.authors.join(', '))) : '') +
+      address(t('drawer.requestedRecipient'), p.recipientStake, '', model.recipients.get(p.recipientStake))
   }
-  return item('Enacted', esc(action.date)) +
-    (p.administeredByIntersect ? item('Administrator', 'Intersect') : '') +
-    action.recipients.map(r => address('Recipient stake address', r.stakeAddress, money(r.ada), model.recipients.get(r.stakeAddress))).join('')
+  return item(t('drawer.enacted'), esc(action.date)) +
+    (p.administeredByIntersect ? item(t('drawer.administrator'), 'Intersect') : '') +
+    action.recipients.map(r => address(t('drawer.recipientStake'), r.stakeAddress, money(r.ada), model.recipients.get(r.stakeAddress))).join('')
 }
 
 function contractInfo(c) {
-  return item('Project code', esc(c.projectCode)) + item('Cancelled', money(c.cancelledAda)) +
-    item('Remaining', money(c.remainingAda)) + progress(c.totalAda, c.disbursedAda, c.cancelledAda) +
-    item('Milestones withdrawn', c.milestonesWithdrawn + ' / ' + c.milestonesTotal) +
-    item('Cancelled milestones', c.milestonesCancelled) + item('Pending milestones', c.milestonesPending) +
-    (c.lastWithdrawnDate ? item('Last withdrawal', esc(c.lastWithdrawnDate)) : '') +
-    address('Vendor address', c.vendorAddress)
+  return item(t('drawer.projectCode'), esc(c.projectCode)) + item(t('col.cancelled'), money(c.cancelledAda)) +
+    item(t('col.remaining'), money(c.remainingAda)) + progress(c.totalAda, c.disbursedAda, c.cancelledAda) +
+    item(t('drawer.milestonesWithdrawn'), c.milestonesWithdrawn + ' / ' + c.milestonesTotal) +
+    item(t('drawer.cancelledMilestones'), c.milestonesCancelled) + item(t('drawer.pendingMilestones'), c.milestonesPending) +
+    (c.lastWithdrawnDate ? item(t('drawer.lastWithdrawal'), esc(c.lastWithdrawnDate)) : '') +
+    address(t('drawer.vendorAddress'), c.vendorAddress)
 }
 
 function catalystInfo(p) {
-  return item('Challenge', esc(p.challenge)) + item('Project ID', esc(p.id.slice(4))) +
-    (p.date ? item('Start date', esc(p.date)) : '') +
-    item('PoA milestones ' + info('poa'), sourced(p, 'PoA milestones', poa(p))) +
-    item('Last activity', sourced(p, 'Last activity', p.lastActivityDate || '—'))
+  return item(t('drawer.challenge'), esc(p.challenge)) + item(t('drawer.projectId'), esc(p.id.slice(4))) +
+    (p.date ? item(t('drawer.startDate'), esc(p.date)) : '') +
+    item(t('col.poaMilestones') + ' ' + info('poa'), sourced(p, t('col.poaMilestones'), poa(p))) +
+    item(t('col.lastActivity'), sourced(p, t('col.lastActivity'), p.lastActivityDate || '—'))
 }
 
 function proposalDetails(model, p) {
   const requested = p.stage != null
-  const note = {
-    cip1694: requested ? 'This action is excluded from enacted withdrawals and all funding totals.' :
-      'Enactment authorizes a withdrawal. The amount does not prove final spending.',
-    intersect: 'CIP-1694 withdrawals fund this contract. Counting both stages would count the same money twice.',
-    catalyst: 'Figures cover the whole project. The milestone tracker records how much has been distributed to date.'
-  }[p.rail]
-  const label = requested ? 'Requested' : stages[p.rail]
+  const note = t(requested ? 'drawer.noteRequested' : {
+    cip1694: 'drawer.noteCip', intersect: 'drawer.noteIntersect', catalyst: 'drawer.noteCatalyst'
+  }[p.rail])
+  const label = requested ? t('col.requested') : stageLabel(p.rail)
   const value = requested ? p.ada : p.awarded
   const detail = p.rail === 'cip1694' ? actionInfo(model, p) :
     p.rail === 'intersect' ? contractInfo(model.contracts.get(p.id)) : catalystInfo(p)
-  const team = p.peopleIds.length > 1 ? '<p>Roles follow source order. Team amounts do not establish individual payments.</p>' : ''
+  const team = p.peopleIds.length > 1 ? `<p>${t('drawer.noteTeam')}</p>` : ''
   return `${proofLinks(p)}<p>${note}</p>
     <section>
-      <h3>${esc(p.period)} ${info(requested ? 'votes' : p.rail)}</h3>
-      ${item('Status', status(p))}
-      ${item(label, value == null ? 'No ADA request' : amount(p.title + ' · ' + label, value, p.sourceUrl, p.currency))}
-      ${p.disbursed == null ? '' : item(payments[p.rail], amount(p.title + ' · ' + payments[p.rail], p.disbursed, p.sourceUrl, p.currency))}
+      <h3>${esc(periodLabel(p.period))} ${info(requested ? 'votes' : p.rail)}</h3>
+      ${item(t('col.status'), status(p))}
+      ${item(label, value == null ? t('drawer.noAdaRequest') : amount(p.title + ' · ' + label, value, p.sourceUrl, p.currency))}
+      ${p.disbursed == null ? '' : item(paidLabel(p.rail), amount(p.title + ' · ' + paidLabel(p.rail), p.disbursed, p.sourceUrl, p.currency))}
       ${detail}
     </section>
     ${connections(model, p.entityIds, 'entity', p.id)}
@@ -152,14 +146,14 @@ function proposalDetails(model, p) {
 
 export function drawer(model, key, depth) {
   const hit = model.index.get(key)
-  const back = depth > 1 ? `<button data-back aria-label="Back to previous record">${icon('back')}</button>` : ''
-  const actions = `<div class="drawer-tools">${back}
-    <button data-permalink>${icon('chain')} Copy link</button>${pngButton}
-    <button data-dismiss aria-label="Close inspection" autofocus>${icon('close')}</button></div>`
-  if (!hit) return actions + '<h2 id="entity-name">Record unavailable</h2><p>This ID is absent from the current snapshot.</p>'
+  const back = depth > 1 ? `<button data-back aria-label="${t('action.backPrevious')}">${icon('back')}</button>` : ''
+  const actions = `<div class="drawer-tools">${back}${languageSelect()}
+    <button data-permalink>${icon('chain')} ${t('action.copyLink')}</button>${pngButton()}
+    <button data-dismiss aria-label="${t('action.closeInspection')}" autofocus>${icon('close')}</button></div>`
+  if (!hit) return actions + `<h2 id="entity-name">${t('drawer.unavailableTitle')}</h2><p>${t('drawer.unavailableBody')}</p>`
   const {row: r, title, group} = hit
   const person = group === 'person'
-  const kind = r.kind || railNames[r.rail] || [r.source, r.username && '@' + r.username].filter(Boolean).join(' · ')
+  const kind = r.rail ? t('rail.' + r.rail) : kindLabel(r.kind) || [kindLabel(r.source), r.username && '@' + r.username].filter(Boolean).join(' · ')
   return `${actions}<div class="entity-body"><small>${esc(kind)}</small>
     <h2 id="entity-name">${esc(title)}</h2>
     ${r.rail ? proposalDetails(model, r) : profileDetails(model, r, person)}

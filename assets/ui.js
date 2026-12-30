@@ -1,3 +1,5 @@
+import {getLangMeta, LANGUAGES, t} from './i18n.mjs'
+
 export const $ = selector => document.querySelector(selector)
 export const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
@@ -44,23 +46,32 @@ const milestones = 'https://milestones.projectcatalyst.io/'
 const catalyst = 'https://projectcatalyst.io/'
 const directory = site + '/data/directory.json'
 const price = 'https://coins.llama.fi/prices/current/coingecko:cardano'
-export const definitions = {
-  snapshot: ['Data sources', 'This snapshot joins public records by proposal, author and vendor IDs. The pipeline checks the itemized amounts before publishing. Each provider may update on a different schedule.',
-    [koios + 'tip', withdrawals, sundae, milestones, catalyst, github + '/blob/main/scripts/build-data.mjs']],
-  ncl: ['Net Change Limit (NCL)', 'The limit caps the ADA that governance can authorize for treasury withdrawals in a budget period. Each withdrawal counts in the epoch it was enacted. Remaining capacity equals the ceiling minus enacted withdrawals. Pending requests leave that capacity unchanged.', [site + '/data/treasury.json', site + '/config/governance-context.json', withdrawals]],
-  balance: ['Treasury balance', 'ADA held by the Cardano treasury at the latest recorded epoch. The dollar estimate uses the ADA price at the time of the snapshot.', [koios + 'totals?order=epoch_no.desc&limit=74', price]],
-  history: ['Treasury balance · 1 year', 'Each point shows the on-chain treasury balance for one epoch. The one-year change compares the first and last balances shown. Use the arrow keys to inspect epochs and Enter to copy the selected figure.', [koios + 'totals?order=epoch_no.desc&limit=74']],
-  monthly: ['Monthly disbursements', 'Each bar shows ADA withdrawn from Intersect contracts in that month. The count is the number of milestones paid. Monthly and contract amounts are rounded independently to whole ADA. Use the arrow keys to inspect months and Enter to copy.', [sundae, 'https://treasury.sundae.fi/']],
-  votes: ['Governance votes', 'DRep Yes is the share of voting power in support. CC Yes / No counts Constitutional Committee votes cast. The threshold note marks at least 67% DRep support with a committee No vote and insufficient committee approval. Votes are final for expired or dropped actions. A dash means no value is available or no ADA was requested.', [site + '/data/treasury.json', koios + 'proposal_voting_summary']],
-  price: ['ADA price', 'The estimated value of one ADA in US dollars at the time of the snapshot.', [price]],
-  cip1694: ['CIP-1694 withdrawals', 'An enacted withdrawal authorizes a transfer from the treasury. Final spending requires separate evidence. Each quarter groups actions by enactment date and excludes pending requests.', [withdrawals, koios + 'account_info']],
-  intersect: ['Intersect contracts', 'Vendors withdraw funds as they meet contract milestones. Enacted CIP-1694 withdrawals fund these contracts, so counting both would count the same money twice. The remaining amount excludes cancelled commitments.', [sundae, 'https://treasury.sundae.fi/']],
-  catalyst: ['Project Catalyst', 'Awards are project budgets. Distributed funds are recorded payments. Completion follows published project status. Funds 2–9 use USD and later funds use ADA. Fund completion shows completed projects as a share of all projects in that fund.', [milestones, catalyst]],
-  delivery: ['Catalyst delivery', 'Completion rate = Completed ÷ (Completed + Cancelled). Active projects are excluded, including stalled projects. A dash means there are no resolved grants. Counts cover the whole team’s Catalyst projects. Close-out reports count records flagged by the source, even if a link is unavailable.', [directory, milestones, catalyst]],
-  poa: ['Proof of Achievement', 'PoA milestones show signed-off milestones against the planned total. Completed projects count all planned milestones. Last activity uses the latest recorded sign-off, completion or start date. Stalled projects are active with at least six months without recorded activity. Funds 2–8 have archive dates only and no milestone tracking.', [milestones, catalyst, directory]],
-  entities: ['Funded entities', 'A direct authorization names one mapped entity. A shared authorization shows the full action for each linked entity. Never sum shared amounts across entities. Public evidence connects names to proposals.', [directory, github + '/blob/main/config/entities.json']],
-  people: ['People and roles', 'The first listed author or submitter counts as lead or solo. Others count as co-proposers. Amounts cover whole projects and do not measure personal income. Completed counts refer to Catalyst projects.', [directory, catalyst, withdrawals]],
-  proposals: ['Proposal explorer', 'The funded ledger includes enacted withdrawals, vendor contracts and Catalyst awards. Intersect uses money authorized through CIP-1694. Compare these records separately. The CIP-1694 tabs also show active and expired or dropped actions, excluded from all funded totals.', [directory, withdrawals, sundae, milestones]]
+export const sources = {
+  snapshot: [koios + 'tip', withdrawals, sundae, milestones, catalyst, github + '/blob/main/scripts/build-data.mjs'],
+  ncl: [site + '/data/treasury.json', site + '/config/governance-context.json', withdrawals],
+  balance: [koios + 'totals?order=epoch_no.desc&limit=74', price],
+  history: [koios + 'totals?order=epoch_no.desc&limit=74'],
+  monthly: [sundae, 'https://treasury.sundae.fi/'],
+  votes: [site + '/data/treasury.json', koios + 'proposal_voting_summary'],
+  price: [price],
+  cip1694: [withdrawals, koios + 'account_info'],
+  intersect: [sundae, 'https://treasury.sundae.fi/'],
+  catalyst: [milestones, catalyst],
+  delivery: [directory, milestones, catalyst],
+  poa: [milestones, catalyst, directory],
+  entities: [directory, github + '/blob/main/config/entities.json'],
+  people: [directory, catalyst, withdrawals],
+  proposals: [directory, withdrawals, sundae, milestones]
+}
+
+export function languageSelect(full = false) {
+  const current = getLangMeta()
+  const options = LANGUAGES.map(({code, label}) =>
+    `<option value="${code}" lang="${code}"${code === current.code ? ' selected' : ''}>${label}</option>`)
+  return `<label class="language ${full ? 'full' : 'compact'}">
+    <span>${full ? t('site.language') : current.short}</span>
+    <select data-language aria-label="${t('site.language')}">${options.join('')}</select>
+  </label>`
 }
 
 export function link(raw, label) {
@@ -75,21 +86,22 @@ export function link(raw, label) {
 }
 
 export function proofLinks(p) {
-  const primary = {cip1694: 'Cardanoscan', intersect: 'Sundae',
-    catalyst: p.sourceUrl?.includes('milestones.projectcatalyst.io') ? 'Milestones' : 'Project'}[p.rail]
+  const primary = {cip1694: 'cardanoscan', intersect: 'sundae',
+    catalyst: p.sourceUrl?.includes('milestones.projectcatalyst.io') ? 'milestones' : 'project'}[p.rail]
   // The pipeline can supply a fallback project page or multiple report URLs.
   const extra = (p.reportUrl || '').trim().split(/\s+/).map((url, i) => {
     if (!url || (url === p.sourceUrl && !p.hasCloseoutReport)) return ''
-    const label = {cip1694: 'Metadata', intersect: 'Contract',
-      catalyst: !p.hasCloseoutReport ? 'Project' : i ? 'Video' : 'Close-out report'}[p.rail]
-    return link(url, label)
+    const label = {cip1694: 'metadata', intersect: 'contract',
+      catalyst: !p.hasCloseoutReport ? 'project' : i ? 'video' : 'closeoutReport'}[p.rail]
+    return link(url, t('proof.' + label))
   }).join('')
   const missing = p.hasCloseoutReport && !extra
-  return `<div class="proof">${link(p.sourceUrl, primary)}${extra}${missing ? '<small>Report unavailable</small>' : ''}</div>`
+  return `<div class="proof">${link(p.sourceUrl, t('proof.' + primary))}${extra}${missing ? '<small>' + t('proof.reportUnavailable') + '</small>' : ''}</div>`
 }
 
 export function info(key) {
-  return `<button class="info" aria-label="About ${definitions[key][0]}" aria-haspopup="dialog" data-info="${key}">${icon('info')}</button>`
+  const about = t('action.about', {topic: t('def.' + key + '.title')})
+  return `<button class="info" aria-label="${esc(about)}" aria-haspopup="dialog" data-info="${key}">${icon('info')}</button>`
 }
 
 export function inspect(type, row, title = row.name || row.title) {
@@ -98,12 +110,35 @@ export function inspect(type, row, title = row.name || row.title) {
 
 export function figure(label, value, source, display = value) {
   return `<button class="number" data-copy="${esc(label)}" data-value="${esc(value)}" data-source="${esc(source)}"
-    aria-label="${esc(label)} ${esc(value)}, copy with source" title="${esc(value)} · Copy with source">${esc(display)}</button>`
+    aria-label="${esc(t('action.copyValueAria', {label, value}))}" title="${esc(value)} · ${t('action.copyWithSource')}">${esc(display)}</button>`
 }
 
 export function amount(label, n, source, currency = 'ADA', short = false) {
   return figure(label, money(n, currency), source, short ? compact(n, currency) : money(n, currency))
 }
+
+const statuses = {'In progress': 'InProgress', 'Closed (partial/cancelled)': 'ClosedPartial'}
+export function statusLabel(raw) {
+  const key = 'status.' + (statuses[raw] || raw)
+  const label = t(key)
+  return label === key ? raw : label
+}
+
+export function periodLabel(raw) {
+  const [, quarter, year] = /^Q(\d) (\d{4})$/.exec(raw) || []
+  if (quarter) return t('overview.quarter', {n: quarter, year})
+  return raw.replace(/^Epoch (\d+)$/, (_, epoch) => t('site.epochLabel', {epoch}))
+    .replace(/^Fund (\d+)$/, (_, n) => t('col.fund') + ' ' + n)
+    .replace(/^Pilot (\d+)$/, (_, year) => t('period.pilot', {year}))
+    .replace(/^Intersect Treasury Contracts (\d+)$/, (_, n) => t('period.intersect', {n}))
+}
+
+const kinds = {Company: 'company', Organisation: 'org', 'DAO / Collective': 'dao', Protocol: 'protocol', 'CIP-108 Author': 'author'}
+export const kindLabel = raw => kinds[raw] ? t('kind.' + kinds[raw]) : raw
+export const proposalCount = count => t(count === 1 ? 'drawer.proposalOne' : 'drawer.proposalMany', {count: fmt(count)})
+export const stageLabel = rail => t('drawer.' + ({cip1694: 'authorized', intersect: 'contracted', catalyst: 'awarded'})[rail])
+export const paidLabel = rail => rail === 'cip1694' ? null : t(rail === 'intersect' ? 'drawer.disbursed' : 'drawer.distributed')
+export const nclTitle = period => t('overview.nclTitle', {years: period.label.split(' ')[0]})
 
 export function status({status: word, stalledMonths}) {
   const [tone, symbol] = ({
@@ -111,26 +146,26 @@ export function status({status: word, stalledMonths}) {
     Enacted: ['blue', '✓'], 'In progress': ['blue', '◐'], Active: ['blue', '●'],
     Expired: ['muted', '○'], Dropped: ['muted', '×']
   })[word] || ['muted', '○']
-  const stalled = stalledMonths >= 6 ? `<small class="warning">△ Stalled · ${stalledMonths}m</small>` : ''
-  return `<span class="status ${tone}">${symbol} ${esc(word)}</span>${stalled}`
+  const stalled = stalledMonths >= 6 ? `<small class="warning">△ ${t('status.stalledBadge', {months: stalledMonths})}</small>` : ''
+  return `<span class="status ${tone}">${symbol} ${esc(statusLabel(word))}</span>${stalled}`
 }
 
 export function delivery(profile, short = false) {
   const m = profile.catalyst || profile
-  const counts = `${m.completedCount} done / ${m.cancelledCount} cancelled`
+  const counts = t('delivery.counts', {done: m.completedCount, cancelled: m.cancelledCount})
   const display = short ? m.completedCount + ' / ' + m.cancelledCount : counts
   if (m.completionRatePct == null) return '<span class="muted">— · ' + display + '</span>'
   const rate = fmt(m.completionRatePct, 1) + '%'
-  return figure(profile.name + ' · Catalyst delivery', rate + ' · ' + counts, 'delivery', rate) +
+  return figure(profile.name + ' · ' + t('delivery.title'), rate + ' · ' + counts, 'delivery', rate) +
     `<span class="delivery-counts"> · ${display}</span>`
 }
 
 export const poa = p => p.milestonesTotal ? (p.milestonesDone ?? '—') + ' / ' + p.milestonesTotal : '—'
 export const drepVote = p => p.votes?.drepYesPct == null ? '—' : fmt(p.votes.drepYesPct, 2) + '%'
 export const ccVotes = p => (p.votes?.ccYesCast ?? '—') + ' / ' + (p.votes?.ccNoCast ?? '—')
-export const voteNote = p => p.drepPassedThreshold && p.ccRejected ? '<small>DRep ≥67% · CC No</small>' : ''
+export const voteNote = p => p.drepPassedThreshold && p.ccRejected ? '<small>' + t('vote.drepThresholdCcNo') + '</small>' : ''
 
-export const pngButton = `<button class="png" data-png title="Download share card" aria-label="Download PNG share card">${icon('download')} PNG</button>`
+export const pngButton = () => `<button class="png" data-png title="${t('action.downloadPng')}" aria-label="${t('action.downloadPngAria')}">${icon('download')} PNG</button>`
 
 export function progress(total, paid, cancelled = 0) {
   const scaled = n => total ? Math.min(100, Math.max(0, 100 * n / total)) : 0

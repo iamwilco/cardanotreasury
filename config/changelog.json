@@ -3,38 +3,177 @@
   "entries": [
     {
       "date": "2026-12-30",
+      "version": "1.4",
+      "category": "UI",
+      "title": "Six languages for the treasury ledger",
+      "details": "The interface and share cards now support English, Japanese, Spanish, French, German and Portuguese. On-chain records, names, addresses and quoted recipient labels remain verbatim.",
+      "translations": {
+        "ja": {
+          "title": "6言語に対応したトレジャー台帳",
+          "details": "画面と共有用の画像で英語、日本語、スペイン語、フランス語、ドイツ語、ポルトガル語を選べるようになりました。オンチェーン記録、名称・氏名、アドレス、引用した受取人ラベルは原文のまま表示します。"
+        },
+        "es": {
+          "title": "El registro de tesorería en seis idiomas",
+          "details": "La interfaz y las imágenes para compartir están disponibles en inglés, japonés, español, francés, alemán y portugués. Los registros en cadena, nombres, direcciones y etiquetas de destinatarios citadas conservan el texto original."
+        },
+        "fr": {
+          "title": "Le registre de trésorerie en six langues",
+          "details": "L’interface et les images à partager sont disponibles en anglais, japonais, espagnol, français, allemand et portugais. Les données inscrites sur la blockchain, les noms, les adresses et les libellés de bénéficiaires cités restent dans leur langue d’origine."
+        },
+        "de": {
+          "title": "Das Treasury-Verzeichnis in sechs Sprachen",
+          "details": "Die Oberfläche und die Bilder zum Teilen sind auf Englisch, Japanisch, Spanisch, Französisch, Deutsch und Portugiesisch verfügbar. On-Chain-Einträge, Namen, Adressen und zitierte Empfängerbezeichnungen bleiben im Original erhalten."
+        },
+        "pt": {
+          "title": "O registro da tesouraria em seis idiomas",
+          "details": "A interface e as imagens para compartilhar estão disponíveis em inglês, japonês, espanhol, francês, alemão e português. Os registros on-chain, nomes, endereços e rótulos de destinatários citados mantêm o texto original."
+        }
+      }
+    },
+    {
+      "date": "2026-12-30",
       "version": "1.3",
       "category": "Data",
       "title": "Public embed lookup index (/data/lookup.json), NCL headroom & verified recipient labels",
-      "details": "Published /data/lookup.json — a compact, zero-key, CORS-open JSON index keyed by CIP-1694 gov_action1... ID, stake1... address, DRepTalk proposer slug, and author name so governance platforms and wallets can embed verified funding and delivery summaries. Added live Net Change Limit (NCL) headroom tracking for 2025 (₳350M) and 2026–2027 (₳500M) periods and verbatim-quoted treasury recipient labels with DRepTalk recipient deep-links (incorporating Apache-2.0 research from katomm/dreptalk.com)."
+      "details": "Published /data/lookup.json — a compact, zero-key, CORS-open JSON index keyed by CIP-1694 gov_action1... ID, stake1... address, DRepTalk proposer slug, and author name so governance platforms and wallets can embed verified funding and delivery summaries. Added live Net Change Limit (NCL) headroom tracking for 2025 (₳350M) and 2026–2027 (₳500M) periods and verbatim-quoted treasury recipient labels with DRepTalk recipient deep-links (incorporating Apache-2.0 research from katomm/dreptalk.com).",
+      "translations": {
+        "ja": {
+          "title": "公開インデックス（/data/lookup.json）、NCL 残額、確認済み受取人ラベル",
+          "details": "ガバナンスサービスやウォレットに資金と実績の検証済み情報を表示できる、小さな JSON インデックスを公開しました。API キーは不要で、CORS に対応しています。CIP-1694 の gov_action1... ID、stake1... アドレス、DRepTalk の提案者スラッグ、著者名から検索できます。2025 年（₳350M）と 2026–2027 年（₳500M）の純変動上限（NCL）の残額の追跡と、原文どおりの受取人ラベルから DRepTalk へのリンクを追加しました。katomm/dreptalk.com の調査（Apache-2.0）を利用しています。"
+        },
+        "es": {
+          "title": "Índice público (/data/lookup.json), margen del NCL y etiquetas de destinatarios verificadas",
+          "details": "Publicamos un índice JSON compacto, sin clave de API y con CORS abierto. Las plataformas de gobernanza y las carteras pueden integrar resúmenes verificados de financiación y ejecución por ID de acción CIP-1694 (gov_action1...), dirección stake1..., identificador del proponente en DRepTalk o nombre del autor. Añadimos el margen actualizado del límite de cambio neto (NCL) para 2025 (₳350M) y 2026–2027 (₳500M), y etiquetas originales de destinatarios con enlaces a DRepTalk, basadas en la investigación de katomm/dreptalk.com (Apache-2.0)."
+        },
+        "fr": {
+          "title": "Index public (/data/lookup.json), marge du NCL et libellés vérifiés des bénéficiaires",
+          "details": "Les plateformes de gouvernance et les portefeuilles peuvent intégrer des synthèses vérifiées du financement et de la réalisation grâce à un index JSON compact, sans clé API et ouvert via CORS. La recherche accepte un identifiant CIP-1694 gov_action1..., une adresse stake1..., un identifiant de proposant DRepTalk ou un nom d’auteur. Ajout du suivi de la marge du plafond de variation nette (NCL) pour 2025 (₳350M) et 2026–2027 (₳500M), ainsi que des libellés originaux des bénéficiaires avec des liens vers DRepTalk, d’après les travaux de katomm/dreptalk.com (Apache-2.0)."
+        },
+        "de": {
+          "title": "Öffentlicher Index (/data/lookup.json), NCL-Spielraum und geprüfte Empfängernamen",
+          "details": "Über einen kompakten JSON-Index mit offenem CORS und ohne API-Schlüssel können Governance-Plattformen und Wallets geprüfte Angaben zu Förderung und Umsetzung einbetten. Als Schlüssel dienen die CIP-1694-ID gov_action1..., die stake1...-Adresse, der Antragsteller-Slug bei DRepTalk oder der Autorenname. Hinzu kommen der aktuelle Spielraum beim Net Change Limit (NCL) für 2025 (₳350M) und 2026–2027 (₳500M) sowie die ursprünglichen Empfängerbezeichnungen mit Links zu DRepTalk auf Basis der Recherche von katomm/dreptalk.com (Apache-2.0)."
+        },
+        "pt": {
+          "title": "Índice público (/data/lookup.json), margem do NCL e rótulos de destinatários verificados",
+          "details": "Publicamos um índice JSON compacto, sem chave de API e com CORS aberto. Plataformas de governança e carteiras podem incorporar resumos verificados de financiamento e entrega pelo ID de ação CIP-1694 gov_action1..., endereço stake1..., identificador do proponente no DRepTalk ou nome do autor. Adicionamos a margem atual do limite de variação líquida (NCL) para 2025 (₳350M) e 2026–2027 (₳500M) e os rótulos originais dos destinatários com links para o DRepTalk, com base na pesquisa de katomm/dreptalk.com (Apache-2.0)."
+        }
+      }
     },
     {
       "date": "2026-12-29",
       "version": "1.2.1",
       "category": "Accuracy",
       "title": "Forensic entity attribution audit & Challenge Setting pool exclusion",
-      "details": "Excluded 64 Fund 4–8 Project Catalyst Challenge Setting category pool proposals ($29.92M in next-fund category budgets, not direct proposer grants) to eliminate double-counting; separated Five Binaries (38 Catalyst proposals) from post-acquisition IOG Blockfrost Platform budgets and third-party Blockfrost proposals; re-attributed 14 vendor-specific CIP-1694 withdrawals from Intersect MBO to their verified Sundae-contract vendors (Cardano Foundation, Anzens/EMURGO, IOG, Flowdesk, Supplyoneers, Eryx, NFTCDN, Go Maestro, Vacuumlabs, TxPipe, and Midgard Labs); removed third-party title-mention false positives across NMKR, PRAGMA/Amaru, Anastasia Labs/Midgard Labs, OpShin, MeshJS, Gimbalabs, and Aiken; and normalized remaining Fund 9 title encoding artifacts."
+      "details": "Excluded 64 Fund 4–8 Project Catalyst Challenge Setting category pool proposals ($29.92M in next-fund category budgets, not direct proposer grants) to eliminate double-counting; separated Five Binaries (38 Catalyst proposals) from post-acquisition IOG Blockfrost Platform budgets and third-party Blockfrost proposals; re-attributed 14 vendor-specific CIP-1694 withdrawals from Intersect MBO to their verified Sundae-contract vendors (Cardano Foundation, Anzens/EMURGO, IOG, Flowdesk, Supplyoneers, Eryx, NFTCDN, Go Maestro, Vacuumlabs, TxPipe, and Midgard Labs); removed third-party title-mention false positives across NMKR, PRAGMA/Amaru, Anastasia Labs/Midgard Labs, OpShin, MeshJS, Gimbalabs, and Aiken; and normalized remaining Fund 9 title encoding artifacts.",
+      "translations": {
+        "ja": {
+          "title": "団体への帰属の精査と Challenge Setting 予算枠の除外",
+          "details": "二重計上を防ぐため、個別の助成ではなく次回の予算枠にあたる Project Catalyst Fund 4–8 の Challenge Setting 64 件（$29.92M）を除外しました。Five Binaries の 38 件と、買収後の IOG Blockfrost Platform 予算や第三者の Blockfrost 案件を分離しました。ベンダー別の CIP-1694 引き出し 14 件の帰属先を Intersect MBO から Sundae で確認した契約先（Cardano Foundation, Anzens/EMURGO, IOG, Flowdesk, Supplyoneers, Eryx, NFTCDN, Go Maestro, Vacuumlabs, TxPipe, Midgard Labs）に変更しました。タイトルへの言及だけに基づく誤った紐付け（NMKR, PRAGMA/Amaru, Anastasia Labs/Midgard Labs, OpShin, MeshJS, Gimbalabs, Aiken）と Fund 9 のタイトルの文字化けを修正しました。"
+        },
+        "es": {
+          "title": "Auditoría de atribuciones y exclusión de las reservas de Challenge Setting",
+          "details": "Para evitar duplicidades, excluimos 64 propuestas de Challenge Setting de los fondos 4–8 de Project Catalyst ($29.92M en presupuestos para el fondo siguiente). Separamos las 38 propuestas de Five Binaries de los presupuestos de IOG Blockfrost Platform posteriores a la adquisición y de las propuestas de terceros sobre Blockfrost. Reasignamos 14 retiros CIP-1694 de Intersect MBO a proveedores verificados en Sundae (Cardano Foundation, Anzens/EMURGO, IOG, Flowdesk, Supplyoneers, Eryx, NFTCDN, Go Maestro, Vacuumlabs, TxPipe, Midgard Labs). Corregimos asociaciones basadas solo en menciones en títulos (NMKR, PRAGMA/Amaru, Anastasia Labs/Midgard Labs, OpShin, MeshJS, Gimbalabs, Aiken) y errores de codificación en títulos del Fondo 9."
+        },
+        "fr": {
+          "title": "Audit des attributions et exclusion des enveloppes Challenge Setting",
+          "details": "Pour éviter les doubles comptes, nous avons exclu 64 propositions Challenge Setting des fonds 4–8 de Project Catalyst ($29.92M de budgets pour le fonds suivant). Nous avons distingué les 38 propositions de Five Binaries des budgets IOG Blockfrost Platform après acquisition et des propositions Blockfrost de tiers. Nous avons réattribué 14 retraits CIP-1694 d’Intersect MBO aux prestataires vérifiés sur Sundae (Cardano Foundation, Anzens/EMURGO, IOG, Flowdesk, Supplyoneers, Eryx, NFTCDN, Go Maestro, Vacuumlabs, TxPipe, Midgard Labs). Nous avons corrigé les associations fondées sur une simple mention dans un titre (NMKR, PRAGMA/Amaru, Anastasia Labs/Midgard Labs, OpShin, MeshJS, Gimbalabs, Aiken) et les erreurs d’encodage des titres du fonds 9."
+        },
+        "de": {
+          "title": "Prüfung der Zuordnungen und Ausschluss von Challenge-Setting-Budgets",
+          "details": "Um Doppelzählungen zu vermeiden, haben wir 64 Challenge-Setting-Anträge aus den Catalyst-Fonds 4–8 ausgeschlossen ($29.92M an Budgets für den Folgefonds). Die 38 Anträge von Five Binaries werden getrennt von den IOG-Budgets für die Blockfrost Platform nach der Übernahme und von Blockfrost-Anträgen Dritter erfasst. Wir haben 14 CIP-1694-Entnahmen von Intersect MBO den bei Sundae geprüften Anbietern zugeordnet (Cardano Foundation, Anzens/EMURGO, IOG, Flowdesk, Supplyoneers, Eryx, NFTCDN, Go Maestro, Vacuumlabs, TxPipe, Midgard Labs). Fehlerhafte Zuordnungen durch reine Titelnennungen (NMKR, PRAGMA/Amaru, Anastasia Labs/Midgard Labs, OpShin, MeshJS, Gimbalabs, Aiken) und Zeichenfehler in Titeln von Fonds 9 wurden korrigiert."
+        },
+        "pt": {
+          "title": "Auditoria de atribuições e exclusão dos orçamentos de Challenge Setting",
+          "details": "Para evitar a dupla contagem, excluímos 64 propostas de Challenge Setting dos fundos 4–8 do Project Catalyst ($29.92M em orçamentos para o fundo seguinte). Separamos as 38 propostas da Five Binaries dos orçamentos da IOG para a Blockfrost Platform após a aquisição e das propostas de terceiros sobre Blockfrost. Reatribuímos 14 retiradas CIP-1694 da Intersect MBO aos fornecedores verificados na Sundae (Cardano Foundation, Anzens/EMURGO, IOG, Flowdesk, Supplyoneers, Eryx, NFTCDN, Go Maestro, Vacuumlabs, TxPipe, Midgard Labs). Corrigimos associações baseadas apenas em menções nos títulos (NMKR, PRAGMA/Amaru, Anastasia Labs/Midgard Labs, OpShin, MeshJS, Gimbalabs, Aiken) e erros de codificação nos títulos do Fundo 9."
+        }
+      }
     },
     {
       "date": "2026-12-29",
       "version": "1.2",
       "category": "Data",
       "title": "Delivery track records, rejected CIP-1694 actions, historical balances and 120+ entities",
-      "details": "Added delivery and cancellation metrics (Completed, Cancelled, Active, Close-out reports, completion rate) to every entity and person record; integrated live Project Catalyst Proof-of-Achievement (PoA) milestone sign-offs, last activity dates, and stalled-project detection from the Catalyst Milestone Module; added all historical rejected and expired CIP-1694 Treasury Withdrawals with final DRep and Constitutional Committee tallies; added 1-year epoch-by-epoch Cardano treasury balance history and monthly Intersect on-chain disbursed cashflows; closed remaining unmapped on-chain CIP-1694 and Intersect records; expanded audited config/entities.json beyond 120 entities; and added this public changelog."
+      "details": "Added delivery and cancellation metrics (Completed, Cancelled, Active, Close-out reports, completion rate) to every entity and person record; integrated live Project Catalyst Proof-of-Achievement (PoA) milestone sign-offs, last activity dates, and stalled-project detection from the Catalyst Milestone Module; added all historical rejected and expired CIP-1694 Treasury Withdrawals with final DRep and Constitutional Committee tallies; added 1-year epoch-by-epoch Cardano treasury balance history and monthly Intersect on-chain disbursed cashflows; closed remaining unmapped on-chain CIP-1694 and Intersect records; expanded audited config/entities.json beyond 120 entities; and added this public changelog.",
+      "translations": {
+        "ja": {
+          "title": "実績、否決された CIP-1694 アクション、残高履歴、120 を超える団体",
+          "details": "団体と個人のページに完了、中止、進行中、完了報告書、完了率を追加しました。Catalyst Milestone Module の達成証明（PoA）承認、最終活動日、停滞案件を表示します。過去の否決・期限切れの CIP-1694 引き出しと DRep・憲法委員会の最終投票、1 年間のエポック別残高、Intersect の月別オンチェーン支払いも確認できます。CIP-1694 と Intersect の未紐付け案件を解消し、config/entities.json の確認済み団体を 120 超に拡大し、変更履歴を公開しました。"
+        },
+        "es": {
+          "title": "Ejecución, acciones CIP-1694 rechazadas, saldos históricos y más de 120 entidades",
+          "details": "Añadimos proyectos completados, cancelados y activos, informes de cierre y tasa de finalización por entidad y persona. Integramos las validaciones de hitos (PoA), la última actividad y la detección de proyectos estancados del módulo de hitos de Catalyst. Publicamos los retiros CIP-1694 rechazados y expirados con los votos finales de los DRep y del Comité Constitucional, el saldo por época de un año y los pagos mensuales en cadena de Intersect. Terminamos de vincular los registros CIP-1694 e Intersect, ampliamos config/entities.json a más de 120 entidades auditadas y publicamos este historial."
+        },
+        "fr": {
+          "title": "Réalisation, actions CIP-1694 rejetées, soldes historiques et plus de 120 entités",
+          "details": "Ajout des projets terminés, annulés et actifs, des rapports de clôture et du taux d’achèvement pour chaque entité et personne. Le module de jalons Catalyst fournit les validations PoA, la dernière activité et le suivi des projets à l’arrêt. Les retraits CIP-1694 rejetés ou expirés affichent les votes finaux des DRep et du Comité constitutionnel. Le registre présente un an de soldes par époque et les décaissements mensuels sur la blockchain d’Intersect. Tous les dossiers CIP-1694 et Intersect sont désormais associés, config/entities.json dépasse 120 entités vérifiées et le journal est public."
+        },
+        "de": {
+          "title": "Umsetzung, abgelehnte CIP-1694-Aktionen, historische Bestände und über 120 Organisationen",
+          "details": "Für jede Organisation und Person zeigen wir Abschlüsse, Abbrüche, aktive Projekte, Abschlussberichte und Abschlussquoten. Das Catalyst-Meilensteinmodul liefert PoA-Bestätigungen und die letzte Aktivität zur Erkennung stagnierender Projekte. Hinzu kommen abgelehnte und abgelaufene CIP-1694-Entnahmen mit den Endergebnissen der DReps und des Verfassungsausschusses, ein Jahr Treasury-Bestände je Epoche und monatliche On-Chain-Auszahlungen von Intersect. Alle CIP-1694- und Intersect-Einträge sind zugeordnet. Wir haben config/entities.json auf über 120 geprüfte Organisationen erweitert und dieses Änderungsprotokoll veröffentlicht."
+        },
+        "pt": {
+          "title": "Entregas, ações CIP-1694 rejeitadas, saldos históricos e mais de 120 entidades",
+          "details": "Adicionamos projetos concluídos, cancelados e ativos, relatórios de encerramento e taxa de conclusão por entidade e pessoa. Integramos as validações de marcos (PoA), a última atividade e a identificação de projetos parados do módulo de marcos do Catalyst. Publicamos as retiradas CIP-1694 rejeitadas ou expiradas com os votos finais dos DReps e do Comitê Constitucional, um ano de saldos por época e os pagamentos mensais on-chain da Intersect. Concluímos o mapeamento dos registros CIP-1694 e Intersect, ampliamos config/entities.json para mais de 120 entidades auditadas e publicamos este histórico."
+        }
+      }
     },
     {
       "date": "2026-12-29",
       "version": "1.1",
       "category": "Data",
       "title": "Complete Project Catalyst archive (Funds 2–Pilot 2026), 78 entities and canonical domain",
-      "details": "Archived 1,003 permanently closed Project Catalyst Funds 2–8 proposals from projectcatalyst.io alongside live Fund 9–Pilot 2026 milestone records (2,301 itemized proposals and 1,411 people in total); expanded audited entities to 78 with verified cardanodefi.io protocol cross-links; aligned Catalyst completed status strictly to published projectStatus; and deployed live on treasury.cardanodefi.io."
+      "details": "Archived 1,003 permanently closed Project Catalyst Funds 2–8 proposals from projectcatalyst.io alongside live Fund 9–Pilot 2026 milestone records (2,301 itemized proposals and 1,411 people in total); expanded audited entities to 78 with verified cardanodefi.io protocol cross-links; aligned Catalyst completed status strictly to published projectStatus; and deployed live on treasury.cardanodefi.io.",
+      "translations": {
+        "ja": {
+          "title": "Project Catalyst 全期間の記録（Fund 2–Pilot 2026）、78 団体、正式ドメイン",
+          "details": "projectcatalyst.io から終了済みの Fund 2–8 の 1,003 件を保存し、Fund 9–Pilot 2026 のマイルストーン記録と合わせて 2,301 件の提案と 1,411 人を収録しました。確認済み団体を 78 に拡大し、cardanodefi.io の対象プロトコルにリンクしました。完了判定には公開された projectStatus を使用し、treasury.cardanodefi.io で公開しました。"
+        },
+        "es": {
+          "title": "Archivo completo de Project Catalyst (Fondo 2–Piloto 2026), 78 entidades y dominio oficial",
+          "details": "Archivamos 1,003 propuestas cerradas de los fondos 2–8 de projectcatalyst.io junto a los hitos del Fondo 9 al Piloto 2026, con 2,301 propuestas y 1,411 personas en total. Ampliamos el registro a 78 entidades auditadas con enlaces verificados a protocolos de cardanodefi.io. El estado de finalización sigue el campo público projectStatus. El sitio se publicó en treasury.cardanodefi.io."
+        },
+        "fr": {
+          "title": "Archives complètes de Project Catalyst (fonds 2–Pilote 2026), 78 entités et domaine officiel",
+          "details": "Nous avons archivé 1,003 propositions closes des fonds 2–8 de projectcatalyst.io et intégré les jalons du fonds 9 au Pilote 2026, soit 2,301 propositions et 1,411 personnes. Le registre compte 78 entités vérifiées et des liens contrôlés vers les protocoles de cardanodefi.io. Le statut d’achèvement suit le champ public projectStatus. Le site est en ligne sur treasury.cardanodefi.io."
+        },
+        "de": {
+          "title": "Vollständiges Project-Catalyst-Archiv (Fonds 2 bis Pilot 2026), 78 Organisationen und offizielle Domain",
+          "details": "Wir haben 1,003 abgeschlossene Anträge aus den Fonds 2–8 von projectcatalyst.io archiviert und mit den Meilensteindaten von Fonds 9 bis Pilot 2026 zusammengeführt. Insgesamt sind 2,301 Anträge und 1,411 Personen erfasst. Das Verzeichnis umfasst 78 geprüfte Organisationen mit bestätigten Protokollverweisen auf cardanodefi.io. Der Abschlussstatus folgt dem veröffentlichten Feld projectStatus. Die Website ging unter treasury.cardanodefi.io online."
+        },
+        "pt": {
+          "title": "Arquivo completo do Project Catalyst (Fundo 2–Piloto 2026), 78 entidades e domínio oficial",
+          "details": "Arquivamos 1,003 propostas encerradas dos fundos 2–8 de projectcatalyst.io junto aos marcos do Fundo 9 ao Piloto 2026, somando 2,301 propostas e 1,411 pessoas. Ampliamos o registro para 78 entidades auditadas com links verificados para protocolos de cardanodefi.io. O estado de conclusão segue o campo público projectStatus. Publicamos o site em treasury.cardanodefi.io."
+        }
+      }
     },
     {
       "date": "2026-12-29",
       "version": "1.0",
       "category": "Launch",
       "title": "Initial Cardano Treasury Accountability Ledger release",
-      "details": "Launched treasury.cardanodefi.io combining three verifiable public funding rails — CIP-1694 on-chain Treasury Withdrawals (Koios), Intersect / Sundae on-chain vendor contracts (GraphQL), and Project Catalyst milestones — with 100% itemized reconciliation, zero Intersect double-counting, ADA vs. USD separation, universal ⌘K search, connected inspection drawers, and publication-ready PNG share cards."
+      "details": "Launched treasury.cardanodefi.io combining three verifiable public funding rails — CIP-1694 on-chain Treasury Withdrawals (Koios), Intersect / Sundae on-chain vendor contracts (GraphQL), and Project Catalyst milestones — with 100% itemized reconciliation, zero Intersect double-counting, ADA vs. USD separation, universal ⌘K search, connected inspection drawers, and publication-ready PNG share cards.",
+      "translations": {
+        "ja": {
+          "title": "Cardano トレジャー台帳の初回リリース",
+          "details": "treasury.cardanodefi.io で、CIP-1694 オンチェーン引き出し（Koios）、Intersect / Sundae のオンチェーン契約（GraphQL）、Project Catalyst のマイルストーンを公開しました。全額を明細と照合でき、Intersect の二重計上を防ぎ、ADA と USD を分けて表示します。横断検索（⌘K）、関連記録の詳細パネル、共有用 PNG 画像にも対応しています。"
+        },
+        "es": {
+          "title": "Lanzamiento del registro de rendición de cuentas de la tesorería de Cardano",
+          "details": "Lanzamos treasury.cardanodefi.io con retiros CIP-1694 en cadena (Koios), contratos de proveedores de Intersect / Sundae en cadena (GraphQL) e hitos de Project Catalyst. Todos los importes se concilian por partida, sin duplicar Intersect y separando ADA de USD. Incluye búsqueda global (⌘K), paneles de registros relacionados e imágenes PNG para compartir."
+        },
+        "fr": {
+          "title": "Lancement du registre de suivi de la trésorerie Cardano",
+          "details": "treasury.cardanodefi.io réunit les retraits CIP-1694 (Koios) et contrats de prestataires Intersect / Sundae (GraphQL) inscrits sur la blockchain, ainsi que les jalons de Project Catalyst. Chaque total se vérifie ligne par ligne, sans double comptage d’Intersect et en séparant ADA et USD. Le site propose une recherche globale (⌘K), des panneaux reliant les fiches et des images PNG à partager."
+        },
+        "de": {
+          "title": "Erste Veröffentlichung des Cardano-Treasury-Verzeichnisses",
+          "details": "Auf treasury.cardanodefi.io lassen sich CIP-1694-Entnahmen (Koios) und Intersect-/Sundae-Anbieterverträge (GraphQL) auf der Blockchain sowie Meilensteine von Project Catalyst prüfen. Jeder Gesamtbetrag ist einzeln aufgeschlüsselt. Intersect wird nur einmal gezählt und ADA und USD bleiben getrennt. Hinzu kommen die übergreifende Suche (⌘K), verknüpfte Detailansichten und PNG-Bilder zum Teilen."
+        },
+        "pt": {
+          "title": "Lançamento do registro de prestação de contas da tesouraria da Cardano",
+          "details": "Lançamos treasury.cardanodefi.io com retiradas CIP-1694 on-chain (Koios), contratos de fornecedores on-chain da Intersect / Sundae (GraphQL) e marcos do Project Catalyst. Cada total pode ser conferido item a item, sem dupla contagem da Intersect e com ADA e USD separados. O site inclui busca global (⌘K), painéis de registros relacionados e imagens PNG para compartilhar."
+        }
+      }
     }
   ]
 }

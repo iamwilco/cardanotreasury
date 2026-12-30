@@ -1,12 +1,13 @@
-import {search, searchGroups} from './model.mjs'
-import {$, esc, fmt, icon} from './ui.js'
+import {t} from './i18n.mjs'
+import {search} from './model.mjs'
+import {$, esc, fmt, icon, kindLabel, periodLabel, statusLabel} from './ui.js'
 
 function describe({row, group}, model) {
-  if (group === 'person') return [row.source, row.username && '@' + row.username, row.id]
-  if (group === 'entity') return [row.kind, row.proposalCount + ' proposals']
-  if (group === 'intersect') return [model.contracts.get(row.id).projectCode, row.status]
-  if (group === 'cip1694') return [row.status, row.period, row.id.slice(0, 12) + '…' + row.id.slice(-6)]
-  return [row.status, row.period, row.id]
+  if (group === 'person') return [kindLabel(row.source), row.username && '@' + row.username, row.id]
+  if (group === 'entity') return [kindLabel(row.kind), t('search.entityProposals', {count: row.proposalCount})]
+  if (group === 'intersect') return [model.contracts.get(row.id).projectCode, statusLabel(row.status)]
+  if (group === 'cip1694') return [statusLabel(row.status), periodLabel(row.period), row.id.slice(0, 12) + '…' + row.id.slice(-6)]
+  return [statusLabel(row.status), periodLabel(row.period), row.id]
 }
 
 export function setupSearch(model, inspect) {
@@ -25,30 +26,31 @@ export function setupSearch(model, inspect) {
   }
   // Keep broad searches responsive while leaving every group fully accessible.
   const expanded = new Set()
-  function update(expand) {
+  function update(expand, refresh = false) {
     if (expand) expanded.add(expand.dataset.more)
-    else expanded.clear()
+    else if (!refresh) expanded.clear()
     const groups = search(model.index, query.value)
     const count = Object.values(groups).reduce((sum, group) => sum + group.length, 0)
     let i = 0
     results.innerHTML = Object.entries(groups).map(([group, hits]) => {
       if (!hits.length) return ''
+      const label = t('search.group.' + group)
       const preview = count > 40 && !expanded.has(group) ? hits.slice(0, 6) : hits
-      return `<div role="group" aria-label="${searchGroups[group]}">
-        <div class="intent-label">${searchGroups[group]} · ${fmt(hits.length)}</div>
+      return `<div role="group" aria-label="${label}">
+        <div class="intent-label">${label} · ${fmt(hits.length)}</div>
         ${preview.map(hit => `<div role="option" id="hit-${i}" data-index="${i++}" data-key="${esc(hit.key)}" aria-selected="false">
           ${icon(icons[group])}<div><strong>${esc(hit.title)}</strong>
           <small>${esc(describe(hit, model).filter(Boolean).join(' · '))}</small></div>${icon('next')}
         </div>`).join('')}
         ${preview.length < hits.length ? `<div role="option" id="hit-${i}" data-index="${i++}" data-more="${group}" aria-selected="false">
-          Show all ${fmt(hits.length)} · ${searchGroups[group]} ${icon('next')}</div>` : ''}
+          ${t('search.showAll', {count: fmt(hits.length), group: label})} ${icon('next')}</div>` : ''}
       </div>`
-    }).join('') || '<p>No matches. Try a name, stake address or vendor code.</p>'
-    $('#result-count').textContent = query.value.trim() ? fmt(count) + (count === 1 ? ' match' : ' matches') : 'Suggested records'
+    }).join('') || '<p>' + t('search.noMatches') + '</p>'
+    $('#result-count').textContent = query.value.trim() ? t(count === 1 ? 'search.matchOne' : 'search.matchMany', {count: fmt(count)}) : t('search.suggested')
     options = results.querySelectorAll('[role=option]')
-    if (!expand) results.scrollTop = 0
+    if (!expand && !refresh) results.scrollTop = 0
     query.removeAttribute('aria-activedescendant')
-    highlight(expand ? Number(expand.dataset.index) : 0, !!expand)
+    highlight(refresh ? selected : expand ? Number(expand.dataset.index) : 0, !!expand)
   }
   function choose(option) {
     if (!option) return
@@ -90,5 +92,5 @@ export function setupSearch(model, inspect) {
       open()
     }
   })
-  return open
+  return {open, refresh: () => { if (palette.open) update(null, true) }}
 }
