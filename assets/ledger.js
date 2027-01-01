@@ -13,6 +13,7 @@ const main = $('main'), panel = $('#entity'), sheet = $('#sheet'), palette = $('
 const root = document.documentElement
 const directory = ['entities', 'people', 'proposals']
 const rails = ['cip1694', 'contracts', 'catalyst', 'cdh']
+const resources = ['reports', 'sources', 'changelog', 'defi']
 let model, state, search, timer
 const narrow = matchMedia('(max-width: 540px)')
 
@@ -102,6 +103,7 @@ function navigation(keys, title = '') {
 function navItem(key) {
   const attrs = `data-nav="${key}" aria-label="${t('nav.' + key)}" title="${t('nav.' + key)}"`
   const contents = icon(({cip1694: 'treasury', defi: 'chain'})[key] || key) + '<span>' + t('nav.' + key) + '</span>'
+  if (key === 'reports') return `<a ${attrs} href="/reports/2026/" hreflang="en" target="_blank" rel="noopener">${contents}${icon('out')}</a>`
   if (key === 'defi') return `<a ${attrs} href="https://cardanodefi.io" target="_blank" rel="noopener">${contents}${icon('out')}</a>`
   if (key === 'cip1694') return `<a ${attrs} href="?rail=cip1694#proposals">${contents}</a>`
   if (pages.includes(key)) return `<a ${attrs} href="#${key}">${contents}</a>`
@@ -121,7 +123,7 @@ function updateNav() {
 function header() {
   localizeArchiveSearch(model)
   $('#views').innerHTML = navigation(['overview', 'search']) + navigation(directory, t('nav.directory')) +
-    navigation(rails, t('nav.fundingRails')) + navigation(['sources', 'changelog', 'defi'])
+    navigation(rails, t('nav.fundingRails')) + navigation(resources)
   $('#dock').innerHTML = ['overview', 'search', 'directory', 'rails', 'menu'].map(navItem).join('')
   const {macro, generatedAt} = model.treasury
   const price = macro.adaPriceUsd ? 'ADA ' + figure(t('def.price.title'), '$' + macro.adaPriceUsd, 'price', '$' + fmt(macro.adaPriceUsd, 4)) : ''
@@ -167,7 +169,7 @@ function showInfo(key) {
 function showMenu(key) {
   const theme = `<button data-theme-action>${$('#theme').innerHTML}${$('#theme').title}</button>`
   const contents = key === 'directory' ? navigation(directory) : key === 'rails' ? navigation(rails) :
-    navigation(['sources', 'changelog', 'defi']) + languageSelect(true) + theme
+    navigation(resources) + languageSelect(true) + theme
   openSheet(t('nav.' + key), contents, key)
   updateNav()
 }

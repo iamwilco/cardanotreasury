@@ -119,6 +119,10 @@ function overview({treasury, directory: d}, filters = {}) {
   const quarter = periodLabel(latest.quarter)
   return takeaway(t('overview.takeaway', {quarter: esc(quarter), count: fmt(latest.count),
     amount: amount(quarter + ' · ' + t('drawer.authorized'), latest.ada, 'cip1694', 'ADA', true)})) + `
+    <a class="annual-report" href="/reports/2026/" hreflang="en" target="_blank" rel="noopener">
+      <strong>${t('overview.annualReport')} ${icon('out')}</strong>
+      <span>${t('overview.reportSummary')}</span>
+    </a>
     <div class="spread">
       <section class="balance">
         ${toolbar(`<h1>${t('overview.balance')} ${info('balance')}</h1>`, pngButton())}

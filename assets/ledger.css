@@ -160,6 +160,11 @@ footer a:hover,.proof a:hover,.source-list a:hover,.hint a:hover{text-decoration
 .takeaway{font-size:clamp(16px,1.35vw,19px);line-height:1.55;letter-spacing:-.022em;margin:0 0 24px;padding-bottom:17px;border-bottom:1px solid var(--rule);color:var(--ink)}
 .takeaway .number{font-size:.97em;font-weight:550}
 .takeaway time{white-space:nowrap}
+.takeaway:has(+.annual-report){padding-bottom:0;border:0;margin-bottom:5px}
+.annual-report{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;padding:4px 0 16px;margin-bottom:24px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--muted)}
+.annual-report strong{display:inline-flex;align-items:center;gap:3px;font-weight:560;color:var(--blue)}
+.annual-report .icon{width:15px;height:15px}
+.annual-report:hover strong{text-decoration:underline;text-underline-offset:3px}
 .row{display:flex;align-items:center;min-height:46px;border-bottom:1px solid var(--rule);padding:9px 0}
 .row>span{color:var(--muted)}
 .row:last-child{border-bottom:none}
@@ -599,6 +604,7 @@ dialog::backdrop{background:#0c132a66}
   .funding .primary{flex-direction:row;align-items:center;margin-top:9px}
   .funding p{margin-top:10px}
   .funding section:last-child p{max-width:285px}
+  .annual-report{font-size:13px;margin-bottom:16px;padding-bottom:14px}
   .takeaway{margin-bottom:16px;padding-bottom:15px;font-size:16px}
   h1,h2{font-size:19px;gap:4px}
   main>.toolbar h1{font-size:25px}

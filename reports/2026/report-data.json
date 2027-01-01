@@ -1,0 +1,6034 @@
+{
+  "year": 2026,
+  "treasurySnapshot": "2027-01-01T07:30:55.059Z",
+  "reserveSnapshot": "2026-12-30T21:45:43.130Z",
+  "revision": "a338b6974f225a6d3a19b27ea8ec01625caec39f",
+  "sources": {
+    "Opening price": "https://coins.llama.fi/prices/historical/1767225600/coingecko:cardano",
+    "Closing price": "https://coins.llama.fi/prices/historical/1798761600/coingecko:cardano",
+    "DefiLlama": "https://coins.llama.fi/chart/coingecko:cardano?start=1596059091&span=500&period=5d",
+    "CIP-1694": "https://cips.cardano.org/cip/CIP-1694",
+    "Vote threshold": "https://api.koios.rest/api/v1/epoch_params?_epoch_no=677",
+    "DeFi data": "https://www.cardanodefi.io/data/history/2026-12-30.json",
+    "Epoch data": "https://github.com/iamwilco/cardanotreasury/blob/a338b6974f225a6d3a19b27ea8ec01625caec39f/data/treasury.json",
+    "Koios": "https://api.koios.rest/api/v1/totals?select=epoch_no,treasury&order=epoch_no.asc&limit=1000",
+    "Koios DReps": "https://api.koios.rest/api/v1/drep_list?registered=eq.true&select=drep_id&limit=1000&offset=0",
+    "Koios actions": "https://api.koios.rest/api/v1/proposal_list?proposal_type=eq.TreasuryWithdrawals&select=proposal_id,enacted_epoch,proposed_epoch,expired_epoch,dropped_epoch,withdrawal",
+    "Sundae API": "https://api.treasury.sundae.fi/graphql",
+    "Directory": "https://github.com/iamwilco/cardanotreasury/blob/a338b6974f225a6d3a19b27ea8ec01625caec39f/data/directory.json",
+    "CDH": "https://github.com/iamwilco/cardanotreasury/blob/a338b6974f225a6d3a19b27ea8ec01625caec39f/data/cdh-archive.json"
+  },
+  "opening": {
+    "date": "2026-01-01",
+    "timestamp": 1767225600,
+    "epoch": 604,
+    "treasuryAda": 1668608511,
+    "adaPriceUsd": 0.3328718938043073,
+    "treasuryUsd": 555432875,
+    "priceTime": "2025-12-31T23:59:59.000Z"
+  },
+  "closing": {
+    "date": "2027-01-01",
+    "timestamp": 1798761600,
+    "epoch": 677,
+    "treasuryAda": 1458765116,
+    "adaPriceUsd": 0.12470496681979969,
+    "treasuryUsd": 181915255,
+    "priceTime": "2027-01-01T00:00:00.000Z"
+  },
+  "priceRule": "Nearest published DefiLlama observation to each UTC boundary. Whole ADA from the epoch in force at that instant. Historical series samples epoch starts separately.",
+  "governance": {
+    "epoch": 677,
+    "thresholdPct": 67,
+    "registered": 1044,
+    "active": 245,
+    "named": {
+      "totalAda": 4071807438.855928,
+      "first": 9,
+      "second": 17,
+      "topTen": 53.52953995834703,
+      "firstShare": 50.695158555473,
+      "secondShare": 68.14066127610121
+    },
+    "adjusted": {
+      "totalAda": 4191622547.812001,
+      "first": 10,
+      "second": 18,
+      "topTen": 51.999428983582455,
+      "firstShare": 51.999428983582455,
+      "secondShare": 67.97081064840324
+    },
+    "alwaysNoConfidenceLovelace": "119815108956073",
+    "activeNamedStakeLovelace": [
+      "492905556451547",
+      "309911724265004",
+      "234301170718693",
+      "230549031041547",
+      "210993363346444",
+      "173826780783208",
+      "150775779650926",
+      "141490616505931",
+      "119455214438257",
+      "115410552807774",
+      "99563007414542",
+      "95922351563599",
+      "85440120854085",
+      "82541710764004",
+      "81603736472489",
+      "75034950455811",
+      "74830847192049",
+      "74523310343161",
+      "70073030918754",
+      "66155470672677",
+      "53986172920075",
+      "45524413304443",
+      "44014598272374",
+      "41913139966707",
+      "41895670613869",
+      "36341178857993",
+      "34272103972189",
+      "32652960881262",
+      "29787334473441",
+      "29164366417172",
+      "27254917702342",
+      "27030086487661",
+      "26548910337098",
+      "25519239765910",
+      "24464841421860",
+      "24427070085242",
+      "24288340608250",
+      "22992355854707",
+      "22455077533178",
+      "21478440899351",
+      "21027610389026",
+      "20245346593642",
+      "18767744630172",
+      "16442580568162",
+      "16199008324635",
+      "16167549262033",
+      "13063584216265",
+      "12369392107988",
+      "11957464996558",
+      "11589144345298",
+      "10846037789622",
+      "10365673645740",
+      "8791619141590",
+      "8040849064387",
+      "7473196103614",
+      "7132174951393",
+      "7025889107078",
+      "6704825067951",
+      "6567680844586",
+      "6070861113524",
+      "6007899821767",
+      "5861321472951",
+      "5810671589652",
+      "5757547521678",
+      "5697961755659",
+      "5532862218897",
+      "5357992824123",
+      "5226180604211",
+      "5168032953593",
+      "5159571806019",
+      "4656917936236",
+      "4365165231280",
+      "4211840119545",
+      "3617762811924",
+      "3555613035721",
+      "3488203978433",
+      "3478721620275",
+      "3429615121858",
+      "3424187561440",
+      "3295334793794",
+      "3263883515763",
+      "3246303079716",
+      "3121905856383",
+      "3062666520355",
+      "2875536826474",
+      "2787128193920",
+      "2755751082961",
+      "2637895564551",
+      "2540681942222",
+      "2503439769078",
+      "2431645846055",
+      "2418404789083",
+      "2415956336841",
+      "2340323271506",
+      "2292372373300",
+      "2206921604745",
+      "2006744288774",
+      "1944075962711",
+      "1840335605411",
+      "1758385038348",
+      "1663954191276",
+      "1653325415380",
+      "1589375722208",
+      "1547324097102",
+      "1514721572925",
+      "1460536448625",
+      "1439931094329",
+      "1436616532403",
+      "1435201758296",
+      "1365587670873",
+      "1347851481547",
+      "1267003925131",
+      "1253466458348",
+      "1251266905957",
+      "1224403373420",
+      "1208671498272",
+      "1174669551408",
+      "1161421480672",
+      "1153584218572",
+      "1147312166942",
+      "1146885506145",
+      "1131694024648",
+      "1105652006377",
+      "1052367242995",
+      "1034413324307",
+      "1030478433837",
+      "996034897102",
+      "980304774268",
+      "959132546025",
+      "956297155446",
+      "951789304935",
+      "940835446655",
+      "925910210451",
+      "918129261966",
+      "915256701921",
+      "911258482576",
+      "910247125118",
+      "908399980051",
+      "883111180394",
+      "879164493335",
+      "817949767340",
+      "808258126099",
+      "785151405749",
+      "770967789046",
+      "721028580062",
+      "692010330391",
+      "688458981443",
+      "664994330739",
+      "632860343296",
+      "628393697758",
+      "596541092533",
+      "593538924345",
+      "573157298602",
+      "483022396470",
+      "440859974553",
+      "417756301023",
+      "412719613347",
+      "408020754192",
+      "406644221410",
+      "401787072674",
+      "395456000360",
+      "388539510826",
+      "384123503984",
+      "368893275516",
+      "361188044493",
+      "354015112383",
+      "353888989119",
+      "344657379591",
+      "333307579665",
+      "332226500437",
+      "331113166042",
+      "323307056065",
+      "316121527761",
+      "308117985590",
+      "303236201789",
+      "297531507449",
+      "290487382873",
+      "286703094181",
+      "285125548427",
+      "254491862663",
+      "246584142541",
+      "220488081374",
+      "216176977775",
+      "215022521767",
+      "214677041186",
+      "202624435777",
+      "181508860454",
+      "174416216820",
+      "171378207038",
+      "166761031539",
+      "160661455683",
+      "159926729724",
+      "151934688808",
+      "148505020335",
+      "144413611924",
+      "140029739137",
+      "123535955039",
+      "122405736331",
+      "120740965262",
+      "105384760631",
+      "102761112148",
+      "101204337821",
+      "96041113432",
+      "93975838215",
+      "80165449347",
+      "77383477873",
+      "66614326808",
+      "64187821194",
+      "64088009435",
+      "59731021975",
+      "54436689320",
+      "53864996472",
+      "53788326091",
+      "49051370729",
+      "45505782667",
+      "36937218394",
+      "31926846625",
+      "31593531419",
+      "25964864710",
+      "24272560646",
+      "12102576304",
+      "11140988738",
+      "9090230253",
+      "9047235006",
+      "8139215127",
+      "6004852239",
+      "5947422298",
+      "5116562488",
+      "4229237559",
+      "4129366133",
+      "3909787793",
+      "3742750548",
+      "2827353626",
+      "2144460174",
+      "1666892663",
+      "1385472724",
+      "1176090604",
+      "1175125537",
+      "897910368",
+      "547060906",
+      "413186754",
+      "89129587",
+      "49821887",
+      "7812675",
+      "6000804"
+    ],
+    "method": "Koios drep_info with registered IDs from drep_list, 1 January 2027. Rank active positive balances. In the second calculation add Always No Confidence to the denominator. Both exclude Always Abstain. No proposal-specific abstentions assumed."
+  },
+  "withdrawals": [
+    {
+      "id": "gov_action1vrkk4dpuss8l3z9g4uc2rmf8ks0f7j534zvz9v4k85dlc54wa3zsqq68rx0",
+      "date": "2025-07-18",
+      "ada": 1500000,
+      "usdAtEnactment": 1231064,
+      "usdAtClose": 187057,
+      "price": "https://coins.llama.fi/prices/historical/1752875091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1vrkk4dpuss8l3z9g4uc2rmf8ks0f7j534zvz9v4k85dlc54wa3zsqq68rx0",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1vrkk4dpuss8l3z9g4uc2rmf8ks0f7j534zvz9v4k85dlc54wa3zsqq68rx0"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqz6d98zp",
+      "date": "2025-08-07",
+      "ada": 96817080,
+      "usdAtEnactment": 74842314,
+      "usdAtClose": 12073571,
+      "price": "https://coins.llama.fi/prices/historical/1754603091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqz6d98zp",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqz6d98zp"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpwywvhcq",
+      "date": "2025-08-07",
+      "ada": 69459000,
+      "usdAtEnactment": 53693752,
+      "usdAtClose": 8661882,
+      "price": "https://coins.llama.fi/prices/historical/1754603091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpwywvhcq",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpwywvhcq"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqqfgyy3v",
+      "date": "2025-08-07",
+      "ada": 2162096,
+      "usdAtEnactment": 1671361,
+      "usdAtClose": 269624,
+      "price": "https://coins.llama.fi/prices/historical/1754603091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqqfgyy3v",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqqfgyy3v"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlzqhm6e8q",
+      "date": "2025-08-12",
+      "ada": 26840000,
+      "usdAtEnactment": 22791508,
+      "usdAtClose": 3347081,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlzqhm6e8q",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlzqhm6e8q"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlp2tyw3h6",
+      "date": "2025-08-12",
+      "ada": 15750000,
+      "usdAtEnactment": 13374302,
+      "usdAtClose": 1964103,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlp2tyw3h6",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlp2tyw3h6"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqudh2k4c",
+      "date": "2025-08-12",
+      "ada": 11070323,
+      "usdAtEnactment": 9400498,
+      "usdAtClose": 1380524,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqudh2k4c",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqudh2k4c"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpsn5rx0e",
+      "date": "2025-08-12",
+      "ada": 6000000,
+      "usdAtEnactment": 5094972,
+      "usdAtClose": 748230,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpsn5rx0e",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpsn5rx0e"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqkqx0ecg",
+      "date": "2025-08-12",
+      "ada": 5885000,
+      "usdAtEnactment": 4997318,
+      "usdAtClose": 733889,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqkqx0ecg",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqkqx0ecg"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlp730y0dn",
+      "date": "2025-08-12",
+      "ada": 4000000,
+      "usdAtEnactment": 3396648,
+      "usdAtClose": 498820,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlp730y0dn",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlp730y0dn"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqyxzxz7k",
+      "date": "2025-08-12",
+      "ada": 1300000,
+      "usdAtEnactment": 1103911,
+      "usdAtClose": 162116,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqyxzxz7k",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqyxzxz7k"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqwtnrdnx",
+      "date": "2025-08-12",
+      "ada": 1161000,
+      "usdAtEnactment": 985877,
+      "usdAtClose": 144782,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqwtnrdnx",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqwtnrdnx"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlq77jt4x4",
+      "date": "2025-08-12",
+      "ada": 700000,
+      "usdAtEnactment": 594413,
+      "usdAtClose": 87293,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlq77jt4x4",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlq77jt4x4"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpz4s2af8",
+      "date": "2025-08-12",
+      "ada": 657692,
+      "usdAtEnactment": 558487,
+      "usdAtClose": 82017,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpz4s2af8",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpz4s2af8"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlq5nrw6t9",
+      "date": "2025-08-12",
+      "ada": 600000,
+      "usdAtEnactment": 509497,
+      "usdAtClose": 74823,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlq5nrw6t9",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlq5nrw6t9"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpqx4t762",
+      "date": "2025-08-12",
+      "ada": 583000,
+      "usdAtEnactment": 495061,
+      "usdAtClose": 72703,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpqx4t762",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpqx4t762"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqczags6z",
+      "date": "2025-08-12",
+      "ada": 578571,
+      "usdAtEnactment": 491301,
+      "usdAtClose": 72151,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqczags6z",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqczags6z"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqx488pdm",
+      "date": "2025-08-12",
+      "ada": 424800,
+      "usdAtEnactment": 360724,
+      "usdAtClose": 52975,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqx488pdm",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqx488pdm"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlzyc3clg6",
+      "date": "2025-08-12",
+      "ada": 314800,
+      "usdAtEnactment": 267316,
+      "usdAtClose": 39257,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlzyc3clg6",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlzyc3clg6"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqj0vdlhj",
+      "date": "2025-08-12",
+      "ada": 300000,
+      "usdAtEnactment": 254749,
+      "usdAtClose": 37411,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqj0vdlhj",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqj0vdlhj"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpyflfc4s",
+      "date": "2025-08-12",
+      "ada": 266667,
+      "usdAtEnactment": 226443,
+      "usdAtClose": 33255,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpyflfc4s",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpyflfc4s"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlq63cfnf0",
+      "date": "2025-08-12",
+      "ada": 243478,
+      "usdAtEnactment": 206752,
+      "usdAtClose": 30363,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlq63cfnf0",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlq63cfnf0"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqghuqg03",
+      "date": "2025-08-12",
+      "ada": 220914,
+      "usdAtEnactment": 187592,
+      "usdAtClose": 27549,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqghuqg03",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqghuqg03"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlq2yeptuu",
+      "date": "2025-08-12",
+      "ada": 220914,
+      "usdAtEnactment": 187592,
+      "usdAtClose": 27549,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlq2yeptuu",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlq2yeptuu"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqsufvuyl",
+      "date": "2025-08-12",
+      "ada": 220914,
+      "usdAtEnactment": 187592,
+      "usdAtClose": 27549,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqsufvuyl",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqsufvuyl"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpgcp0jyh",
+      "date": "2025-08-12",
+      "ada": 212000,
+      "usdAtEnactment": 180022,
+      "usdAtClose": 26437,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpgcp0jyh",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpgcp0jyh"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlzzy7m65d",
+      "date": "2025-08-12",
+      "ada": 199911,
+      "usdAtEnactment": 169757,
+      "usdAtClose": 24930,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlzzy7m65d",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlzzy7m65d"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqvckzwqt",
+      "date": "2025-08-12",
+      "ada": 130903,
+      "usdAtEnactment": 111158,
+      "usdAtClose": 16324,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqvckzwqt",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlqvckzwqt"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlzgf074ea",
+      "date": "2025-08-12",
+      "ada": 104347,
+      "usdAtEnactment": 88608,
+      "usdAtClose": 13013,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlzgf074ea",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlzgf074ea"
+    },
+    {
+      "id": "gov_action193leqzml768nz7nmpepzx822a5mzyanqhtewaxjtul5gp6uhwvfsqgl2qg0",
+      "date": "2025-08-12",
+      "ada": 99600,
+      "usdAtEnactment": 84577,
+      "usdAtClose": 12421,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action193leqzml768nz7nmpepzx822a5mzyanqhtewaxjtul5gp6uhwvfsqgl2qg0",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action193leqzml768nz7nmpepzx822a5mzyanqhtewaxjtul5gp6uhwvfsqgl2qg0"
+    },
+    {
+      "id": "gov_action18nefry4qacd80xzs2srjahxm2e4vz3c8wvrr03rrtk8mdqfuknysq66459t",
+      "date": "2025-08-12",
+      "ada": 45217,
+      "usdAtEnactment": 38397,
+      "usdAtClose": 5639,
+      "price": "https://coins.llama.fi/prices/historical/1755035091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action18nefry4qacd80xzs2srjahxm2e4vz3c8wvrr03rrtk8mdqfuknysq66459t",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action18nefry4qacd80xzs2srjahxm2e4vz3c8wvrr03rrtk8mdqfuknysq66459t"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlp5u7pqqr",
+      "date": "2025-08-17",
+      "ada": 12000000,
+      "usdAtEnactment": 11442492,
+      "usdAtClose": 1496460,
+      "price": "https://coins.llama.fi/prices/historical/1755467091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlp5u7pqqr",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlp5u7pqqr"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpjq3z9u5",
+      "date": "2025-08-17",
+      "ada": 6000000,
+      "usdAtEnactment": 5721246,
+      "usdAtClose": 748230,
+      "price": "https://coins.llama.fi/prices/historical/1755467091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpjq3z9u5",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpjq3z9u5"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpcdq823y",
+      "date": "2025-08-22",
+      "ada": 3126000,
+      "usdAtEnactment": 2930112,
+      "usdAtClose": 389828,
+      "price": "https://coins.llama.fi/prices/historical/1755899091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpcdq823y",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpcdq823y"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlp679xfzf",
+      "date": "2025-08-22",
+      "ada": 889500,
+      "usdAtEnactment": 833760,
+      "usdAtClose": 110925,
+      "price": "https://coins.llama.fi/prices/historical/1755899091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlp679xfzf",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlp679xfzf"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlzxt5eumh",
+      "date": "2025-08-22",
+      "ada": 750000,
+      "usdAtEnactment": 703002,
+      "usdAtClose": 93529,
+      "price": "https://coins.llama.fi/prices/historical/1755899091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlzxt5eumh",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlzxt5eumh"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpx66gmxa",
+      "date": "2025-08-22",
+      "ada": 605000,
+      "usdAtEnactment": 567088,
+      "usdAtClose": 75447,
+      "price": "https://coins.llama.fi/prices/historical/1755899091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpx66gmxa",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpx66gmxa"
+    },
+    {
+      "id": "gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpvhtd5td",
+      "date": "2025-08-22",
+      "ada": 592780,
+      "usdAtEnactment": 555634,
+      "usdAtClose": 73923,
+      "price": "https://coins.llama.fi/prices/historical/1755899091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpvhtd5td",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13tfag48nf94rtjcdq7c06vhkslmxxw9h6c88sl7q5g5nnewcsvlpvhtd5td"
+    },
+    {
+      "id": "gov_action1q0m8z7glm9cprucwf44hdjdfra8khnakpm3hu5ueh929hvljw4aqqzuxfxz",
+      "date": "2025-11-30",
+      "ada": 5000000,
+      "usdAtEnactment": 2116398,
+      "usdAtClose": 623525,
+      "price": "https://coins.llama.fi/prices/historical/1764539091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1q0m8z7glm9cprucwf44hdjdfra8khnakpm3hu5ueh929hvljw4aqqzuxfxz",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1q0m8z7glm9cprucwf44hdjdfra8khnakpm3hu5ueh929hvljw4aqqzuxfxz"
+    },
+    {
+      "id": "gov_action1lqun78lcznfa2gek49m3ydslakfnm8heargfp8sax9fk54yl6ghsqp042zv",
+      "date": "2026-01-09",
+      "ada": 70000000,
+      "usdAtEnactment": 27409382,
+      "usdAtClose": 8729348,
+      "price": "https://coins.llama.fi/prices/historical/1767995091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1lqun78lcznfa2gek49m3ydslakfnm8heargfp8sax9fk54yl6ghsqp042zv",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1lqun78lcznfa2gek49m3ydslakfnm8heargfp8sax9fk54yl6ghsqp042zv"
+    },
+    {
+      "id": "gov_action19uhuy5uame2s60yrh6n8cyds8ps5q7tkh05dqlzmpcfy429p9w4qq5ll3g0",
+      "date": "2026-03-25",
+      "ada": 10142000,
+      "usdAtEnactment": 2732386,
+      "usdAtClose": 1264758,
+      "price": "https://coins.llama.fi/prices/historical/1774475091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action19uhuy5uame2s60yrh6n8cyds8ps5q7tkh05dqlzmpcfy429p9w4qq5ll3g0",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action19uhuy5uame2s60yrh6n8cyds8ps5q7tkh05dqlzmpcfy429p9w4qq5ll3g0"
+    },
+    {
+      "id": "gov_action13qr78nhrhetywapvx2wpm63y9uxpc2dc45zsu9gkncasxqhuhltqqqfu32x",
+      "date": "2026-04-09",
+      "ada": 50000000,
+      "usdAtEnactment": 12838003,
+      "usdAtClose": 6235248,
+      "price": "https://coins.llama.fi/prices/historical/1775771091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action13qr78nhrhetywapvx2wpm63y9uxpc2dc45zsu9gkncasxqhuhltqqqfu32x",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action13qr78nhrhetywapvx2wpm63y9uxpc2dc45zsu9gkncasxqhuhltqqqfu32x"
+    },
+    {
+      "id": "gov_action17dfgtkeufcy945e3ssanqpmn09ft3gezhvepvvg7msmlmaz260dqqjtsmpe",
+      "date": "2026-04-14",
+      "ada": 6900000,
+      "usdAtEnactment": 1661495,
+      "usdAtClose": 860464,
+      "price": "https://coins.llama.fi/prices/historical/1776203091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action17dfgtkeufcy945e3ssanqpmn09ft3gezhvepvvg7msmlmaz260dqqjtsmpe",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action17dfgtkeufcy945e3ssanqpmn09ft3gezhvepvvg7msmlmaz260dqqjtsmpe"
+    },
+    {
+      "id": "gov_action1uhzd06a26qavzflvrx3gvcz6rzxkl6su2ns8t3seef5e8dl6nlgsqcgtufg",
+      "date": "2026-04-14",
+      "ada": 800000,
+      "usdAtEnactment": 192637,
+      "usdAtClose": 99764,
+      "price": "https://coins.llama.fi/prices/historical/1776203091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1uhzd06a26qavzflvrx3gvcz6rzxkl6su2ns8t3seef5e8dl6nlgsqcgtufg",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1uhzd06a26qavzflvrx3gvcz6rzxkl6su2ns8t3seef5e8dl6nlgsqcgtufg"
+    },
+    {
+      "id": "gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qx4njfhm",
+      "date": "2026-05-29",
+      "ada": 62134630,
+      "usdAtEnactment": 14492647,
+      "usdAtClose": 7748497,
+      "price": "https://coins.llama.fi/prices/historical/1780091091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qx4njfhm",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qx4njfhm"
+    },
+    {
+      "id": "gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qyxkn2yk",
+      "date": "2026-05-29",
+      "ada": 27714342,
+      "usdAtEnactment": 6464256,
+      "usdAtClose": 3456116,
+      "price": "https://coins.llama.fi/prices/historical/1780091091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qyxkn2yk",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qyxkn2yk"
+    },
+    {
+      "id": "gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qz6es0cp",
+      "date": "2026-05-29",
+      "ada": 13103039,
+      "usdAtEnactment": 3056230,
+      "usdAtClose": 1634014,
+      "price": "https://coins.llama.fi/prices/historical/1780091091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qz6es0cp",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qz6es0cp"
+    },
+    {
+      "id": "gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3q2yd5rxu",
+      "date": "2026-05-29",
+      "ada": 13078578,
+      "usdAtEnactment": 3050525,
+      "usdAtClose": 1630964,
+      "price": "https://coins.llama.fi/prices/historical/1780091091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3q2yd5rxu",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3q2yd5rxu"
+    },
+    {
+      "id": "gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qvczhx6t",
+      "date": "2026-05-29",
+      "ada": 11877575,
+      "usdAtEnactment": 2770396,
+      "usdAtClose": 1481193,
+      "price": "https://coins.llama.fi/prices/historical/1780091091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qvczhx6t",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qvczhx6t"
+    },
+    {
+      "id": "gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qqfu3vtv",
+      "date": "2026-05-29",
+      "ada": 3601926,
+      "usdAtEnactment": 840134,
+      "usdAtClose": 449178,
+      "price": "https://coins.llama.fi/prices/historical/1780091091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qqfu3vtv",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qqfu3vtv"
+    },
+    {
+      "id": "gov_action1ggr2uz7prwn5l84cdn2krwngfez0p7wluy4u3u3ez9pz5ls2whesqnsjly8",
+      "date": "2026-06-03",
+      "ada": 4600000,
+      "usdAtEnactment": 934756,
+      "usdAtClose": 573643,
+      "price": "https://coins.llama.fi/prices/historical/1780523091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1ggr2uz7prwn5l84cdn2krwngfez0p7wluy4u3u3ez9pz5ls2whesqnsjly8",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1ggr2uz7prwn5l84cdn2krwngfez0p7wluy4u3u3ez9pz5ls2whesqnsjly8"
+    },
+    {
+      "id": "gov_action18u8lpkzge2csxe3plynn9lh4agwtv3nrqkyfwalwj4ykjv7l68jqqzmul9z",
+      "date": "2026-06-03",
+      "ada": 3303750,
+      "usdAtEnactment": 671348,
+      "usdAtClose": 411994,
+      "price": "https://coins.llama.fi/prices/historical/1780523091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action18u8lpkzge2csxe3plynn9lh4agwtv3nrqkyfwalwj4ykjv7l68jqqzmul9z",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action18u8lpkzge2csxe3plynn9lh4agwtv3nrqkyfwalwj4ykjv7l68jqqzmul9z"
+    },
+    {
+      "id": "gov_action1ttgs45ulfxs0jwkfrecystc3flduhszmyzk8wnd7yw5za77tsg9qq4afmus",
+      "date": "2026-06-13",
+      "ada": 32916000,
+      "usdAtEnactment": 5681546,
+      "usdAtClose": 4104789,
+      "price": "https://coins.llama.fi/prices/historical/1781387091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1ttgs45ulfxs0jwkfrecystc3flduhszmyzk8wnd7yw5za77tsg9qq4afmus",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1ttgs45ulfxs0jwkfrecystc3flduhszmyzk8wnd7yw5za77tsg9qq4afmus"
+    },
+    {
+      "id": "gov_action1cp0w6zwgwpj98jtu3r2q838lgwmhs6j49l58zx4q05lx220lmzaqqztnljz",
+      "date": "2026-06-23",
+      "ada": 23000000,
+      "usdAtEnactment": 3463280,
+      "usdAtClose": 2868214,
+      "price": "https://coins.llama.fi/prices/historical/1782251091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1cp0w6zwgwpj98jtu3r2q838lgwmhs6j49l58zx4q05lx220lmzaqqztnljz",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1cp0w6zwgwpj98jtu3r2q838lgwmhs6j49l58zx4q05lx220lmzaqqztnljz"
+    },
+    {
+      "id": "gov_action142ndnn9hycuuwld5ddemash2l709ln06qjgfeudq77z45nf3fpdqqn7pwux",
+      "date": "2026-06-28",
+      "ada": 10000000,
+      "usdAtEnactment": 1428008,
+      "usdAtClose": 1247050,
+      "price": "https://coins.llama.fi/prices/historical/1782683091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action142ndnn9hycuuwld5ddemash2l709ln06qjgfeudq77z45nf3fpdqqn7pwux",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action142ndnn9hycuuwld5ddemash2l709ln06qjgfeudq77z45nf3fpdqqn7pwux"
+    },
+    {
+      "id": "gov_action1zljrlljt9cxlz7ra2nep43nxg0r54wcnrgexyuhuam9ah0ws607qq2vcg4x",
+      "date": "2026-07-03",
+      "ada": 18263496,
+      "usdAtEnactment": 3265007,
+      "usdAtClose": 2277549,
+      "price": "https://coins.llama.fi/prices/historical/1783115091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1zljrlljt9cxlz7ra2nep43nxg0r54wcnrgexyuhuam9ah0ws607qq2vcg4x",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1zljrlljt9cxlz7ra2nep43nxg0r54wcnrgexyuhuam9ah0ws607qq2vcg4x"
+    },
+    {
+      "id": "gov_action1fah9m7dxu99af8jqdc4mkrgs3va790nyh9tfhycq2wsvrm47p4rsqtcm6ry",
+      "date": "2026-07-13",
+      "ada": 5100781,
+      "usdAtEnactment": 794904,
+      "usdAtClose": 636093,
+      "price": "https://coins.llama.fi/prices/historical/1783979091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1fah9m7dxu99af8jqdc4mkrgs3va790nyh9tfhycq2wsvrm47p4rsqtcm6ry",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1fah9m7dxu99af8jqdc4mkrgs3va790nyh9tfhycq2wsvrm47p4rsqtcm6ry"
+    },
+    {
+      "id": "gov_action1lwudrf9g66mzlrxhq62y5pvzhzzv9wgps7u04kne202udge7kknsqlgmhse",
+      "date": "2026-07-23",
+      "ada": 2350000,
+      "usdAtEnactment": 396958,
+      "usdAtClose": 293057,
+      "price": "https://coins.llama.fi/prices/historical/1784843091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1lwudrf9g66mzlrxhq62y5pvzhzzv9wgps7u04kne202udge7kknsqlgmhse",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1lwudrf9g66mzlrxhq62y5pvzhzzv9wgps7u04kne202udge7kknsqlgmhse"
+    },
+    {
+      "id": "gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sj72rg72",
+      "date": "2026-07-23",
+      "ada": 1684050,
+      "usdAtEnactment": 284467,
+      "usdAtClose": 210009,
+      "price": "https://coins.llama.fi/prices/historical/1784843091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sj72rg72",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sj72rg72"
+    },
+    {
+      "id": "gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8s5z9qdza",
+      "date": "2026-07-23",
+      "ada": 540750,
+      "usdAtEnactment": 91343,
+      "usdAtClose": 67434,
+      "price": "https://coins.llama.fi/prices/historical/1784843091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8s5z9qdza",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8s5z9qdza"
+    },
+    {
+      "id": "gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8ssd0ztd8",
+      "date": "2026-07-23",
+      "ada": 540750,
+      "usdAtEnactment": 91343,
+      "usdAtClose": 67434,
+      "price": "https://coins.llama.fi/prices/historical/1784843091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8ssd0ztd8",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8ssd0ztd8"
+    },
+    {
+      "id": "gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sw64d667",
+      "date": "2026-07-23",
+      "ada": 540750,
+      "usdAtEnactment": 91343,
+      "usdAtClose": 67434,
+      "price": "https://coins.llama.fi/prices/historical/1784843091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sw64d667",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sw64d667"
+    },
+    {
+      "id": "gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sztttste",
+      "date": "2026-07-23",
+      "ada": 540750,
+      "usdAtEnactment": 91343,
+      "usdAtClose": 67434,
+      "price": "https://coins.llama.fi/prices/historical/1784843091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sztttste",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sztttste"
+    },
+    {
+      "id": "gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sgx6wlxf",
+      "date": "2026-07-28",
+      "ada": 25400000,
+      "usdAtEnactment": 4072554,
+      "usdAtClose": 3167506,
+      "price": "https://coins.llama.fi/prices/historical/1785275091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sgx6wlxf",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sgx6wlxf"
+    },
+    {
+      "id": "gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8s24l0u4y",
+      "date": "2026-07-28",
+      "ada": 3810423,
+      "usdAtEnactment": 610951,
+      "usdAtClose": 475179,
+      "price": "https://coins.llama.fi/prices/historical/1785275091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8s24l0u4y",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8s24l0u4y"
+    },
+    {
+      "id": "gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8syhyg4hw",
+      "date": "2026-07-28",
+      "ada": 1310960,
+      "usdAtEnactment": 210195,
+      "usdAtClose": 163483,
+      "price": "https://coins.llama.fi/prices/historical/1785275091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8syhyg4hw",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8syhyg4hw"
+    },
+    {
+      "id": "gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sxypfkyr",
+      "date": "2026-07-28",
+      "ada": 1193000,
+      "usdAtEnactment": 191282,
+      "usdAtClose": 148773,
+      "price": "https://coins.llama.fi/prices/historical/1785275091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sxypfkyr",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sxypfkyr"
+    },
+    {
+      "id": "gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8svfsvefn",
+      "date": "2026-07-28",
+      "ada": 1162746,
+      "usdAtEnactment": 186431,
+      "usdAtClose": 145000,
+      "price": "https://coins.llama.fi/prices/historical/1785275091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8svfsvefn",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8svfsvefn"
+    },
+    {
+      "id": "gov_action1mr0qdz2jmagvsch6r08fhqvq6vu8jakt4c8m9s7ea7z0p740vntqq4yjd6j",
+      "date": "2026-08-02",
+      "ada": 1785333,
+      "usdAtEnactment": 338516,
+      "usdAtClose": 222640,
+      "price": "https://coins.llama.fi/prices/historical/1785707091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action1mr0qdz2jmagvsch6r08fhqvq6vu8jakt4c8m9s7ea7z0p740vntqq4yjd6j",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1mr0qdz2jmagvsch6r08fhqvq6vu8jakt4c8m9s7ea7z0p740vntqq4yjd6j"
+    },
+    {
+      "id": "gov_action122wue2k65qq8gmpz795z2axt8apka6ay6xt3pwg8jxj5yfkujmtsqvlfpu7",
+      "date": "2026-08-17",
+      "ada": 120000000,
+      "usdAtEnactment": 20886328,
+      "usdAtClose": 14964596,
+      "price": "https://coins.llama.fi/prices/historical/1787003091/coingecko:cardano",
+      "source": "https://cardanoscan.io/govAction/gov_action122wue2k65qq8gmpz795z2axt8apka6ay6xt3pwg8jxj5yfkujmtsqvlfpu7",
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action122wue2k65qq8gmpz795z2axt8apka6ay6xt3pwg8jxj5yfkujmtsqvlfpu7"
+    }
+  ],
+  "epochs": [
+    {
+      "date": "2020-08-03",
+      "timestamp": 1596491091,
+      "epoch": 209,
+      "treasuryAda": 8332814,
+      "adaPriceUsd": 0.13676146047954335,
+      "treasuryUsd": 1139608,
+      "priceTime": "2020-08-03T22:01:30.000Z"
+    },
+    {
+      "date": "2020-08-08",
+      "timestamp": 1596923091,
+      "epoch": 210,
+      "treasuryAda": 16306644,
+      "adaPriceUsd": 0.14482153524302727,
+      "treasuryUsd": 2361553,
+      "priceTime": "2020-08-08T22:00:51.000Z"
+    },
+    {
+      "date": "2020-08-13",
+      "timestamp": 1597355091,
+      "epoch": 211,
+      "treasuryAda": 24275596,
+      "adaPriceUsd": 0.13811320501502208,
+      "treasuryUsd": 3352780,
+      "priceTime": "2020-08-13T22:03:17.000Z"
+    },
+    {
+      "date": "2020-08-18",
+      "timestamp": 1597787091,
+      "epoch": 212,
+      "treasuryAda": 32239292,
+      "adaPriceUsd": 0.13815043894258128,
+      "treasuryUsd": 4453872,
+      "priceTime": "2020-08-18T22:02:33.000Z"
+    },
+    {
+      "date": "2020-08-23",
+      "timestamp": 1598219091,
+      "epoch": 213,
+      "treasuryAda": 40198464,
+      "adaPriceUsd": 0.12243728200355262,
+      "treasuryUsd": 4921791,
+      "priceTime": "2020-08-23T22:03:54.000Z"
+    },
+    {
+      "date": "2020-08-28",
+      "timestamp": 1598651091,
+      "epoch": 214,
+      "treasuryAda": 48148336,
+      "adaPriceUsd": 0.1088299820030221,
+      "treasuryUsd": 5239983,
+      "priceTime": "2020-08-28T22:02:54.000Z"
+    },
+    {
+      "date": "2020-09-02",
+      "timestamp": 1599083091,
+      "epoch": 215,
+      "treasuryAda": 55876298,
+      "adaPriceUsd": 0.11566650486917587,
+      "treasuryUsd": 6463016,
+      "priceTime": "2020-09-02T22:03:49.000Z"
+    },
+    {
+      "date": "2020-09-07",
+      "timestamp": 1599515091,
+      "epoch": 216,
+      "treasuryAda": 63707722,
+      "adaPriceUsd": 0.09205561869122957,
+      "treasuryUsd": 5864654,
+      "priceTime": "2020-09-07T22:10:21.000Z"
+    },
+    {
+      "date": "2020-09-12",
+      "timestamp": 1599947091,
+      "epoch": 217,
+      "treasuryAda": 71629614,
+      "adaPriceUsd": 0.09757589558515449,
+      "treasuryUsd": 6989324,
+      "priceTime": "2020-09-12T22:04:08.000Z"
+    },
+    {
+      "date": "2020-09-17",
+      "timestamp": 1600379091,
+      "epoch": 218,
+      "treasuryAda": 79429791,
+      "adaPriceUsd": 0.0943196047343898,
+      "treasuryUsd": 7491786,
+      "priceTime": "2020-09-17T22:05:39.000Z"
+    },
+    {
+      "date": "2020-09-22",
+      "timestamp": 1600811091,
+      "epoch": 219,
+      "treasuryAda": 87229346,
+      "adaPriceUsd": 0.0820262403399205,
+      "treasuryUsd": 7155095,
+      "priceTime": "2020-09-22T22:07:23.000Z"
+    },
+    {
+      "date": "2020-09-27",
+      "timestamp": 1601243091,
+      "epoch": 220,
+      "treasuryAda": 94812346,
+      "adaPriceUsd": 0.10105531623024515,
+      "treasuryUsd": 9581292,
+      "priceTime": "2020-09-27T22:02:52.000Z"
+    },
+    {
+      "date": "2020-10-02",
+      "timestamp": 1601675091,
+      "epoch": 221,
+      "treasuryAda": 102526033,
+      "adaPriceUsd": 0.09204631910181735,
+      "treasuryUsd": 9437144,
+      "priceTime": "2020-10-02T22:00:32.000Z"
+    },
+    {
+      "date": "2020-10-07",
+      "timestamp": 1602107091,
+      "epoch": 222,
+      "treasuryAda": 110388072,
+      "adaPriceUsd": 0.09332763669723061,
+      "treasuryUsd": 10302258,
+      "priceTime": "2020-10-07T22:09:15.000Z"
+    },
+    {
+      "date": "2020-10-12",
+      "timestamp": 1602539091,
+      "epoch": 223,
+      "treasuryAda": 118208699,
+      "adaPriceUsd": 0.11183379742029355,
+      "treasuryUsd": 13219728,
+      "priceTime": "2020-10-12T22:08:02.000Z"
+    },
+    {
+      "date": "2020-10-17",
+      "timestamp": 1602971091,
+      "epoch": 224,
+      "treasuryAda": 125940339,
+      "adaPriceUsd": 0.10549121036775443,
+      "treasuryUsd": 13285599,
+      "priceTime": "2020-10-17T22:05:08.000Z"
+    },
+    {
+      "date": "2020-10-22",
+      "timestamp": 1603403091,
+      "epoch": 225,
+      "treasuryAda": 133613085,
+      "adaPriceUsd": 0.11180313787627554,
+      "treasuryUsd": 14938362,
+      "priceTime": "2020-10-22T22:12:23.000Z"
+    },
+    {
+      "date": "2020-10-27",
+      "timestamp": 1603835091,
+      "epoch": 226,
+      "treasuryAda": 141320961,
+      "adaPriceUsd": 0.1022759836753479,
+      "treasuryUsd": 14453740,
+      "priceTime": "2020-10-27T22:04:31.000Z"
+    },
+    {
+      "date": "2020-11-01",
+      "timestamp": 1604267091,
+      "epoch": 227,
+      "treasuryAda": 148966611,
+      "adaPriceUsd": 0.09729573407327331,
+      "treasuryUsd": 14493816,
+      "priceTime": "2020-11-01T22:13:06.000Z"
+    },
+    {
+      "date": "2020-11-06",
+      "timestamp": 1604699091,
+      "epoch": 228,
+      "treasuryAda": 156672156,
+      "adaPriceUsd": 0.10808943539476538,
+      "treasuryUsd": 16934605,
+      "priceTime": "2020-11-06T22:19:01.000Z"
+    },
+    {
+      "date": "2020-11-11",
+      "timestamp": 1605131091,
+      "epoch": 229,
+      "treasuryAda": 164146740,
+      "adaPriceUsd": 0.10677323876561685,
+      "treasuryUsd": 17526479,
+      "priceTime": "2020-11-11T22:03:10.000Z"
+    },
+    {
+      "date": "2020-11-16",
+      "timestamp": 1605563091,
+      "epoch": 230,
+      "treasuryAda": 171650774,
+      "adaPriceUsd": 0.10400776736856138,
+      "treasuryUsd": 17853014,
+      "priceTime": "2020-11-16T21:25:34.000Z"
+    },
+    {
+      "date": "2020-11-21",
+      "timestamp": 1605995091,
+      "epoch": 231,
+      "treasuryAda": 179282860,
+      "adaPriceUsd": 0.12737255150011134,
+      "treasuryUsd": 22835715,
+      "priceTime": "2020-11-21T21:10:20.000Z"
+    },
+    {
+      "date": "2020-11-26",
+      "timestamp": 1606427091,
+      "epoch": 232,
+      "treasuryAda": 186903589,
+      "adaPriceUsd": 0.1351794128213337,
+      "treasuryUsd": 25265517,
+      "priceTime": "2020-11-26T22:11:22.000Z"
+    },
+    {
+      "date": "2020-12-01",
+      "timestamp": 1606859091,
+      "epoch": 233,
+      "treasuryAda": 194427117,
+      "adaPriceUsd": 0.1582126244887778,
+      "treasuryUsd": 30760824,
+      "priceTime": "2020-12-01T21:29:46.000Z"
+    },
+    {
+      "date": "2020-12-06",
+      "timestamp": 1607291091,
+      "epoch": 234,
+      "treasuryAda": 201938554,
+      "adaPriceUsd": 0.15824014484073326,
+      "treasuryUsd": 31954786,
+      "priceTime": "2020-12-06T22:03:51.000Z"
+    },
+    {
+      "date": "2020-12-11",
+      "timestamp": 1607723091,
+      "epoch": 235,
+      "treasuryAda": 209567888,
+      "adaPriceUsd": 0.1421665357731508,
+      "treasuryUsd": 29793541,
+      "priceTime": "2020-12-11T22:07:55.000Z"
+    },
+    {
+      "date": "2020-12-16",
+      "timestamp": 1608155091,
+      "epoch": 236,
+      "treasuryAda": 217021606,
+      "adaPriceUsd": 0.1668000585040411,
+      "treasuryUsd": 36199217,
+      "priceTime": "2020-12-16T22:02:14.000Z"
+    },
+    {
+      "date": "2020-12-21",
+      "timestamp": 1608587091,
+      "epoch": 237,
+      "treasuryAda": 224755310,
+      "adaPriceUsd": 0.1525194133848968,
+      "treasuryUsd": 34279548,
+      "priceTime": "2020-12-21T21:18:05.000Z"
+    },
+    {
+      "date": "2020-12-26",
+      "timestamp": 1609019091,
+      "epoch": 238,
+      "treasuryAda": 232303491,
+      "adaPriceUsd": 0.161241719462103,
+      "treasuryUsd": 37457014,
+      "priceTime": "2020-12-26T22:03:56.000Z"
+    },
+    {
+      "date": "2020-12-31",
+      "timestamp": 1609451091,
+      "epoch": 239,
+      "treasuryAda": 240110310,
+      "adaPriceUsd": 0.18069430252246818,
+      "treasuryUsd": 43386565,
+      "priceTime": "2020-12-31T22:05:16.000Z"
+    },
+    {
+      "date": "2021-01-05",
+      "timestamp": 1609883091,
+      "epoch": 240,
+      "treasuryAda": 247808784,
+      "adaPriceUsd": 0.2580730534888174,
+      "treasuryUsd": 63952770,
+      "priceTime": "2021-01-05T22:04:19.000Z"
+    },
+    {
+      "date": "2021-01-10",
+      "timestamp": 1610315091,
+      "epoch": 241,
+      "treasuryAda": 255497936,
+      "adaPriceUsd": 0.3099881467515281,
+      "treasuryUsd": 79201332,
+      "priceTime": "2021-01-10T22:12:39.000Z"
+    },
+    {
+      "date": "2021-01-15",
+      "timestamp": 1610747091,
+      "epoch": 242,
+      "treasuryAda": 261254564,
+      "adaPriceUsd": 0.2999237422431327,
+      "treasuryUsd": 78356447,
+      "priceTime": "2021-01-15T21:29:05.000Z"
+    },
+    {
+      "date": "2021-01-20",
+      "timestamp": 1611179091,
+      "epoch": 243,
+      "treasuryAda": 268861913,
+      "adaPriceUsd": 0.3633022422695001,
+      "treasuryUsd": 97678136,
+      "priceTime": "2021-01-20T22:05:04.000Z"
+    },
+    {
+      "date": "2021-01-25",
+      "timestamp": 1611611091,
+      "epoch": 244,
+      "treasuryAda": 276588876,
+      "adaPriceUsd": 0.34574969984591847,
+      "treasuryUsd": 95630521,
+      "priceTime": "2021-01-25T21:19:30.000Z"
+    },
+    {
+      "date": "2021-01-30",
+      "timestamp": 1612043091,
+      "epoch": 245,
+      "treasuryAda": 284352138,
+      "adaPriceUsd": 0.36147085174449933,
+      "treasuryUsd": 102785010,
+      "priceTime": "2021-01-30T22:13:56.000Z"
+    },
+    {
+      "date": "2021-02-04",
+      "timestamp": 1612475091,
+      "epoch": 246,
+      "treasuryAda": 292077855,
+      "adaPriceUsd": 0.4339305030185374,
+      "treasuryUsd": 126741491,
+      "priceTime": "2021-02-04T22:01:52.000Z"
+    },
+    {
+      "date": "2021-02-09",
+      "timestamp": 1612907091,
+      "epoch": 247,
+      "treasuryAda": 299811858,
+      "adaPriceUsd": 0.693521214054219,
+      "treasuryUsd": 207925884,
+      "priceTime": "2021-02-09T22:04:15.000Z"
+    },
+    {
+      "date": "2021-02-14",
+      "timestamp": 1613339091,
+      "epoch": 248,
+      "treasuryAda": 307469332,
+      "adaPriceUsd": 0.8788158750301565,
+      "treasuryUsd": 270208930,
+      "priceTime": "2021-02-14T22:05:23.000Z"
+    },
+    {
+      "date": "2021-02-19",
+      "timestamp": 1613771091,
+      "epoch": 249,
+      "treasuryAda": 315149769,
+      "adaPriceUsd": 0.9454258912730719,
+      "treasuryUsd": 297950751,
+      "priceTime": "2021-02-19T22:01:09.000Z"
+    },
+    {
+      "date": "2021-02-24",
+      "timestamp": 1614203091,
+      "epoch": 250,
+      "treasuryAda": 322747474,
+      "adaPriceUsd": 1.0174214132437953,
+      "treasuryUsd": 328370191,
+      "priceTime": "2021-02-24T22:05:34.000Z"
+    },
+    {
+      "date": "2021-03-01",
+      "timestamp": 1614635091,
+      "epoch": 251,
+      "treasuryAda": 330358412,
+      "adaPriceUsd": 1.310427873828167,
+      "treasuryUsd": 432910871,
+      "priceTime": "2021-03-01T22:08:00.000Z"
+    },
+    {
+      "date": "2021-03-06",
+      "timestamp": 1615067091,
+      "epoch": 252,
+      "treasuryAda": 337791818,
+      "adaPriceUsd": 1.1149005242730352,
+      "treasuryUsd": 376604275,
+      "priceTime": "2021-03-06T22:14:57.000Z"
+    },
+    {
+      "date": "2021-03-11",
+      "timestamp": 1615499091,
+      "epoch": 253,
+      "treasuryAda": 345342264,
+      "adaPriceUsd": 1.1132601011046042,
+      "treasuryUsd": 384455764,
+      "priceTime": "2021-03-11T22:09:55.000Z"
+    },
+    {
+      "date": "2021-03-16",
+      "timestamp": 1615931091,
+      "epoch": 254,
+      "treasuryAda": 352786796,
+      "adaPriceUsd": 1.2334287572844642,
+      "treasuryUsd": 435137379,
+      "priceTime": "2021-03-16T22:03:41.000Z"
+    },
+    {
+      "date": "2021-03-21",
+      "timestamp": 1616363091,
+      "epoch": 255,
+      "treasuryAda": 360161955,
+      "adaPriceUsd": 1.2097276894665439,
+      "treasuryUsd": 435697890,
+      "priceTime": "2021-03-21T22:03:12.000Z"
+    },
+    {
+      "date": "2021-03-26",
+      "timestamp": 1616795091,
+      "epoch": 256,
+      "treasuryAda": 367449804,
+      "adaPriceUsd": 1.2111258716875097,
+      "treasuryUsd": 445027964,
+      "priceTime": "2021-03-26T21:25:15.000Z"
+    },
+    {
+      "date": "2021-03-31",
+      "timestamp": 1617227091,
+      "epoch": 257,
+      "treasuryAda": 374930989,
+      "adaPriceUsd": 1.1917418276921845,
+      "treasuryUsd": 446820942,
+      "priceTime": "2021-03-31T22:19:41.000Z"
+    },
+    {
+      "date": "2021-04-05",
+      "timestamp": 1617659091,
+      "epoch": 258,
+      "treasuryAda": 382322104,
+      "adaPriceUsd": 1.2012931361721042,
+      "treasuryUsd": 459280919,
+      "priceTime": "2021-04-05T22:07:01.000Z"
+    },
+    {
+      "date": "2021-04-10",
+      "timestamp": 1618091091,
+      "epoch": 259,
+      "treasuryAda": 389627105,
+      "adaPriceUsd": 1.2108487975695847,
+      "treasuryUsd": 471779512,
+      "priceTime": "2021-04-10T22:03:36.000Z"
+    },
+    {
+      "date": "2021-04-15",
+      "timestamp": 1618523091,
+      "epoch": 260,
+      "treasuryAda": 396980740,
+      "adaPriceUsd": 1.4851780401824426,
+      "treasuryUsd": 589587077,
+      "priceTime": "2021-04-15T22:06:02.000Z"
+    },
+    {
+      "date": "2021-04-20",
+      "timestamp": 1618955091,
+      "epoch": 261,
+      "treasuryAda": 404243605,
+      "adaPriceUsd": 1.2616913207001876,
+      "treasuryUsd": 510030648,
+      "priceTime": "2021-04-20T22:03:33.000Z"
+    },
+    {
+      "date": "2021-04-25",
+      "timestamp": 1619387091,
+      "epoch": 262,
+      "treasuryAda": 411581611,
+      "adaPriceUsd": 1.0453532387761553,
+      "treasuryUsd": 430248170,
+      "priceTime": "2021-04-25T22:06:14.000Z"
+    },
+    {
+      "date": "2021-04-30",
+      "timestamp": 1619819091,
+      "epoch": 263,
+      "treasuryAda": 418916131,
+      "adaPriceUsd": 1.3494971980295285,
+      "treasuryUsd": 565326145,
+      "priceTime": "2021-04-30T22:05:20.000Z"
+    },
+    {
+      "date": "2021-05-05",
+      "timestamp": 1620251091,
+      "epoch": 264,
+      "treasuryAda": 426275063,
+      "adaPriceUsd": 1.4736876984358176,
+      "treasuryUsd": 628196316,
+      "priceTime": "2021-05-05T22:02:56.000Z"
+    },
+    {
+      "date": "2021-05-10",
+      "timestamp": 1620683091,
+      "epoch": 265,
+      "treasuryAda": 433592879,
+      "adaPriceUsd": 1.7019148060245757,
+      "treasuryUsd": 737938141,
+      "priceTime": "2021-05-10T22:02:06.000Z"
+    },
+    {
+      "date": "2021-05-15",
+      "timestamp": 1621115091,
+      "epoch": 266,
+      "treasuryAda": 440912465,
+      "adaPriceUsd": 2.2856333018952277,
+      "treasuryUsd": 1007764213,
+      "priceTime": "2021-05-15T22:02:19.000Z"
+    },
+    {
+      "date": "2021-05-20",
+      "timestamp": 1621547091,
+      "epoch": 267,
+      "treasuryAda": 448318488,
+      "adaPriceUsd": 1.828088871382057,
+      "treasuryUsd": 819566039,
+      "priceTime": "2021-05-20T21:24:47.000Z"
+    },
+    {
+      "date": "2021-05-25",
+      "timestamp": 1621979091,
+      "epoch": 268,
+      "treasuryAda": 455707939,
+      "adaPriceUsd": 1.5274728361216305,
+      "treasuryUsd": 696081498,
+      "priceTime": "2021-05-25T22:03:04.000Z"
+    },
+    {
+      "date": "2021-05-30",
+      "timestamp": 1622411091,
+      "epoch": 269,
+      "treasuryAda": 463139475,
+      "adaPriceUsd": 1.6191369318486188,
+      "treasuryUsd": 749886229,
+      "priceTime": "2021-05-30T21:34:53.000Z"
+    },
+    {
+      "date": "2021-06-04",
+      "timestamp": 1622843091,
+      "epoch": 270,
+      "treasuryAda": 470491973,
+      "adaPriceUsd": 1.7453485793816987,
+      "treasuryUsd": 821172497,
+      "priceTime": "2021-06-04T22:09:51.000Z"
+    },
+    {
+      "date": "2021-06-09",
+      "timestamp": 1623275091,
+      "epoch": 271,
+      "treasuryAda": 477865672,
+      "adaPriceUsd": 1.5958195738491514,
+      "treasuryUsd": 762587393,
+      "priceTime": "2021-06-09T22:14:21.000Z"
+    },
+    {
+      "date": "2021-06-14",
+      "timestamp": 1623707091,
+      "epoch": 272,
+      "treasuryAda": 485181573,
+      "adaPriceUsd": 1.5633553268316576,
+      "treasuryUsd": 758511197,
+      "priceTime": "2021-06-14T22:01:53.000Z"
+    },
+    {
+      "date": "2021-06-19",
+      "timestamp": 1624139091,
+      "epoch": 273,
+      "treasuryAda": 492487924,
+      "adaPriceUsd": 1.4091323690943318,
+      "treasuryUsd": 693980675,
+      "priceTime": "2021-06-19T22:02:20.000Z"
+    },
+    {
+      "date": "2021-06-24",
+      "timestamp": 1624571091,
+      "epoch": 274,
+      "treasuryAda": 499813627,
+      "adaPriceUsd": 1.3626412076143724,
+      "treasuryUsd": 681066644,
+      "priceTime": "2021-06-24T22:01:03.000Z"
+    },
+    {
+      "date": "2021-06-29",
+      "timestamp": 1625003091,
+      "epoch": 275,
+      "treasuryAda": 507109702,
+      "adaPriceUsd": 1.3990014168847282,
+      "treasuryUsd": 709447192,
+      "priceTime": "2021-06-29T22:01:27.000Z"
+    },
+    {
+      "date": "2021-07-04",
+      "timestamp": 1625435091,
+      "epoch": 276,
+      "treasuryAda": 514411352,
+      "adaPriceUsd": 1.4980740243360373,
+      "treasuryUsd": 770626284,
+      "priceTime": "2021-07-04T22:00:30.000Z"
+    },
+    {
+      "date": "2021-07-09",
+      "timestamp": 1625867091,
+      "epoch": 277,
+      "treasuryAda": 521694330,
+      "adaPriceUsd": 1.3601403429582777,
+      "treasuryUsd": 709577505,
+      "priceTime": "2021-07-09T22:01:38.000Z"
+    },
+    {
+      "date": "2021-07-14",
+      "timestamp": 1626299091,
+      "epoch": 278,
+      "treasuryAda": 528893184,
+      "adaPriceUsd": 1.2755095662175333,
+      "treasuryUsd": 674608316,
+      "priceTime": "2021-07-14T22:00:10.000Z"
+    },
+    {
+      "date": "2021-07-19",
+      "timestamp": 1626731091,
+      "epoch": 279,
+      "treasuryAda": 530611693,
+      "adaPriceUsd": 1.1282540876039135,
+      "treasuryUsd": 598664812,
+      "priceTime": "2021-07-19T22:00:34.000Z"
+    },
+    {
+      "date": "2021-07-24",
+      "timestamp": 1627163091,
+      "epoch": 280,
+      "treasuryAda": 537801015,
+      "adaPriceUsd": 1.226750685988229,
+      "treasuryUsd": 659747764,
+      "priceTime": "2021-07-24T22:00:49.000Z"
+    },
+    {
+      "date": "2021-07-29",
+      "timestamp": 1627595091,
+      "epoch": 281,
+      "treasuryAda": 544993458,
+      "adaPriceUsd": 1.2802847178028018,
+      "treasuryUsd": 697746796,
+      "priceTime": "2021-07-29T22:02:29.000Z"
+    },
+    {
+      "date": "2021-08-03",
+      "timestamp": 1628027091,
+      "epoch": 282,
+      "treasuryAda": 552109061,
+      "adaPriceUsd": 1.3683350337907676,
+      "treasuryUsd": 755470171,
+      "priceTime": "2021-08-03T22:00:56.000Z"
+    },
+    {
+      "date": "2021-08-08",
+      "timestamp": 1628459091,
+      "epoch": 283,
+      "treasuryAda": 559301274,
+      "adaPriceUsd": 1.4380316549061065,
+      "treasuryUsd": 804292937,
+      "priceTime": "2021-08-08T22:01:05.000Z"
+    },
+    {
+      "date": "2021-08-13",
+      "timestamp": 1628891091,
+      "epoch": 284,
+      "treasuryAda": 566496519,
+      "adaPriceUsd": 2.0312071600666837,
+      "treasuryUsd": 1150671786,
+      "priceTime": "2021-08-13T22:01:03.000Z"
+    },
+    {
+      "date": "2021-08-18",
+      "timestamp": 1629323091,
+      "epoch": 285,
+      "treasuryAda": 573642248,
+      "adaPriceUsd": 2.0859075649125653,
+      "treasuryUsd": 1196564705,
+      "priceTime": "2021-08-18T22:00:10.000Z"
+    },
+    {
+      "date": "2021-08-23",
+      "timestamp": 1629755091,
+      "epoch": 286,
+      "treasuryAda": 580813476,
+      "adaPriceUsd": 2.9371967814212727,
+      "treasuryUsd": 1705963472,
+      "priceTime": "2021-08-23T22:01:02.000Z"
+    },
+    {
+      "date": "2021-08-28",
+      "timestamp": 1630187091,
+      "epoch": 287,
+      "treasuryAda": 587866686,
+      "adaPriceUsd": 2.8634714548490408,
+      "treasuryUsd": 1683339475,
+      "priceTime": "2021-08-28T22:00:21.000Z"
+    },
+    {
+      "date": "2021-09-02",
+      "timestamp": 1630619091,
+      "epoch": 288,
+      "treasuryAda": 595010656,
+      "adaPriceUsd": 3.015353563374764,
+      "treasuryUsd": 1794167502,
+      "priceTime": "2021-09-02T22:01:52.000Z"
+    },
+    {
+      "date": "2021-09-07",
+      "timestamp": 1631051091,
+      "epoch": 289,
+      "treasuryAda": 601999673,
+      "adaPriceUsd": 2.369328002001183,
+      "treasuryUsd": 1426334682,
+      "priceTime": "2021-09-07T22:02:57.000Z"
+    },
+    {
+      "date": "2021-09-12",
+      "timestamp": 1631483091,
+      "epoch": 290,
+      "treasuryAda": 609002818,
+      "adaPriceUsd": 2.5933902168039547,
+      "treasuryUsd": 1579381950,
+      "priceTime": "2021-09-12T22:03:19.000Z"
+    },
+    {
+      "date": "2021-09-17",
+      "timestamp": 1631915091,
+      "epoch": 291,
+      "treasuryAda": 616008493,
+      "adaPriceUsd": 2.353363672276541,
+      "treasuryUsd": 1449692009,
+      "priceTime": "2021-09-17T22:03:50.000Z"
+    },
+    {
+      "date": "2021-09-22",
+      "timestamp": 1632347091,
+      "epoch": 292,
+      "treasuryAda": 623039920,
+      "adaPriceUsd": 2.2235446067589493,
+      "treasuryUsd": 1385357054,
+      "priceTime": "2021-09-22T22:03:48.000Z"
+    },
+    {
+      "date": "2021-09-27",
+      "timestamp": 1632779091,
+      "epoch": 293,
+      "treasuryAda": 630037264,
+      "adaPriceUsd": 2.1960100323562566,
+      "treasuryUsd": 1383568153,
+      "priceTime": "2021-09-27T22:04:22.000Z"
+    },
+    {
+      "date": "2021-10-02",
+      "timestamp": 1633211091,
+      "epoch": 294,
+      "treasuryAda": 637024173,
+      "adaPriceUsd": 2.315686282873699,
+      "treasuryUsd": 1475148139,
+      "priceTime": "2021-10-02T22:04:47.000Z"
+    },
+    {
+      "date": "2021-10-07",
+      "timestamp": 1633643091,
+      "epoch": 295,
+      "treasuryAda": 643991465,
+      "adaPriceUsd": 2.2970399232581675,
+      "treasuryUsd": 1479274105,
+      "priceTime": "2021-10-07T22:05:01.000Z"
+    },
+    {
+      "date": "2021-10-12",
+      "timestamp": 1634075091,
+      "epoch": 296,
+      "treasuryAda": 650852643,
+      "adaPriceUsd": 2.139806668581653,
+      "treasuryUsd": 1392698826,
+      "priceTime": "2021-10-12T22:08:54.000Z"
+    },
+    {
+      "date": "2021-10-17",
+      "timestamp": 1634507091,
+      "epoch": 297,
+      "treasuryAda": 657738964,
+      "adaPriceUsd": 2.15361840732864,
+      "treasuryUsd": 1416518740,
+      "priceTime": "2021-10-17T22:12:34.000Z"
+    },
+    {
+      "date": "2021-10-22",
+      "timestamp": 1634939091,
+      "epoch": 298,
+      "treasuryAda": 664536271,
+      "adaPriceUsd": 2.146850436268931,
+      "treasuryUsd": 1426659983,
+      "priceTime": "2021-10-22T22:01:08.000Z"
+    },
+    {
+      "date": "2021-10-27",
+      "timestamp": 1635371091,
+      "epoch": 299,
+      "treasuryAda": 671319247,
+      "adaPriceUsd": 1.9599326782151076,
+      "treasuryUsd": 1315740530,
+      "priceTime": "2021-10-27T22:03:59.000Z"
+    },
+    {
+      "date": "2021-11-01",
+      "timestamp": 1635803091,
+      "epoch": 300,
+      "treasuryAda": 677910511,
+      "adaPriceUsd": 1.9490447381852032,
+      "treasuryUsd": 1321277914,
+      "priceTime": "2021-11-01T22:07:42.000Z"
+    },
+    {
+      "date": "2021-11-06",
+      "timestamp": 1636235091,
+      "epoch": 301,
+      "treasuryAda": 684275368,
+      "adaPriceUsd": 2.001570660789623,
+      "treasuryUsd": 1369625500,
+      "priceTime": "2021-11-06T22:01:25.000Z"
+    },
+    {
+      "date": "2021-11-11",
+      "timestamp": 1636667091,
+      "epoch": 302,
+      "treasuryAda": 690958636,
+      "adaPriceUsd": 2.099891656927839,
+      "treasuryUsd": 1450938275,
+      "priceTime": "2021-11-11T22:10:56.000Z"
+    },
+    {
+      "date": "2021-11-16",
+      "timestamp": 1637099091,
+      "epoch": 303,
+      "treasuryAda": 697557179,
+      "adaPriceUsd": 1.9030766161486063,
+      "treasuryUsd": 1327504756,
+      "priceTime": "2021-11-16T22:02:37.000Z"
+    },
+    {
+      "date": "2021-11-21",
+      "timestamp": 1637531091,
+      "epoch": 304,
+      "treasuryAda": 704231213,
+      "adaPriceUsd": 1.8798109229602726,
+      "treasuryUsd": 1323821526,
+      "priceTime": "2021-11-21T22:03:31.000Z"
+    },
+    {
+      "date": "2021-11-26",
+      "timestamp": 1637963091,
+      "epoch": 305,
+      "treasuryAda": 710796084,
+      "adaPriceUsd": 1.5616049764369127,
+      "treasuryUsd": 1109982702,
+      "priceTime": "2021-11-26T22:02:48.000Z"
+    },
+    {
+      "date": "2021-12-01",
+      "timestamp": 1638395091,
+      "epoch": 306,
+      "treasuryAda": 717435151,
+      "adaPriceUsd": 1.5510946727546056,
+      "treasuryUsd": 1112809841,
+      "priceTime": "2021-12-01T22:01:00.000Z"
+    },
+    {
+      "date": "2021-12-06",
+      "timestamp": 1638827091,
+      "epoch": 307,
+      "treasuryAda": 724010388,
+      "adaPriceUsd": 1.3927376167794017,
+      "treasuryUsd": 1008356502,
+      "priceTime": "2021-12-06T22:00:55.000Z"
+    },
+    {
+      "date": "2021-12-11",
+      "timestamp": 1639259091,
+      "epoch": 308,
+      "treasuryAda": 730601616,
+      "adaPriceUsd": 1.345753894515131,
+      "treasuryUsd": 983209970,
+      "priceTime": "2021-12-11T22:00:40.000Z"
+    },
+    {
+      "date": "2021-12-16",
+      "timestamp": 1639691091,
+      "epoch": 309,
+      "treasuryAda": 737110558,
+      "adaPriceUsd": 1.2718471852856186,
+      "treasuryUsd": 937491988,
+      "priceTime": "2021-12-16T22:06:07.000Z"
+    },
+    {
+      "date": "2021-12-21",
+      "timestamp": 1640123091,
+      "epoch": 310,
+      "treasuryAda": 743638102,
+      "adaPriceUsd": 1.2865568720396914,
+      "treasuryUsd": 956732710,
+      "priceTime": "2021-12-21T22:04:28.000Z"
+    },
+    {
+      "date": "2021-12-26",
+      "timestamp": 1640555091,
+      "epoch": 311,
+      "treasuryAda": 750091386,
+      "adaPriceUsd": 1.4656619667231947,
+      "treasuryUsd": 1099380416,
+      "priceTime": "2021-12-26T21:43:04.000Z"
+    },
+    {
+      "date": "2021-12-31",
+      "timestamp": 1640987091,
+      "epoch": 312,
+      "treasuryAda": 756609426,
+      "adaPriceUsd": 1.3139662401803132,
+      "treasuryUsd": 994159243,
+      "priceTime": "2021-12-31T21:44:27.000Z"
+    },
+    {
+      "date": "2022-01-05",
+      "timestamp": 1641419091,
+      "epoch": 313,
+      "treasuryAda": 763121538,
+      "adaPriceUsd": 1.2485727670350577,
+      "treasuryUsd": 952812770,
+      "priceTime": "2022-01-05T21:43:46.000Z"
+    },
+    {
+      "date": "2022-01-10",
+      "timestamp": 1641851091,
+      "epoch": 314,
+      "treasuryAda": 769551577,
+      "adaPriceUsd": 1.1353816693521754,
+      "treasuryUsd": 873734754,
+      "priceTime": "2022-01-10T21:42:33.000Z"
+    },
+    {
+      "date": "2022-01-15",
+      "timestamp": 1642283091,
+      "epoch": 315,
+      "treasuryAda": 775800361,
+      "adaPriceUsd": 1.310890563120842,
+      "treasuryUsd": 1016989372,
+      "priceTime": "2022-01-15T21:40:57.000Z"
+    },
+    {
+      "date": "2022-01-20",
+      "timestamp": 1642715091,
+      "epoch": 316,
+      "treasuryAda": 782079043,
+      "adaPriceUsd": 1.329599968355998,
+      "treasuryUsd": 1039852271,
+      "priceTime": "2022-01-20T21:44:43.000Z"
+    },
+    {
+      "date": "2022-01-25",
+      "timestamp": 1643147091,
+      "epoch": 317,
+      "treasuryAda": 788297676,
+      "adaPriceUsd": 1.0255098438704202,
+      "treasuryUsd": 808407027,
+      "priceTime": "2022-01-25T21:45:06.000Z"
+    },
+    {
+      "date": "2022-01-30",
+      "timestamp": 1643579091,
+      "epoch": 318,
+      "treasuryAda": 794490732,
+      "adaPriceUsd": 1.0418892745437391,
+      "treasuryUsd": 827771372,
+      "priceTime": "2022-01-30T21:44:53.000Z"
+    },
+    {
+      "date": "2022-02-04",
+      "timestamp": 1644011091,
+      "epoch": 319,
+      "treasuryAda": 800775097,
+      "adaPriceUsd": 1.1099223312087587,
+      "treasuryUsd": 888798162,
+      "priceTime": "2022-02-04T21:44:37.000Z"
+    },
+    {
+      "date": "2022-02-09",
+      "timestamp": 1644443091,
+      "epoch": 320,
+      "treasuryAda": 806985388,
+      "adaPriceUsd": 1.2072452714106214,
+      "treasuryUsd": 974229294,
+      "priceTime": "2022-02-09T21:43:48.000Z"
+    },
+    {
+      "date": "2022-02-14",
+      "timestamp": 1644875091,
+      "epoch": 321,
+      "treasuryAda": 805605093,
+      "adaPriceUsd": 1.0437396036727542,
+      "treasuryUsd": 840841940,
+      "priceTime": "2022-02-14T21:43:51.000Z"
+    },
+    {
+      "date": "2022-02-19",
+      "timestamp": 1645307091,
+      "epoch": 322,
+      "treasuryAda": 811794261,
+      "adaPriceUsd": 0.989240799063236,
+      "treasuryUsd": 803060003,
+      "priceTime": "2022-02-19T21:44:58.000Z"
+    },
+    {
+      "date": "2022-02-24",
+      "timestamp": 1645739091,
+      "epoch": 323,
+      "treasuryAda": 816782078,
+      "adaPriceUsd": 0.8577806560196423,
+      "treasuryUsd": 700619867,
+      "priceTime": "2022-02-24T21:43:59.000Z"
+    },
+    {
+      "date": "2022-03-01",
+      "timestamp": 1646171091,
+      "epoch": 324,
+      "treasuryAda": 822987530,
+      "adaPriceUsd": 0.9556827628239057,
+      "treasuryUsd": 786514996,
+      "priceTime": "2022-03-01T21:44:33.000Z"
+    },
+    {
+      "date": "2022-03-06",
+      "timestamp": 1646603091,
+      "epoch": 325,
+      "treasuryAda": 829237847,
+      "adaPriceUsd": 0.8443033141230747,
+      "treasuryUsd": 700128262,
+      "priceTime": "2022-03-06T21:44:28.000Z"
+    },
+    {
+      "date": "2022-03-11",
+      "timestamp": 1647035091,
+      "epoch": 326,
+      "treasuryAda": 835407607,
+      "adaPriceUsd": 0.7959125235458469,
+      "treasuryUsd": 664911377,
+      "priceTime": "2022-03-11T21:44:51.000Z"
+    },
+    {
+      "date": "2022-03-16",
+      "timestamp": 1647467091,
+      "epoch": 327,
+      "treasuryAda": 841610184,
+      "adaPriceUsd": 0.8265630725899986,
+      "treasuryUsd": 695643900,
+      "priceTime": "2022-03-16T21:43:27.000Z"
+    },
+    {
+      "date": "2022-03-21",
+      "timestamp": 1647899091,
+      "epoch": 328,
+      "treasuryAda": 847806215,
+      "adaPriceUsd": 0.9058675480258269,
+      "treasuryUsd": 768000137,
+      "priceTime": "2022-03-21T21:44:45.000Z"
+    },
+    {
+      "date": "2022-03-26",
+      "timestamp": 1648331091,
+      "epoch": 329,
+      "treasuryAda": 853941152,
+      "adaPriceUsd": 1.1378082548160002,
+      "treasuryUsd": 971621292,
+      "priceTime": "2022-03-26T21:45:21.000Z"
+    },
+    {
+      "date": "2022-03-31",
+      "timestamp": 1648763091,
+      "epoch": 330,
+      "treasuryAda": 860166383,
+      "adaPriceUsd": 1.1616834442394692,
+      "treasuryUsd": 999241046,
+      "priceTime": "2022-03-31T21:42:55.000Z"
+    },
+    {
+      "date": "2022-04-05",
+      "timestamp": 1649195091,
+      "epoch": 331,
+      "treasuryAda": 866276896,
+      "adaPriceUsd": 1.1890607782339475,
+      "treasuryUsd": 1030055880,
+      "priceTime": "2022-04-05T21:44:58.000Z"
+    },
+    {
+      "date": "2022-04-10",
+      "timestamp": 1649627091,
+      "epoch": 332,
+      "treasuryAda": 872471871,
+      "adaPriceUsd": 1.0647767626600604,
+      "treasuryUsd": 928987774,
+      "priceTime": "2022-04-10T21:44:27.000Z"
+    },
+    {
+      "date": "2022-04-15",
+      "timestamp": 1650059091,
+      "epoch": 333,
+      "treasuryAda": 878653308,
+      "adaPriceUsd": 0.9556292505682895,
+      "treasuryUsd": 839666802,
+      "priceTime": "2022-04-15T21:45:21.000Z"
+    },
+    {
+      "date": "2022-04-20",
+      "timestamp": 1650491091,
+      "epoch": 334,
+      "treasuryAda": 884736527,
+      "adaPriceUsd": 0.9398403926649812,
+      "treasuryUsd": 831511125,
+      "priceTime": "2022-04-20T21:45:06.000Z"
+    },
+    {
+      "date": "2022-04-25",
+      "timestamp": 1650923091,
+      "epoch": 335,
+      "treasuryAda": 890778684,
+      "adaPriceUsd": 0.8963427797545409,
+      "treasuryUsd": 798443042,
+      "priceTime": "2022-04-25T21:44:43.000Z"
+    },
+    {
+      "date": "2022-04-30",
+      "timestamp": 1651355091,
+      "epoch": 336,
+      "treasuryAda": 896791000,
+      "adaPriceUsd": 0.7822129742861655,
+      "treasuryUsd": 701481555,
+      "priceTime": "2022-04-30T21:44:47.000Z"
+    },
+    {
+      "date": "2022-05-05",
+      "timestamp": 1651787091,
+      "epoch": 337,
+      "treasuryAda": 902856543,
+      "adaPriceUsd": 0.8031068355407097,
+      "treasuryUsd": 725090261,
+      "priceTime": "2022-05-05T21:44:44.000Z"
+    },
+    {
+      "date": "2022-05-10",
+      "timestamp": 1652219091,
+      "epoch": 338,
+      "treasuryAda": 908925569,
+      "adaPriceUsd": 0.6182494778321036,
+      "treasuryUsd": 561942758,
+      "priceTime": "2022-05-10T21:44:38.000Z"
+    },
+    {
+      "date": "2022-05-15",
+      "timestamp": 1652651091,
+      "epoch": 339,
+      "treasuryAda": 915064914,
+      "adaPriceUsd": 0.5837054536714821,
+      "treasuryUsd": 534128381,
+      "priceTime": "2022-05-15T21:44:09.000Z"
+    },
+    {
+      "date": "2022-05-20",
+      "timestamp": 1653083091,
+      "epoch": 340,
+      "treasuryAda": 921148142,
+      "adaPriceUsd": 0.5184431192347889,
+      "treasuryUsd": 477562916,
+      "priceTime": "2022-05-20T21:44:55.000Z"
+    },
+    {
+      "date": "2022-05-25",
+      "timestamp": 1653515091,
+      "epoch": 341,
+      "treasuryAda": 927231127,
+      "adaPriceUsd": 0.5172585379120145,
+      "treasuryUsd": 479618217,
+      "priceTime": "2022-05-25T21:44:15.000Z"
+    },
+    {
+      "date": "2022-05-30",
+      "timestamp": 1653947091,
+      "epoch": 342,
+      "treasuryAda": 900379780,
+      "adaPriceUsd": 0.5586900860272033,
+      "treasuryUsd": 503033257,
+      "priceTime": "2022-05-30T21:44:42.000Z"
+    },
+    {
+      "date": "2022-06-04",
+      "timestamp": 1654379091,
+      "epoch": 343,
+      "treasuryAda": 906447015,
+      "adaPriceUsd": 0.5647761240936418,
+      "treasuryUsd": 511939632,
+      "priceTime": "2022-06-04T21:45:19.000Z"
+    },
+    {
+      "date": "2022-06-09",
+      "timestamp": 1654811091,
+      "epoch": 344,
+      "treasuryAda": 912584296,
+      "adaPriceUsd": 0.6362966337108533,
+      "treasuryUsd": 580674316,
+      "priceTime": "2022-06-09T21:45:03.000Z"
+    },
+    {
+      "date": "2022-06-14",
+      "timestamp": 1655243091,
+      "epoch": 345,
+      "treasuryAda": 918713205,
+      "adaPriceUsd": 0.4677435218343877,
+      "treasuryUsd": 429722150,
+      "priceTime": "2022-06-14T21:45:22.000Z"
+    },
+    {
+      "date": "2022-06-19",
+      "timestamp": 1655675091,
+      "epoch": 346,
+      "treasuryAda": 924761379,
+      "adaPriceUsd": 0.4817210666227341,
+      "treasuryUsd": 445477038,
+      "priceTime": "2022-06-19T21:44:29.000Z"
+    },
+    {
+      "date": "2022-06-24",
+      "timestamp": 1656107091,
+      "epoch": 347,
+      "treasuryAda": 930867659,
+      "adaPriceUsd": 0.5036782509792944,
+      "treasuryUsd": 468857794,
+      "priceTime": "2022-06-24T21:44:51.000Z"
+    },
+    {
+      "date": "2022-06-29",
+      "timestamp": 1656539091,
+      "epoch": 348,
+      "treasuryAda": 936834109,
+      "adaPriceUsd": 0.4723577169438926,
+      "treasuryUsd": 442520821,
+      "priceTime": "2022-06-29T21:44:47.000Z"
+    },
+    {
+      "date": "2022-07-04",
+      "timestamp": 1656971091,
+      "epoch": 349,
+      "treasuryAda": 942432272,
+      "adaPriceUsd": 0.4621693405319905,
+      "treasuryUsd": 435563302,
+      "priceTime": "2022-07-04T21:46:42.000Z"
+    },
+    {
+      "date": "2022-07-09",
+      "timestamp": 1657403091,
+      "epoch": 350,
+      "treasuryAda": 948203440,
+      "adaPriceUsd": 0.48323597279903957,
+      "treasuryUsd": 458206012,
+      "priceTime": "2022-07-09T21:45:56.000Z"
+    },
+    {
+      "date": "2022-07-14",
+      "timestamp": 1657835091,
+      "epoch": 351,
+      "treasuryAda": 954249374,
+      "adaPriceUsd": 0.4387294344021149,
+      "treasuryUsd": 418657288,
+      "priceTime": "2022-07-14T21:46:20.000Z"
+    },
+    {
+      "date": "2022-07-19",
+      "timestamp": 1658267091,
+      "epoch": 352,
+      "treasuryAda": 960277877,
+      "adaPriceUsd": 0.5237708406351179,
+      "treasuryUsd": 502965551,
+      "priceTime": "2022-07-19T21:46:03.000Z"
+    },
+    {
+      "date": "2022-07-24",
+      "timestamp": 1658699091,
+      "epoch": 353,
+      "treasuryAda": 966281864,
+      "adaPriceUsd": 0.5197389026123342,
+      "treasuryUsd": 502214276,
+      "priceTime": "2022-07-24T21:46:12.000Z"
+    },
+    {
+      "date": "2022-07-29",
+      "timestamp": 1659131091,
+      "epoch": 354,
+      "treasuryAda": 972182783,
+      "adaPriceUsd": 0.521808501854653,
+      "treasuryUsd": 507293242,
+      "priceTime": "2022-07-29T21:46:23.000Z"
+    },
+    {
+      "date": "2022-08-03",
+      "timestamp": 1659563091,
+      "epoch": 355,
+      "treasuryAda": 977973385,
+      "adaPriceUsd": 0.5141250721767057,
+      "treasuryUsd": 502800637,
+      "priceTime": "2022-08-03T21:45:32.000Z"
+    },
+    {
+      "date": "2022-08-08",
+      "timestamp": 1659995091,
+      "epoch": 356,
+      "treasuryAda": 983837644,
+      "adaPriceUsd": 0.5368299894045745,
+      "treasuryUsd": 528153552,
+      "priceTime": "2022-08-08T21:45:19.000Z"
+    },
+    {
+      "date": "2022-08-13",
+      "timestamp": 1660427091,
+      "epoch": 357,
+      "treasuryAda": 989776810,
+      "adaPriceUsd": 0.5647864027241387,
+      "treasuryUsd": 559012484,
+      "priceTime": "2022-08-13T21:44:52.000Z"
+    },
+    {
+      "date": "2022-08-18",
+      "timestamp": 1660859091,
+      "epoch": 358,
+      "treasuryAda": 995690025,
+      "adaPriceUsd": 0.531153121067723,
+      "treasuryUsd": 528863864,
+      "priceTime": "2022-08-18T21:46:34.000Z"
+    },
+    {
+      "date": "2022-08-23",
+      "timestamp": 1661291091,
+      "epoch": 359,
+      "treasuryAda": 1001568454,
+      "adaPriceUsd": 0.4608350159154655,
+      "treasuryUsd": 461557814,
+      "priceTime": "2022-08-23T21:45:06.000Z"
+    },
+    {
+      "date": "2022-08-28",
+      "timestamp": 1661723091,
+      "epoch": 360,
+      "treasuryAda": 1007570211,
+      "adaPriceUsd": 0.4448586787285663,
+      "treasuryUsd": 448226353,
+      "priceTime": "2022-08-28T21:45:31.000Z"
+    },
+    {
+      "date": "2022-09-02",
+      "timestamp": 1662155091,
+      "epoch": 361,
+      "treasuryAda": 1013519055,
+      "adaPriceUsd": 0.4562945085125704,
+      "treasuryUsd": 462463179,
+      "priceTime": "2022-09-02T21:46:12.000Z"
+    },
+    {
+      "date": "2022-09-07",
+      "timestamp": 1662587091,
+      "epoch": 362,
+      "treasuryAda": 1019513670,
+      "adaPriceUsd": 0.47874419498014265,
+      "treasuryUsd": 488086251,
+      "priceTime": "2022-09-07T21:46:22.000Z"
+    },
+    {
+      "date": "2022-09-12",
+      "timestamp": 1663019091,
+      "epoch": 363,
+      "treasuryAda": 1025501175,
+      "adaPriceUsd": 0.5085251023366947,
+      "treasuryUsd": 521493090,
+      "priceTime": "2022-09-12T21:46:22.000Z"
+    },
+    {
+      "date": "2022-09-17",
+      "timestamp": 1663451091,
+      "epoch": 364,
+      "treasuryAda": 1031482493,
+      "adaPriceUsd": 0.4850731160582899,
+      "treasuryUsd": 500344427,
+      "priceTime": "2022-09-17T21:45:21.000Z"
+    },
+    {
+      "date": "2022-09-22",
+      "timestamp": 1663883091,
+      "epoch": 365,
+      "treasuryAda": 1037476762,
+      "adaPriceUsd": 0.4586181543080585,
+      "treasuryUsd": 475805678,
+      "priceTime": "2022-09-22T21:45:39.000Z"
+    },
+    {
+      "date": "2022-09-27",
+      "timestamp": 1664315091,
+      "epoch": 366,
+      "treasuryAda": 1043351944,
+      "adaPriceUsd": 0.4410784342563428,
+      "treasuryUsd": 460200042,
+      "priceTime": "2022-09-27T21:45:25.000Z"
+    },
+    {
+      "date": "2022-10-02",
+      "timestamp": 1664747091,
+      "epoch": 367,
+      "treasuryAda": 1049235663,
+      "adaPriceUsd": 0.42537313643444946,
+      "treasuryUsd": 446316665,
+      "priceTime": "2022-10-02T21:41:58.000Z"
+    },
+    {
+      "date": "2022-10-07",
+      "timestamp": 1665179091,
+      "epoch": 368,
+      "treasuryAda": 1055149630,
+      "adaPriceUsd": 0.4252980966553547,
+      "treasuryUsd": 448753129,
+      "priceTime": "2022-10-07T18:38:15.000Z"
+    },
+    {
+      "date": "2022-10-12",
+      "timestamp": 1665611091,
+      "epoch": 369,
+      "treasuryAda": 1060989483,
+      "adaPriceUsd": 0.38682461048178307,
+      "treasuryUsd": 410416843,
+      "priceTime": "2022-10-12T21:46:39.000Z"
+    },
+    {
+      "date": "2022-10-17",
+      "timestamp": 1666043091,
+      "epoch": 370,
+      "treasuryAda": 1066870216,
+      "adaPriceUsd": 0.3704456720305544,
+      "treasuryUsd": 395217454,
+      "priceTime": "2022-10-17T21:44:51.000Z"
+    },
+    {
+      "date": "2022-10-22",
+      "timestamp": 1666475091,
+      "epoch": 371,
+      "treasuryAda": 1072721304,
+      "adaPriceUsd": 0.352572,
+      "treasuryUsd": 378211496,
+      "priceTime": "2022-10-22T21:47:43.000Z"
+    },
+    {
+      "date": "2022-10-27",
+      "timestamp": 1666907091,
+      "epoch": 372,
+      "treasuryAda": 1078611969,
+      "adaPriceUsd": 0.39082,
+      "treasuryUsd": 421543130,
+      "priceTime": "2022-10-27T21:42:29.000Z"
+    },
+    {
+      "date": "2022-11-01",
+      "timestamp": 1667339091,
+      "epoch": 373,
+      "treasuryAda": 1084442000,
+      "adaPriceUsd": 0.400547,
+      "treasuryUsd": 434369990,
+      "priceTime": "2022-11-01T21:43:29.000Z"
+    },
+    {
+      "date": "2022-11-06",
+      "timestamp": 1667771091,
+      "epoch": 374,
+      "treasuryAda": 1090284059,
+      "adaPriceUsd": 0.42001110984846984,
+      "treasuryUsd": 457931418,
+      "priceTime": "2022-11-06T21:45:52.000Z"
+    },
+    {
+      "date": "2022-11-11",
+      "timestamp": 1668203091,
+      "epoch": 375,
+      "treasuryAda": 1056673749,
+      "adaPriceUsd": 0.35163953667768205,
+      "treasuryUsd": 371568268,
+      "priceTime": "2022-11-11T21:45:24.000Z"
+    },
+    {
+      "date": "2022-11-16",
+      "timestamp": 1668635091,
+      "epoch": 376,
+      "treasuryAda": 1062423482,
+      "adaPriceUsd": 0.3305548312710139,
+      "treasuryUsd": 351189215,
+      "priceTime": "2022-11-16T21:45:25.000Z"
+    },
+    {
+      "date": "2022-11-21",
+      "timestamp": 1669067091,
+      "epoch": 377,
+      "treasuryAda": 1068123742,
+      "adaPriceUsd": 0.3050944992432583,
+      "treasuryUsd": 325878678,
+      "priceTime": "2022-11-21T21:45:30.000Z"
+    },
+    {
+      "date": "2022-11-26",
+      "timestamp": 1669499091,
+      "epoch": 378,
+      "treasuryAda": 1073761279,
+      "adaPriceUsd": 0.31590323598061293,
+      "treasuryUsd": 339204663,
+      "priceTime": "2022-11-26T21:45:05.000Z"
+    },
+    {
+      "date": "2022-12-01",
+      "timestamp": 1669931091,
+      "epoch": 379,
+      "treasuryAda": 1079524910,
+      "adaPriceUsd": 0.3149367325411077,
+      "treasuryUsd": 339982048,
+      "priceTime": "2022-12-01T21:45:01.000Z"
+    },
+    {
+      "date": "2022-12-06",
+      "timestamp": 1670363091,
+      "epoch": 380,
+      "treasuryAda": 1085266054,
+      "adaPriceUsd": 0.3168583065006796,
+      "treasuryUsd": 343875564,
+      "priceTime": "2022-12-06T21:45:16.000Z"
+    },
+    {
+      "date": "2022-12-11",
+      "timestamp": 1670795091,
+      "epoch": 381,
+      "treasuryAda": 1090977795,
+      "adaPriceUsd": 0.3103681256304335,
+      "treasuryUsd": 338604733,
+      "priceTime": "2022-12-11T21:45:00.000Z"
+    },
+    {
+      "date": "2022-12-16",
+      "timestamp": 1671227091,
+      "epoch": 382,
+      "treasuryAda": 1096769891,
+      "adaPriceUsd": 0.2830203728851059,
+      "treasuryUsd": 310408224,
+      "priceTime": "2022-12-16T21:45:32.000Z"
+    },
+    {
+      "date": "2022-12-21",
+      "timestamp": 1671659091,
+      "epoch": 383,
+      "treasuryAda": 1102477861,
+      "adaPriceUsd": 0.25149685449819537,
+      "treasuryUsd": 277269714,
+      "priceTime": "2022-12-21T21:45:25.000Z"
+    },
+    {
+      "date": "2022-12-26",
+      "timestamp": 1672091091,
+      "epoch": 384,
+      "treasuryAda": 1108231314,
+      "adaPriceUsd": 0.26422503565391886,
+      "treasuryUsd": 292822458,
+      "priceTime": "2022-12-26T21:45:26.000Z"
+    },
+    {
+      "date": "2022-12-31",
+      "timestamp": 1672523091,
+      "epoch": 385,
+      "treasuryAda": 1113894700,
+      "adaPriceUsd": 0.24848329390511742,
+      "treasuryUsd": 276784224,
+      "priceTime": "2022-12-31T21:45:25.000Z"
+    },
+    {
+      "date": "2023-01-05",
+      "timestamp": 1672955091,
+      "epoch": 386,
+      "treasuryAda": 1119569091,
+      "adaPriceUsd": 0.2691781811411607,
+      "treasuryUsd": 301363572,
+      "priceTime": "2023-01-05T21:45:03.000Z"
+    },
+    {
+      "date": "2023-01-10",
+      "timestamp": 1673387091,
+      "epoch": 387,
+      "treasuryAda": 1125283442,
+      "adaPriceUsd": 0.3236882524934366,
+      "treasuryUsd": 364241031,
+      "priceTime": "2023-01-10T21:45:01.000Z"
+    },
+    {
+      "date": "2023-01-15",
+      "timestamp": 1673819091,
+      "epoch": 388,
+      "treasuryAda": 1130915187,
+      "adaPriceUsd": 0.35136718607317763,
+      "treasuryUsd": 397366487,
+      "priceTime": "2023-01-15T21:46:34.000Z"
+    },
+    {
+      "date": "2023-01-20",
+      "timestamp": 1674251091,
+      "epoch": 389,
+      "treasuryAda": 1136579323,
+      "adaPriceUsd": 0.361693,
+      "treasuryUsd": 411092785,
+      "priceTime": "2023-01-20T21:42:59.000Z"
+    },
+    {
+      "date": "2023-01-25",
+      "timestamp": 1674683091,
+      "epoch": 390,
+      "treasuryAda": 1142264336,
+      "adaPriceUsd": 0.36931753662035977,
+      "treasuryUsd": 421858251,
+      "priceTime": "2023-01-25T21:45:32.000Z"
+    },
+    {
+      "date": "2023-01-30",
+      "timestamp": 1675115091,
+      "epoch": 391,
+      "treasuryAda": 1147834888,
+      "adaPriceUsd": 0.371522,
+      "treasuryUsd": 426445913,
+      "priceTime": "2023-01-30T21:42:44.000Z"
+    },
+    {
+      "date": "2023-02-04",
+      "timestamp": 1675547091,
+      "epoch": 392,
+      "treasuryAda": 1153424016,
+      "adaPriceUsd": 0.4032809066421435,
+      "treasuryUsd": 465153883,
+      "priceTime": "2023-02-04T21:45:03.000Z"
+    },
+    {
+      "date": "2023-02-09",
+      "timestamp": 1675979091,
+      "epoch": 393,
+      "treasuryAda": 1159053623,
+      "adaPriceUsd": 0.36714,
+      "treasuryUsd": 425534947,
+      "priceTime": "2023-02-09T21:43:06.000Z"
+    },
+    {
+      "date": "2023-02-14",
+      "timestamp": 1676411091,
+      "epoch": 394,
+      "treasuryAda": 1164535620,
+      "adaPriceUsd": 0.387005,
+      "treasuryUsd": 450681108,
+      "priceTime": "2023-02-14T21:43:00.000Z"
+    },
+    {
+      "date": "2023-02-19",
+      "timestamp": 1676843091,
+      "epoch": 395,
+      "treasuryAda": 1170067020,
+      "adaPriceUsd": 0.402048,
+      "treasuryUsd": 470423105,
+      "priceTime": "2023-02-19T21:42:42.000Z"
+    },
+    {
+      "date": "2023-02-24",
+      "timestamp": 1677275091,
+      "epoch": 396,
+      "treasuryAda": 1175513742,
+      "adaPriceUsd": 0.365586,
+      "treasuryUsd": 429751367,
+      "priceTime": "2023-02-24T21:43:00.000Z"
+    },
+    {
+      "date": "2023-03-01",
+      "timestamp": 1677707091,
+      "epoch": 397,
+      "treasuryAda": 1181075985,
+      "adaPriceUsd": 0.3610964300380983,
+      "treasuryUsd": 426482322,
+      "priceTime": "2023-03-01T21:45:56.000Z"
+    },
+    {
+      "date": "2023-03-06",
+      "timestamp": 1678139091,
+      "epoch": 398,
+      "treasuryAda": 1186758136,
+      "adaPriceUsd": 0.33218734072897144,
+      "treasuryUsd": 394226029,
+      "priceTime": "2023-03-06T21:45:17.000Z"
+    },
+    {
+      "date": "2023-03-11",
+      "timestamp": 1678571091,
+      "epoch": 399,
+      "treasuryAda": 1192381616,
+      "adaPriceUsd": 0.30495606874144066,
+      "treasuryUsd": 363624010,
+      "priceTime": "2023-03-11T21:46:10.000Z"
+    },
+    {
+      "date": "2023-03-16",
+      "timestamp": 1679003091,
+      "epoch": 400,
+      "treasuryAda": 1198058433,
+      "adaPriceUsd": 0.32544823611711904,
+      "treasuryUsd": 389906004,
+      "priceTime": "2023-03-16T21:45:30.000Z"
+    },
+    {
+      "date": "2023-03-21",
+      "timestamp": 1679435091,
+      "epoch": 401,
+      "treasuryAda": 1203571262,
+      "adaPriceUsd": 0.3731437175960054,
+      "treasuryUsd": 449105055,
+      "priceTime": "2023-03-21T21:44:59.000Z"
+    },
+    {
+      "date": "2023-03-26",
+      "timestamp": 1679867091,
+      "epoch": 402,
+      "treasuryAda": 1209099799,
+      "adaPriceUsd": 0.354524,
+      "treasuryUsd": 428654897,
+      "priceTime": "2023-03-26T21:42:31.000Z"
+    },
+    {
+      "date": "2023-03-31",
+      "timestamp": 1680299091,
+      "epoch": 403,
+      "treasuryAda": 1214559938,
+      "adaPriceUsd": 0.40467,
+      "treasuryUsd": 491495970,
+      "priceTime": "2023-03-31T21:42:48.000Z"
+    },
+    {
+      "date": "2023-04-05",
+      "timestamp": 1680731091,
+      "epoch": 404,
+      "treasuryAda": 1220072850,
+      "adaPriceUsd": 0.391899,
+      "treasuryUsd": 478145330,
+      "priceTime": "2023-04-05T21:42:54.000Z"
+    },
+    {
+      "date": "2023-04-10",
+      "timestamp": 1681163091,
+      "epoch": 405,
+      "treasuryAda": 1225541031,
+      "adaPriceUsd": 0.39121,
+      "treasuryUsd": 479443907,
+      "priceTime": "2023-04-10T21:42:49.000Z"
+    },
+    {
+      "date": "2023-04-15",
+      "timestamp": 1681595091,
+      "epoch": 406,
+      "treasuryAda": 1230997736,
+      "adaPriceUsd": 0.452926,
+      "treasuryUsd": 557550881,
+      "priceTime": "2023-04-15T21:42:51.000Z"
+    },
+    {
+      "date": "2023-04-20",
+      "timestamp": 1682027091,
+      "epoch": 407,
+      "treasuryAda": 1236437635,
+      "adaPriceUsd": 0.402624,
+      "treasuryUsd": 497819466,
+      "priceTime": "2023-04-20T21:42:46.000Z"
+    },
+    {
+      "date": "2023-04-25",
+      "timestamp": 1682459091,
+      "epoch": 408,
+      "treasuryAda": 1241944161,
+      "adaPriceUsd": 0.392125,
+      "treasuryUsd": 486997354,
+      "priceTime": "2023-04-25T21:42:49.000Z"
+    },
+    {
+      "date": "2023-04-30",
+      "timestamp": 1682891091,
+      "epoch": 409,
+      "treasuryAda": 1247455874,
+      "adaPriceUsd": 0.397829,
+      "treasuryUsd": 496274123,
+      "priceTime": "2023-04-30T21:42:40.000Z"
+    },
+    {
+      "date": "2023-05-05",
+      "timestamp": 1683323091,
+      "epoch": 410,
+      "treasuryAda": 1244154790,
+      "adaPriceUsd": 0.394995,
+      "treasuryUsd": 491434921,
+      "priceTime": "2023-05-05T21:42:55.000Z"
+    },
+    {
+      "date": "2023-05-10",
+      "timestamp": 1683755091,
+      "epoch": 411,
+      "treasuryAda": 1249688146,
+      "adaPriceUsd": 0.368217,
+      "treasuryUsd": 460156420,
+      "priceTime": "2023-05-10T21:42:47.000Z"
+    },
+    {
+      "date": "2023-05-15",
+      "timestamp": 1684187091,
+      "epoch": 412,
+      "treasuryAda": 1255205719,
+      "adaPriceUsd": 0.369415,
+      "treasuryUsd": 463691821,
+      "priceTime": "2023-05-15T21:42:53.000Z"
+    },
+    {
+      "date": "2023-05-20",
+      "timestamp": 1684619091,
+      "epoch": 413,
+      "treasuryAda": 1261091761,
+      "adaPriceUsd": 0.365993,
+      "treasuryUsd": 461550757,
+      "priceTime": "2023-05-20T21:42:41.000Z"
+    },
+    {
+      "date": "2023-05-25",
+      "timestamp": 1685051091,
+      "epoch": 414,
+      "treasuryAda": 1266965540,
+      "adaPriceUsd": 0.358092,
+      "treasuryUsd": 453690224,
+      "priceTime": "2023-05-25T21:42:49.000Z"
+    },
+    {
+      "date": "2023-05-30",
+      "timestamp": 1685483091,
+      "epoch": 415,
+      "treasuryAda": 1272798632,
+      "adaPriceUsd": 0.377906,
+      "treasuryUsd": 480998240,
+      "priceTime": "2023-05-30T21:42:49.000Z"
+    },
+    {
+      "date": "2023-06-04",
+      "timestamp": 1685915091,
+      "epoch": 416,
+      "treasuryAda": 1278342807,
+      "adaPriceUsd": 0.380943,
+      "treasuryUsd": 486975744,
+      "priceTime": "2023-06-04T21:42:54.000Z"
+    },
+    {
+      "date": "2023-06-09",
+      "timestamp": 1686347091,
+      "epoch": 417,
+      "treasuryAda": 1283676764,
+      "adaPriceUsd": 0.301034,
+      "treasuryUsd": 386430351,
+      "priceTime": "2023-06-09T21:42:45.000Z"
+    },
+    {
+      "date": "2023-06-14",
+      "timestamp": 1686779091,
+      "epoch": 418,
+      "treasuryAda": 1289082659,
+      "adaPriceUsd": 0.260897,
+      "treasuryUsd": 336317798,
+      "priceTime": "2023-06-14T21:42:51.000Z"
+    },
+    {
+      "date": "2023-06-19",
+      "timestamp": 1687211091,
+      "epoch": 419,
+      "treasuryAda": 1294423170,
+      "adaPriceUsd": 0.261097,
+      "treasuryUsd": 337970006,
+      "priceTime": "2023-06-19T21:42:51.000Z"
+    },
+    {
+      "date": "2023-06-24",
+      "timestamp": 1687643091,
+      "epoch": 420,
+      "treasuryAda": 1299778626,
+      "adaPriceUsd": 0.290002,
+      "treasuryUsd": 376938401,
+      "priceTime": "2023-06-24T21:42:46.000Z"
+    },
+    {
+      "date": "2023-06-29",
+      "timestamp": 1688075091,
+      "epoch": 421,
+      "treasuryAda": 1305029316,
+      "adaPriceUsd": 0.275117,
+      "treasuryUsd": 359035750,
+      "priceTime": "2023-06-29T21:42:51.000Z"
+    },
+    {
+      "date": "2023-07-04",
+      "timestamp": 1688507091,
+      "epoch": 422,
+      "treasuryAda": 1310263864,
+      "adaPriceUsd": 0.295578,
+      "treasuryUsd": 387285172,
+      "priceTime": "2023-07-04T21:42:42.000Z"
+    },
+    {
+      "date": "2023-07-09",
+      "timestamp": 1688939091,
+      "epoch": 423,
+      "treasuryAda": 1315551036,
+      "adaPriceUsd": 0.284685,
+      "treasuryUsd": 374517647,
+      "priceTime": "2023-07-09T21:42:40.000Z"
+    },
+    {
+      "date": "2023-07-14",
+      "timestamp": 1689371091,
+      "epoch": 424,
+      "treasuryAda": 1320864397,
+      "adaPriceUsd": 0.324354,
+      "treasuryUsd": 428427651,
+      "priceTime": "2023-07-14T21:42:48.000Z"
+    },
+    {
+      "date": "2023-07-19",
+      "timestamp": 1689803091,
+      "epoch": 425,
+      "treasuryAda": 1326160702,
+      "adaPriceUsd": 0.324865,
+      "treasuryUsd": 430823196,
+      "priceTime": "2023-07-19T21:42:47.000Z"
+    },
+    {
+      "date": "2023-07-24",
+      "timestamp": 1690235091,
+      "epoch": 426,
+      "treasuryAda": 1331451254,
+      "adaPriceUsd": 0.305455,
+      "treasuryUsd": 406698443,
+      "priceTime": "2023-07-24T21:42:48.000Z"
+    },
+    {
+      "date": "2023-07-29",
+      "timestamp": 1690667091,
+      "epoch": 427,
+      "treasuryAda": 1336737021,
+      "adaPriceUsd": 0.312532,
+      "treasuryUsd": 417773095,
+      "priceTime": "2023-07-29T21:42:43.000Z"
+    },
+    {
+      "date": "2023-08-03",
+      "timestamp": 1691099091,
+      "epoch": 428,
+      "treasuryAda": 1341996676,
+      "adaPriceUsd": 0.293834,
+      "treasuryUsd": 394324251,
+      "priceTime": "2023-08-03T21:42:40.000Z"
+    },
+    {
+      "date": "2023-08-08",
+      "timestamp": 1691531091,
+      "epoch": 429,
+      "treasuryAda": 1347267485,
+      "adaPriceUsd": 0.299791,
+      "treasuryUsd": 403898667,
+      "priceTime": "2023-08-08T21:42:42.000Z"
+    },
+    {
+      "date": "2023-08-13",
+      "timestamp": 1691963091,
+      "epoch": 430,
+      "treasuryAda": 1352522451,
+      "adaPriceUsd": 0.291006,
+      "treasuryUsd": 393592148,
+      "priceTime": "2023-08-13T21:42:47.000Z"
+    },
+    {
+      "date": "2023-08-18",
+      "timestamp": 1692395091,
+      "epoch": 431,
+      "treasuryAda": 1357779072,
+      "adaPriceUsd": 0.26447072466174165,
+      "treasuryUsd": 359092815,
+      "priceTime": "2023-08-18T21:45:19.000Z"
+    },
+    {
+      "date": "2023-08-23",
+      "timestamp": 1692827091,
+      "epoch": 432,
+      "treasuryAda": 1363023110,
+      "adaPriceUsd": 0.26756780579487144,
+      "treasuryUsd": 364701103,
+      "priceTime": "2023-08-23T21:45:34.000Z"
+    },
+    {
+      "date": "2023-08-28",
+      "timestamp": 1693259091,
+      "epoch": 433,
+      "treasuryAda": 1368214254,
+      "adaPriceUsd": 0.265646,
+      "treasuryUsd": 363460644,
+      "priceTime": "2023-08-28T21:44:02.000Z"
+    },
+    {
+      "date": "2023-09-02",
+      "timestamp": 1693691091,
+      "epoch": 434,
+      "treasuryAda": 1373239820,
+      "adaPriceUsd": 0.2551084263143061,
+      "treasuryUsd": 350325049,
+      "priceTime": "2023-09-02T21:45:57.000Z"
+    },
+    {
+      "date": "2023-09-07",
+      "timestamp": 1694123091,
+      "epoch": 435,
+      "treasuryAda": 1378419161,
+      "adaPriceUsd": 0.25725,
+      "treasuryUsd": 354598329,
+      "priceTime": "2023-09-07T21:45:03.000Z"
+    },
+    {
+      "date": "2023-09-12",
+      "timestamp": 1694555091,
+      "epoch": 436,
+      "treasuryAda": 1383599670,
+      "adaPriceUsd": 0.24738,
+      "treasuryUsd": 342274886,
+      "priceTime": "2023-09-12T21:45:01.000Z"
+    },
+    {
+      "date": "2023-09-17",
+      "timestamp": 1694987091,
+      "epoch": 437,
+      "treasuryAda": 1388777092,
+      "adaPriceUsd": 0.246104,
+      "treasuryUsd": 341783597,
+      "priceTime": "2023-09-17T21:45:08.000Z"
+    },
+    {
+      "date": "2023-09-22",
+      "timestamp": 1695419091,
+      "epoch": 438,
+      "treasuryAda": 1394003371,
+      "adaPriceUsd": 0.244231,
+      "treasuryUsd": 340458837,
+      "priceTime": "2023-09-22T21:45:05.000Z"
+    },
+    {
+      "date": "2023-09-27",
+      "timestamp": 1695851091,
+      "epoch": 439,
+      "treasuryAda": 1399218565,
+      "adaPriceUsd": 0.244691731761341,
+      "treasuryUsd": 342377214,
+      "priceTime": "2023-09-27T21:45:28.000Z"
+    },
+    {
+      "date": "2023-10-02",
+      "timestamp": 1696283091,
+      "epoch": 440,
+      "treasuryAda": 1404363573,
+      "adaPriceUsd": 0.259559,
+      "treasuryUsd": 364515205,
+      "priceTime": "2023-10-02T21:45:01.000Z"
+    },
+    {
+      "date": "2023-10-07",
+      "timestamp": 1696715091,
+      "epoch": 441,
+      "treasuryAda": 1409557057,
+      "adaPriceUsd": 0.258237,
+      "treasuryUsd": 363999786,
+      "priceTime": "2023-10-07T21:45:01.000Z"
+    },
+    {
+      "date": "2023-10-12",
+      "timestamp": 1697147091,
+      "epoch": 442,
+      "treasuryAda": 1364721053,
+      "adaPriceUsd": 0.245197,
+      "treasuryUsd": 334625508,
+      "priceTime": "2023-10-12T21:45:00.000Z"
+    },
+    {
+      "date": "2023-10-17",
+      "timestamp": 1697579091,
+      "epoch": 443,
+      "treasuryAda": 1369908625,
+      "adaPriceUsd": 0.24637,
+      "treasuryUsd": 337504388,
+      "priceTime": "2023-10-17T21:45:01.000Z"
+    },
+    {
+      "date": "2023-10-22",
+      "timestamp": 1698011091,
+      "epoch": 444,
+      "treasuryAda": 1375019903,
+      "adaPriceUsd": 0.260766,
+      "treasuryUsd": 358558440,
+      "priceTime": "2023-10-22T21:45:05.000Z"
+    },
+    {
+      "date": "2023-10-27",
+      "timestamp": 1698443091,
+      "epoch": 445,
+      "treasuryAda": 1380197545,
+      "adaPriceUsd": 0.28875,
+      "treasuryUsd": 398532041,
+      "priceTime": "2023-10-27T21:45:06.000Z"
+    },
+    {
+      "date": "2023-11-01",
+      "timestamp": 1698875091,
+      "epoch": 446,
+      "treasuryAda": 1385334936,
+      "adaPriceUsd": 0.305535,
+      "treasuryUsd": 423268310,
+      "priceTime": "2023-11-01T21:45:05.000Z"
+    },
+    {
+      "date": "2023-11-06",
+      "timestamp": 1699307091,
+      "epoch": 447,
+      "treasuryAda": 1390422659,
+      "adaPriceUsd": 0.365183,
+      "treasuryUsd": 507758718,
+      "priceTime": "2023-11-06T21:44:57.000Z"
+    },
+    {
+      "date": "2023-11-11",
+      "timestamp": 1699739091,
+      "epoch": 448,
+      "treasuryAda": 1395516870,
+      "adaPriceUsd": 0.386086,
+      "treasuryUsd": 538789526,
+      "priceTime": "2023-11-11T21:45:02.000Z"
+    },
+    {
+      "date": "2023-11-16",
+      "timestamp": 1700171091,
+      "epoch": 449,
+      "treasuryAda": 1400647066,
+      "adaPriceUsd": 0.369142,
+      "treasuryUsd": 517037659,
+      "priceTime": "2023-11-16T21:45:02.000Z"
+    },
+    {
+      "date": "2023-11-21",
+      "timestamp": 1700603091,
+      "epoch": 450,
+      "treasuryAda": 1405748421,
+      "adaPriceUsd": 0.371788,
+      "treasuryUsd": 522640394,
+      "priceTime": "2023-11-21T21:45:05.000Z"
+    },
+    {
+      "date": "2023-11-26",
+      "timestamp": 1701035091,
+      "epoch": 451,
+      "treasuryAda": 1410808637,
+      "adaPriceUsd": 0.386647,
+      "treasuryUsd": 545484927,
+      "priceTime": "2023-11-26T21:45:01.000Z"
+    },
+    {
+      "date": "2023-12-01",
+      "timestamp": 1701467091,
+      "epoch": 452,
+      "treasuryAda": 1415822553,
+      "adaPriceUsd": 0.384501,
+      "treasuryUsd": 544385187,
+      "priceTime": "2023-12-01T21:45:06.000Z"
+    },
+    {
+      "date": "2023-12-06",
+      "timestamp": 1701899091,
+      "epoch": 453,
+      "treasuryAda": 1420889750,
+      "adaPriceUsd": 0.445302,
+      "treasuryUsd": 632725047,
+      "priceTime": "2023-12-06T21:45:04.000Z"
+    },
+    {
+      "date": "2023-12-11",
+      "timestamp": 1702331091,
+      "epoch": 454,
+      "treasuryAda": 1426000643,
+      "adaPriceUsd": 0.548062,
+      "treasuryUsd": 781536764,
+      "priceTime": "2023-12-11T21:44:58.000Z"
+    },
+    {
+      "date": "2023-12-16",
+      "timestamp": 1702763091,
+      "epoch": 455,
+      "treasuryAda": 1431025090,
+      "adaPriceUsd": 0.612316,
+      "treasuryUsd": 876239559,
+      "priceTime": "2023-12-16T21:45:03.000Z"
+    },
+    {
+      "date": "2023-12-21",
+      "timestamp": 1703195091,
+      "epoch": 456,
+      "treasuryAda": 1436093216,
+      "adaPriceUsd": 0.623172,
+      "treasuryUsd": 894933082,
+      "priceTime": "2023-12-21T21:44:53.000Z"
+    },
+    {
+      "date": "2023-12-26",
+      "timestamp": 1703627091,
+      "epoch": 457,
+      "treasuryAda": 1441157257,
+      "adaPriceUsd": 0.600362,
+      "treasuryUsd": 865216053,
+      "priceTime": "2023-12-26T21:44:59.000Z"
+    },
+    {
+      "date": "2023-12-31",
+      "timestamp": 1704059091,
+      "epoch": 458,
+      "treasuryAda": 1446160833,
+      "adaPriceUsd": 0.603506,
+      "treasuryUsd": 872766740,
+      "priceTime": "2023-12-31T21:44:52.000Z"
+    },
+    {
+      "date": "2024-01-05",
+      "timestamp": 1704491091,
+      "epoch": 459,
+      "treasuryAda": 1451242730,
+      "adaPriceUsd": 0.531161,
+      "treasuryUsd": 770843540,
+      "priceTime": "2024-01-05T21:44:48.000Z"
+    },
+    {
+      "date": "2024-01-10",
+      "timestamp": 1704923091,
+      "epoch": 460,
+      "treasuryAda": 1456239280,
+      "adaPriceUsd": 0.539726,
+      "treasuryUsd": 785970202,
+      "priceTime": "2024-01-10T21:44:49.000Z"
+    },
+    {
+      "date": "2024-01-15",
+      "timestamp": 1705355091,
+      "epoch": 461,
+      "treasuryAda": 1461210460,
+      "adaPriceUsd": 0.529847,
+      "treasuryUsd": 774217979,
+      "priceTime": "2024-01-15T21:44:45.000Z"
+    },
+    {
+      "date": "2024-01-20",
+      "timestamp": 1705787091,
+      "epoch": 462,
+      "treasuryAda": 1466149537,
+      "adaPriceUsd": 0.513945,
+      "treasuryUsd": 753520224,
+      "priceTime": "2024-01-20T21:44:51.000Z"
+    },
+    {
+      "date": "2024-01-25",
+      "timestamp": 1706219091,
+      "epoch": 463,
+      "treasuryAda": 1471045158,
+      "adaPriceUsd": 0.466418,
+      "treasuryUsd": 686121941,
+      "priceTime": "2024-01-25T21:45:01.000Z"
+    },
+    {
+      "date": "2024-01-30",
+      "timestamp": 1706651091,
+      "epoch": 464,
+      "treasuryAda": 1475975213,
+      "adaPriceUsd": 0.520286,
+      "treasuryUsd": 767929240,
+      "priceTime": "2024-01-30T21:45:03.000Z"
+    },
+    {
+      "date": "2024-02-04",
+      "timestamp": 1707083091,
+      "epoch": 465,
+      "treasuryAda": 1480770939,
+      "adaPriceUsd": 0.502311,
+      "treasuryUsd": 743807531,
+      "priceTime": "2024-02-04T21:44:47.000Z"
+    },
+    {
+      "date": "2024-02-09",
+      "timestamp": 1707515091,
+      "epoch": 466,
+      "treasuryAda": 1485636515,
+      "adaPriceUsd": 0.543497,
+      "treasuryUsd": 807438989,
+      "priceTime": "2024-02-09T21:45:02.000Z"
+    },
+    {
+      "date": "2024-02-14",
+      "timestamp": 1707947091,
+      "epoch": 467,
+      "treasuryAda": 1490528575,
+      "adaPriceUsd": 0.575563,
+      "treasuryUsd": 857893098,
+      "priceTime": "2024-02-14T21:45:00.000Z"
+    },
+    {
+      "date": "2024-02-19",
+      "timestamp": 1708379091,
+      "epoch": 468,
+      "treasuryAda": 1495424476,
+      "adaPriceUsd": 0.632206,
+      "treasuryUsd": 945416326,
+      "priceTime": "2024-02-19T21:45:10.000Z"
+    },
+    {
+      "date": "2024-02-24",
+      "timestamp": 1708811091,
+      "epoch": 469,
+      "treasuryAda": 1500366891,
+      "adaPriceUsd": 0.591204,
+      "treasuryUsd": 887022907,
+      "priceTime": "2024-02-24T21:44:56.000Z"
+    },
+    {
+      "date": "2024-02-29",
+      "timestamp": 1709243091,
+      "epoch": 470,
+      "treasuryAda": 1505337916,
+      "adaPriceUsd": 0.661176,
+      "treasuryUsd": 995293302,
+      "priceTime": "2024-02-29T21:45:06.000Z"
+    },
+    {
+      "date": "2024-03-05",
+      "timestamp": 1709675091,
+      "epoch": 471,
+      "treasuryAda": 1510300485,
+      "adaPriceUsd": 0.673494,
+      "treasuryUsd": 1017178315,
+      "priceTime": "2024-03-05T21:44:58.000Z"
+    },
+    {
+      "date": "2024-03-10",
+      "timestamp": 1710107091,
+      "epoch": 472,
+      "treasuryAda": 1463134694,
+      "adaPriceUsd": 0.719034,
+      "treasuryUsd": 1052043592,
+      "priceTime": "2024-03-10T21:44:49.000Z"
+    },
+    {
+      "date": "2024-03-15",
+      "timestamp": 1710539091,
+      "epoch": 473,
+      "treasuryAda": 1468083520,
+      "adaPriceUsd": 0.709916,
+      "treasuryUsd": 1042215980,
+      "priceTime": "2024-03-15T21:44:58.000Z"
+    },
+    {
+      "date": "2024-03-20",
+      "timestamp": 1710971091,
+      "epoch": 474,
+      "treasuryAda": 1472947334,
+      "adaPriceUsd": 0.639937,
+      "treasuryUsd": 942593498,
+      "priceTime": "2024-03-20T21:45:04.000Z"
+    },
+    {
+      "date": "2024-03-25",
+      "timestamp": 1711403091,
+      "epoch": 475,
+      "treasuryAda": 1477802106,
+      "adaPriceUsd": 0.660809,
+      "treasuryUsd": 976544932,
+      "priceTime": "2024-03-25T21:44:54.000Z"
+    },
+    {
+      "date": "2024-03-30",
+      "timestamp": 1711835091,
+      "epoch": 476,
+      "treasuryAda": 1482630528,
+      "adaPriceUsd": 0.644998,
+      "treasuryUsd": 956293725,
+      "priceTime": "2024-03-30T21:46:16.000Z"
+    },
+    {
+      "date": "2024-04-04",
+      "timestamp": 1712267091,
+      "epoch": 477,
+      "treasuryAda": 1487521974,
+      "adaPriceUsd": 0.576919,
+      "treasuryUsd": 858179690,
+      "priceTime": "2024-04-04T21:46:08.000Z"
+    },
+    {
+      "date": "2024-04-09",
+      "timestamp": 1712699091,
+      "epoch": 478,
+      "treasuryAda": 1492348597,
+      "adaPriceUsd": 0.596877,
+      "treasuryUsd": 890748554,
+      "priceTime": "2024-04-09T21:47:03.000Z"
+    },
+    {
+      "date": "2024-04-14",
+      "timestamp": 1713131091,
+      "epoch": 479,
+      "treasuryAda": 1497165314,
+      "adaPriceUsd": 0.44284797604616816,
+      "treasuryUsd": 663016629,
+      "priceTime": "2024-04-14T21:45:02.000Z"
+    },
+    {
+      "date": "2024-04-19",
+      "timestamp": 1713563091,
+      "epoch": 480,
+      "treasuryAda": 1502038292,
+      "adaPriceUsd": 0.472305163940392,
+      "treasuryUsd": 709420442,
+      "priceTime": "2024-04-19T21:46:47.000Z"
+    },
+    {
+      "date": "2024-04-24",
+      "timestamp": 1713995091,
+      "epoch": 481,
+      "treasuryAda": 1506941119,
+      "adaPriceUsd": 0.4784421300774949,
+      "treasuryUsd": 720984119,
+      "priceTime": "2024-04-24T21:46:21.000Z"
+    },
+    {
+      "date": "2024-04-29",
+      "timestamp": 1714427091,
+      "epoch": 482,
+      "treasuryAda": 1511816217,
+      "adaPriceUsd": 0.4518520254443702,
+      "treasuryUsd": 683117220,
+      "priceTime": "2024-04-29T21:45:48.000Z"
+    },
+    {
+      "date": "2024-05-04",
+      "timestamp": 1714859091,
+      "epoch": 483,
+      "treasuryAda": 1516694508,
+      "adaPriceUsd": 0.4661633685913574,
+      "treasuryUsd": 707027421,
+      "priceTime": "2024-05-04T21:45:55.000Z"
+    },
+    {
+      "date": "2024-05-09",
+      "timestamp": 1715291091,
+      "epoch": 484,
+      "treasuryAda": 1521584235,
+      "adaPriceUsd": 0.457725,
+      "treasuryUsd": 696467144,
+      "priceTime": "2024-05-09T21:44:39.000Z"
+    },
+    {
+      "date": "2024-05-14",
+      "timestamp": 1715723091,
+      "epoch": 485,
+      "treasuryAda": 1526471045,
+      "adaPriceUsd": 0.42962607364439526,
+      "treasuryUsd": 655811762,
+      "priceTime": "2024-05-14T21:45:37.000Z"
+    },
+    {
+      "date": "2024-05-19",
+      "timestamp": 1716155091,
+      "epoch": 486,
+      "treasuryAda": 1531331316,
+      "adaPriceUsd": 0.4665689933827443,
+      "treasuryUsd": 714471711,
+      "priceTime": "2024-05-19T21:46:06.000Z"
+    },
+    {
+      "date": "2024-05-24",
+      "timestamp": 1716587091,
+      "epoch": 487,
+      "treasuryAda": 1536114019,
+      "adaPriceUsd": 0.45952261268551764,
+      "treasuryUsd": 705879127,
+      "priceTime": "2024-05-24T21:45:31.000Z"
+    },
+    {
+      "date": "2024-05-29",
+      "timestamp": 1717019091,
+      "epoch": 488,
+      "treasuryAda": 1540899755,
+      "adaPriceUsd": 0.452325,
+      "treasuryUsd": 696987482,
+      "priceTime": "2024-05-29T21:46:05.000Z"
+    },
+    {
+      "date": "2024-06-03",
+      "timestamp": 1717451091,
+      "epoch": 489,
+      "treasuryAda": 1545637400,
+      "adaPriceUsd": 0.4598244255935361,
+      "treasuryUsd": 710721830,
+      "priceTime": "2024-06-03T21:46:30.000Z"
+    },
+    {
+      "date": "2024-06-08",
+      "timestamp": 1717883091,
+      "epoch": 490,
+      "treasuryAda": 1550401608,
+      "adaPriceUsd": 0.43582362990704737,
+      "treasuryUsd": 675701657,
+      "priceTime": "2024-06-08T21:45:10.000Z"
+    },
+    {
+      "date": "2024-06-13",
+      "timestamp": 1718315091,
+      "epoch": 491,
+      "treasuryAda": 1555176059,
+      "adaPriceUsd": 0.42163,
+      "treasuryUsd": 655708882,
+      "priceTime": "2024-06-13T21:46:42.000Z"
+    },
+    {
+      "date": "2024-06-18",
+      "timestamp": 1718747091,
+      "epoch": 492,
+      "treasuryAda": 1559918120,
+      "adaPriceUsd": 0.3809145078394362,
+      "treasuryUsd": 594195443,
+      "priceTime": "2024-06-18T21:45:22.000Z"
+    },
+    {
+      "date": "2024-06-23",
+      "timestamp": 1719179091,
+      "epoch": 493,
+      "treasuryAda": 1564590698,
+      "adaPriceUsd": 0.384302601568871,
+      "treasuryUsd": 601276276,
+      "priceTime": "2024-06-23T21:45:25.000Z"
+    },
+    {
+      "date": "2024-06-28",
+      "timestamp": 1719611091,
+      "epoch": 494,
+      "treasuryAda": 1569327676,
+      "adaPriceUsd": 0.387881,
+      "treasuryUsd": 608712388,
+      "priceTime": "2024-06-28T21:46:23.000Z"
+    },
+    {
+      "date": "2024-07-03",
+      "timestamp": 1720043091,
+      "epoch": 495,
+      "treasuryAda": 1574019542,
+      "adaPriceUsd": 0.4048528113524406,
+      "treasuryUsd": 637246237,
+      "priceTime": "2024-07-03T21:46:13.000Z"
+    },
+    {
+      "date": "2024-07-08",
+      "timestamp": 1720475091,
+      "epoch": 496,
+      "treasuryAda": 1476619446,
+      "adaPriceUsd": 0.3682932722239065,
+      "treasuryUsd": 543829008,
+      "priceTime": "2024-07-08T21:46:19.000Z"
+    },
+    {
+      "date": "2024-07-13",
+      "timestamp": 1720907091,
+      "epoch": 497,
+      "treasuryAda": 1481317014,
+      "adaPriceUsd": 0.43816,
+      "treasuryUsd": 649053863,
+      "priceTime": "2024-07-13T21:46:08.000Z"
+    },
+    {
+      "date": "2024-07-18",
+      "timestamp": 1721339091,
+      "epoch": 498,
+      "treasuryAda": 1486007060,
+      "adaPriceUsd": 0.421739,
+      "treasuryUsd": 626707131,
+      "priceTime": "2024-07-18T21:46:07.000Z"
+    },
+    {
+      "date": "2024-07-23",
+      "timestamp": 1721771091,
+      "epoch": 499,
+      "treasuryAda": 1490725022,
+      "adaPriceUsd": 0.41016295109990103,
+      "treasuryUsd": 611440174,
+      "priceTime": "2024-07-23T21:45:19.000Z"
+    },
+    {
+      "date": "2024-07-28",
+      "timestamp": 1722203091,
+      "epoch": 500,
+      "treasuryAda": 1495403948,
+      "adaPriceUsd": 0.407882257958167,
+      "treasuryUsd": 609948739,
+      "priceTime": "2024-07-28T21:44:58.000Z"
+    },
+    {
+      "date": "2024-08-02",
+      "timestamp": 1722635091,
+      "epoch": 501,
+      "treasuryAda": 1500074612,
+      "adaPriceUsd": 0.3670419370084662,
+      "treasuryUsd": 550590291,
+      "priceTime": "2024-08-02T21:46:36.000Z"
+    },
+    {
+      "date": "2024-08-07",
+      "timestamp": 1723067091,
+      "epoch": 502,
+      "treasuryAda": 1504763227,
+      "adaPriceUsd": 0.32685272933929316,
+      "treasuryUsd": 491835968,
+      "priceTime": "2024-08-07T21:45:07.000Z"
+    },
+    {
+      "date": "2024-08-12",
+      "timestamp": 1723499091,
+      "epoch": 503,
+      "treasuryAda": 1509473320,
+      "adaPriceUsd": 0.334308,
+      "treasuryUsd": 504629007,
+      "priceTime": "2024-08-12T21:44:54.000Z"
+    },
+    {
+      "date": "2024-08-17",
+      "timestamp": 1723931091,
+      "epoch": 504,
+      "treasuryAda": 1514131702,
+      "adaPriceUsd": 0.335493,
+      "treasuryUsd": 507980587,
+      "priceTime": "2024-08-17T21:44:24.000Z"
+    },
+    {
+      "date": "2024-08-22",
+      "timestamp": 1724363091,
+      "epoch": 505,
+      "treasuryAda": 1518869033,
+      "adaPriceUsd": 0.373915,
+      "treasuryUsd": 567927914,
+      "priceTime": "2024-08-22T21:44:56.000Z"
+    },
+    {
+      "date": "2024-08-27",
+      "timestamp": 1724795091,
+      "epoch": 506,
+      "treasuryAda": 1523532096,
+      "adaPriceUsd": 0.3589078891837848,
+      "treasuryUsd": 546807689,
+      "priceTime": "2024-08-27T21:44:45.000Z"
+    },
+    {
+      "date": "2024-09-01",
+      "timestamp": 1725227091,
+      "epoch": 507,
+      "treasuryAda": 1528154948,
+      "adaPriceUsd": 0.337016,
+      "treasuryUsd": 515012668,
+      "priceTime": "2024-09-01T21:45:04.000Z"
+    },
+    {
+      "date": "2024-09-06",
+      "timestamp": 1725659091,
+      "epoch": 508,
+      "treasuryAda": 1532828946,
+      "adaPriceUsd": 0.311766,
+      "treasuryUsd": 477883949,
+      "priceTime": "2024-09-06T21:44:56.000Z"
+    },
+    {
+      "date": "2024-09-11",
+      "timestamp": 1726091091,
+      "epoch": 509,
+      "treasuryAda": 1537376976,
+      "adaPriceUsd": 0.346917,
+      "treasuryUsd": 533342208,
+      "priceTime": "2024-09-11T21:45:01.000Z"
+    },
+    {
+      "date": "2024-09-16",
+      "timestamp": 1726523091,
+      "epoch": 510,
+      "treasuryAda": 1541947684,
+      "adaPriceUsd": 0.328318,
+      "treasuryUsd": 506249180,
+      "priceTime": "2024-09-16T21:44:58.000Z"
+    },
+    {
+      "date": "2024-09-21",
+      "timestamp": 1726955091,
+      "epoch": 511,
+      "treasuryAda": 1546537961,
+      "adaPriceUsd": 0.356019,
+      "treasuryUsd": 550596898,
+      "priceTime": "2024-09-21T21:45:02.000Z"
+    },
+    {
+      "date": "2024-09-26",
+      "timestamp": 1727387091,
+      "epoch": 512,
+      "treasuryAda": 1551120139,
+      "adaPriceUsd": 0.398647,
+      "treasuryUsd": 618349390,
+      "priceTime": "2024-09-26T21:45:03.000Z"
+    },
+    {
+      "date": "2024-10-01",
+      "timestamp": 1727819091,
+      "epoch": 513,
+      "treasuryAda": 1555688467,
+      "adaPriceUsd": 0.352033,
+      "treasuryUsd": 547653678,
+      "priceTime": "2024-10-01T21:44:53.000Z"
+    },
+    {
+      "date": "2024-10-06",
+      "timestamp": 1728251091,
+      "epoch": 514,
+      "treasuryAda": 1560274087,
+      "adaPriceUsd": 0.354776,
+      "treasuryUsd": 553547799,
+      "priceTime": "2024-10-06T21:45:04.000Z"
+    },
+    {
+      "date": "2024-10-11",
+      "timestamp": 1728683091,
+      "epoch": 515,
+      "treasuryAda": 1564893381,
+      "adaPriceUsd": 0.352526,
+      "treasuryUsd": 551665604,
+      "priceTime": "2024-10-11T21:45:03.000Z"
+    },
+    {
+      "date": "2024-10-16",
+      "timestamp": 1729115091,
+      "epoch": 516,
+      "treasuryAda": 1569476292,
+      "adaPriceUsd": 0.354129,
+      "treasuryUsd": 555797070,
+      "priceTime": "2024-10-16T21:44:59.000Z"
+    },
+    {
+      "date": "2024-10-21",
+      "timestamp": 1729547091,
+      "epoch": 517,
+      "treasuryAda": 1574027227,
+      "adaPriceUsd": 0.36234,
+      "treasuryUsd": 570333025,
+      "priceTime": "2024-10-21T21:44:55.000Z"
+    },
+    {
+      "date": "2024-10-26",
+      "timestamp": 1729979091,
+      "epoch": 518,
+      "treasuryAda": 1578692757,
+      "adaPriceUsd": 0.332147,
+      "treasuryUsd": 524358063,
+      "priceTime": "2024-10-26T21:45:03.000Z"
+    },
+    {
+      "date": "2024-10-31",
+      "timestamp": 1730411091,
+      "epoch": 519,
+      "treasuryAda": 1583319124,
+      "adaPriceUsd": 0.343276,
+      "treasuryUsd": 543515456,
+      "priceTime": "2024-10-31T21:44:58.000Z"
+    },
+    {
+      "date": "2024-11-05",
+      "timestamp": 1730843091,
+      "epoch": 520,
+      "treasuryAda": 1587845139,
+      "adaPriceUsd": 0.334731,
+      "treasuryUsd": 531500991,
+      "priceTime": "2024-11-05T21:44:59.000Z"
+    },
+    {
+      "date": "2024-11-10",
+      "timestamp": 1731275091,
+      "epoch": 521,
+      "treasuryAda": 1592331641,
+      "adaPriceUsd": 0.580166,
+      "treasuryUsd": 923816679,
+      "priceTime": "2024-11-10T21:45:00.000Z"
+    },
+    {
+      "date": "2024-11-15",
+      "timestamp": 1731707091,
+      "epoch": 522,
+      "treasuryAda": 1596870443,
+      "adaPriceUsd": 0.66769,
+      "treasuryUsd": 1066214426,
+      "priceTime": "2024-11-15T21:45:00.000Z"
+    },
+    {
+      "date": "2024-11-20",
+      "timestamp": 1732139091,
+      "epoch": 523,
+      "treasuryAda": 1601367031,
+      "adaPriceUsd": 0.810385,
+      "treasuryUsd": 1297723821,
+      "priceTime": "2024-11-20T21:45:02.000Z"
+    },
+    {
+      "date": "2024-11-25",
+      "timestamp": 1732571091,
+      "epoch": 524,
+      "treasuryAda": 1605867364,
+      "adaPriceUsd": 0.970353,
+      "treasuryUsd": 1558258214,
+      "priceTime": "2024-11-25T21:45:03.000Z"
+    },
+    {
+      "date": "2024-11-30",
+      "timestamp": 1733003091,
+      "epoch": 525,
+      "treasuryAda": 1610327842,
+      "adaPriceUsd": 1.093,
+      "treasuryUsd": 1760088331,
+      "priceTime": "2024-11-30T21:45:02.000Z"
+    },
+    {
+      "date": "2024-12-05",
+      "timestamp": 1733435091,
+      "epoch": 526,
+      "treasuryAda": 1614845026,
+      "adaPriceUsd": 1.18,
+      "treasuryUsd": 1905517131,
+      "priceTime": "2024-12-05T21:44:58.000Z"
+    },
+    {
+      "date": "2024-12-10",
+      "timestamp": 1733867091,
+      "epoch": 527,
+      "treasuryAda": 1619326628,
+      "adaPriceUsd": 1.009,
+      "treasuryUsd": 1633900568,
+      "priceTime": "2024-12-10T21:44:58.000Z"
+    },
+    {
+      "date": "2024-12-15",
+      "timestamp": 1734299091,
+      "epoch": 528,
+      "treasuryAda": 1623777941,
+      "adaPriceUsd": 1.071,
+      "treasuryUsd": 1739066175,
+      "priceTime": "2024-12-15T21:44:58.000Z"
+    },
+    {
+      "date": "2024-12-20",
+      "timestamp": 1734731091,
+      "epoch": 529,
+      "treasuryAda": 1628218659,
+      "adaPriceUsd": 0.912098,
+      "treasuryUsd": 1485094982,
+      "priceTime": "2024-12-20T21:45:00.000Z"
+    },
+    {
+      "date": "2024-12-25",
+      "timestamp": 1735163091,
+      "epoch": 530,
+      "treasuryAda": 1632716817,
+      "adaPriceUsd": 0.906777,
+      "treasuryUsd": 1480510057,
+      "priceTime": "2024-12-25T21:45:00.000Z"
+    },
+    {
+      "date": "2024-12-30",
+      "timestamp": 1735595091,
+      "epoch": 531,
+      "treasuryAda": 1637199824,
+      "adaPriceUsd": 0.853983,
+      "treasuryUsd": 1398140817,
+      "priceTime": "2024-12-30T21:44:56.000Z"
+    },
+    {
+      "date": "2025-01-04",
+      "timestamp": 1736027091,
+      "epoch": 532,
+      "treasuryAda": 1641656329,
+      "adaPriceUsd": 1.078,
+      "treasuryUsd": 1769705523,
+      "priceTime": "2025-01-04T21:44:57.000Z"
+    },
+    {
+      "date": "2025-01-09",
+      "timestamp": 1736459091,
+      "epoch": 533,
+      "treasuryAda": 1646135440,
+      "adaPriceUsd": 0.899927,
+      "treasuryUsd": 1481401728,
+      "priceTime": "2025-01-09T21:45:02.000Z"
+    },
+    {
+      "date": "2025-01-14",
+      "timestamp": 1736891091,
+      "epoch": 534,
+      "treasuryAda": 1650631986,
+      "adaPriceUsd": 0.991213,
+      "treasuryUsd": 1636127883,
+      "priceTime": "2025-01-14T21:45:01.000Z"
+    },
+    {
+      "date": "2025-01-19",
+      "timestamp": 1737323091,
+      "epoch": 535,
+      "treasuryAda": 1655096894,
+      "adaPriceUsd": 1.029,
+      "treasuryUsd": 1703094704,
+      "priceTime": "2025-01-19T21:44:59.000Z"
+    },
+    {
+      "date": "2025-01-24",
+      "timestamp": 1737755091,
+      "epoch": 536,
+      "treasuryAda": 1659589824,
+      "adaPriceUsd": 0.97513,
+      "treasuryUsd": 1618315825,
+      "priceTime": "2025-01-24T21:45:04.000Z"
+    },
+    {
+      "date": "2025-01-29",
+      "timestamp": 1738187091,
+      "epoch": 537,
+      "treasuryAda": 1664007113,
+      "adaPriceUsd": 0.955208,
+      "treasuryUsd": 1589472906,
+      "priceTime": "2025-01-29T21:45:04.000Z"
+    },
+    {
+      "date": "2025-02-03",
+      "timestamp": 1738619091,
+      "epoch": 538,
+      "treasuryAda": 1668494670,
+      "adaPriceUsd": 0.796281,
+      "treasuryUsd": 1328590604,
+      "priceTime": "2025-02-03T21:45:02.000Z"
+    },
+    {
+      "date": "2025-02-08",
+      "timestamp": 1739051091,
+      "epoch": 539,
+      "treasuryAda": 1672936804,
+      "adaPriceUsd": 0.701103,
+      "treasuryUsd": 1172901012,
+      "priceTime": "2025-02-08T21:44:58.000Z"
+    },
+    {
+      "date": "2025-02-13",
+      "timestamp": 1739483091,
+      "epoch": 540,
+      "treasuryAda": 1677291582,
+      "adaPriceUsd": 0.813902,
+      "treasuryUsd": 1365150973,
+      "priceTime": "2025-02-13T21:45:06.000Z"
+    },
+    {
+      "date": "2025-02-18",
+      "timestamp": 1739915091,
+      "epoch": 541,
+      "treasuryAda": 1681719994,
+      "adaPriceUsd": 0.749442,
+      "treasuryUsd": 1260351596,
+      "priceTime": "2025-02-18T21:45:03.000Z"
+    },
+    {
+      "date": "2025-02-23",
+      "timestamp": 1740347091,
+      "epoch": 542,
+      "treasuryAda": 1686145489,
+      "adaPriceUsd": 0.767955,
+      "treasuryUsd": 1294883859,
+      "priceTime": "2025-02-23T21:45:05.000Z"
+    },
+    {
+      "date": "2025-02-28",
+      "timestamp": 1740779091,
+      "epoch": 543,
+      "treasuryAda": 1690501545,
+      "adaPriceUsd": 0.630772,
+      "treasuryUsd": 1066321041,
+      "priceTime": "2025-02-28T21:45:00.000Z"
+    },
+    {
+      "date": "2025-03-05",
+      "timestamp": 1741211091,
+      "epoch": 544,
+      "treasuryAda": 1694874111,
+      "adaPriceUsd": 0.978447,
+      "treasuryUsd": 1658344489,
+      "priceTime": "2025-03-05T21:45:01.000Z"
+    },
+    {
+      "date": "2025-03-10",
+      "timestamp": 1741643091,
+      "epoch": 545,
+      "treasuryAda": 1699217929,
+      "adaPriceUsd": 0.690821,
+      "treasuryUsd": 1173855429,
+      "priceTime": "2025-03-10T21:45:00.000Z"
+    },
+    {
+      "date": "2025-03-15",
+      "timestamp": 1742075091,
+      "epoch": 546,
+      "treasuryAda": 1703528717,
+      "adaPriceUsd": 0.758264,
+      "treasuryUsd": 1291724499,
+      "priceTime": "2025-03-15T21:45:03.000Z"
+    },
+    {
+      "date": "2025-03-20",
+      "timestamp": 1742507091,
+      "epoch": 547,
+      "treasuryAda": 1707859323,
+      "adaPriceUsd": 0.719915,
+      "treasuryUsd": 1229513545,
+      "priceTime": "2025-03-20T21:45:00.000Z"
+    },
+    {
+      "date": "2025-03-25",
+      "timestamp": 1742939091,
+      "epoch": 548,
+      "treasuryAda": 1712261860,
+      "adaPriceUsd": 0.747242,
+      "treasuryUsd": 1279473977,
+      "priceTime": "2025-03-25T21:45:03.000Z"
+    },
+    {
+      "date": "2025-03-30",
+      "timestamp": 1743371091,
+      "epoch": 549,
+      "treasuryAda": 1716669383,
+      "adaPriceUsd": 0.666091,
+      "treasuryUsd": 1143458026,
+      "priceTime": "2025-03-30T21:44:56.000Z"
+    },
+    {
+      "date": "2025-04-04",
+      "timestamp": 1743803091,
+      "epoch": 550,
+      "treasuryAda": 1721027451,
+      "adaPriceUsd": 0.664141,
+      "treasuryUsd": 1143004892,
+      "priceTime": "2025-04-04T21:44:59.000Z"
+    },
+    {
+      "date": "2025-04-09",
+      "timestamp": 1744235091,
+      "epoch": 551,
+      "treasuryAda": 1726047078,
+      "adaPriceUsd": 0.639679,
+      "treasuryUsd": 1104116069,
+      "priceTime": "2025-04-09T21:45:02.000Z"
+    },
+    {
+      "date": "2025-04-14",
+      "timestamp": 1744667091,
+      "epoch": 552,
+      "treasuryAda": 1730343069,
+      "adaPriceUsd": 0.63243,
+      "treasuryUsd": 1094320867,
+      "priceTime": "2025-04-14T21:45:02.000Z"
+    },
+    {
+      "date": "2025-04-19",
+      "timestamp": 1745099091,
+      "epoch": 553,
+      "treasuryAda": 1734673185,
+      "adaPriceUsd": 0.630242,
+      "treasuryUsd": 1093263897,
+      "priceTime": "2025-04-19T21:44:59.000Z"
+    },
+    {
+      "date": "2025-04-24",
+      "timestamp": 1745531091,
+      "epoch": 554,
+      "treasuryAda": 1739008616,
+      "adaPriceUsd": 0.714935,
+      "treasuryUsd": 1243278125,
+      "priceTime": "2025-04-24T21:44:54.000Z"
+    },
+    {
+      "date": "2025-04-29",
+      "timestamp": 1745963091,
+      "epoch": 555,
+      "treasuryAda": 1743348402,
+      "adaPriceUsd": 0.698679,
+      "treasuryUsd": 1218040918,
+      "priceTime": "2025-04-29T21:44:54.000Z"
+    },
+    {
+      "date": "2025-05-04",
+      "timestamp": 1746395091,
+      "epoch": 556,
+      "treasuryAda": 1747689209,
+      "adaPriceUsd": 0.68764,
+      "treasuryUsd": 1201781008,
+      "priceTime": "2025-05-04T21:45:02.000Z"
+    },
+    {
+      "date": "2025-05-09",
+      "timestamp": 1746827091,
+      "epoch": 557,
+      "treasuryAda": 1751960845,
+      "adaPriceUsd": 0.779008,
+      "treasuryUsd": 1364791514,
+      "priceTime": "2025-05-09T21:45:02.000Z"
+    },
+    {
+      "date": "2025-05-14",
+      "timestamp": 1747259091,
+      "epoch": 558,
+      "treasuryAda": 1756292565,
+      "adaPriceUsd": 0.798181,
+      "treasuryUsd": 1401839356,
+      "priceTime": "2025-05-14T21:44:58.000Z"
+    },
+    {
+      "date": "2025-05-19",
+      "timestamp": 1747691091,
+      "epoch": 559,
+      "treasuryAda": 1760542592,
+      "adaPriceUsd": 0.740804,
+      "treasuryUsd": 1304216994,
+      "priceTime": "2025-05-19T21:45:02.000Z"
+    },
+    {
+      "date": "2025-05-24",
+      "timestamp": 1748123091,
+      "epoch": 560,
+      "treasuryAda": 1764858485,
+      "adaPriceUsd": 0.748663,
+      "treasuryUsd": 1321284248,
+      "priceTime": "2025-05-24T21:44:58.000Z"
+    },
+    {
+      "date": "2025-05-29",
+      "timestamp": 1748555091,
+      "epoch": 561,
+      "treasuryAda": 1769070988,
+      "adaPriceUsd": 0.73294,
+      "treasuryUsd": 1296622890,
+      "priceTime": "2025-05-29T21:45:00.000Z"
+    },
+    {
+      "date": "2025-06-03",
+      "timestamp": 1748987091,
+      "epoch": 562,
+      "treasuryAda": 1773324624,
+      "adaPriceUsd": 0.681516,
+      "treasuryUsd": 1208549104,
+      "priceTime": "2025-06-03T21:44:59.000Z"
+    },
+    {
+      "date": "2025-06-08",
+      "timestamp": 1749419091,
+      "epoch": 563,
+      "treasuryAda": 1777598307,
+      "adaPriceUsd": 0.676988,
+      "treasuryUsd": 1203412723,
+      "priceTime": "2025-06-08T21:45:00.000Z"
+    },
+    {
+      "date": "2025-06-13",
+      "timestamp": 1749851091,
+      "epoch": 564,
+      "treasuryAda": 1781861639,
+      "adaPriceUsd": 0.637859,
+      "treasuryUsd": 1136576483,
+      "priceTime": "2025-06-13T21:44:56.000Z"
+    },
+    {
+      "date": "2025-06-18",
+      "timestamp": 1750283091,
+      "epoch": 565,
+      "treasuryAda": 1786094571,
+      "adaPriceUsd": 0.606518,
+      "treasuryUsd": 1083298507,
+      "priceTime": "2025-06-18T21:44:57.000Z"
+    },
+    {
+      "date": "2025-06-23",
+      "timestamp": 1750715091,
+      "epoch": 566,
+      "treasuryAda": 1790306195,
+      "adaPriceUsd": 0.563739,
+      "treasuryUsd": 1009265424,
+      "priceTime": "2025-06-23T21:44:58.000Z"
+    },
+    {
+      "date": "2025-06-28",
+      "timestamp": 1751147091,
+      "epoch": 567,
+      "treasuryAda": 1794545873,
+      "adaPriceUsd": 0.564685,
+      "treasuryUsd": 1013353136,
+      "priceTime": "2025-06-28T21:44:56.000Z"
+    },
+    {
+      "date": "2025-07-03",
+      "timestamp": 1751579091,
+      "epoch": 568,
+      "treasuryAda": 1798748405,
+      "adaPriceUsd": 0.600259,
+      "treasuryUsd": 1079714919,
+      "priceTime": "2025-07-03T21:45:00.000Z"
+    },
+    {
+      "date": "2025-07-08",
+      "timestamp": 1752011091,
+      "epoch": 569,
+      "treasuryAda": 1802968321,
+      "adaPriceUsd": 0.58867,
+      "treasuryUsd": 1061353362,
+      "priceTime": "2025-07-08T21:45:02.000Z"
+    },
+    {
+      "date": "2025-07-13",
+      "timestamp": 1752443091,
+      "epoch": 570,
+      "treasuryAda": 1807198754,
+      "adaPriceUsd": 0.731641,
+      "treasuryUsd": 1322220704,
+      "priceTime": "2025-07-13T21:44:56.000Z"
+    },
+    {
+      "date": "2025-07-18",
+      "timestamp": 1752875091,
+      "epoch": 571,
+      "treasuryAda": 1809902011,
+      "adaPriceUsd": 0.820709,
+      "treasuryUsd": 1485402870,
+      "priceTime": "2025-07-18T21:44:56.000Z"
+    },
+    {
+      "date": "2025-07-23",
+      "timestamp": 1753307091,
+      "epoch": 572,
+      "treasuryAda": 1814040155,
+      "adaPriceUsd": 0.800473,
+      "treasuryUsd": 1452090165,
+      "priceTime": "2025-07-23T21:45:03.000Z"
+    },
+    {
+      "date": "2025-07-28",
+      "timestamp": 1753739091,
+      "epoch": 573,
+      "treasuryAda": 1818223499,
+      "adaPriceUsd": 0.796317576202188,
+      "treasuryUsd": 1447883330,
+      "priceTime": "2025-07-28T21:44:45.000Z"
+    },
+    {
+      "date": "2025-08-02",
+      "timestamp": 1754171091,
+      "epoch": 574,
+      "treasuryAda": 1822441340,
+      "adaPriceUsd": 0.701529,
+      "treasuryUsd": 1278495451,
+      "priceTime": "2025-08-02T21:45:03.000Z"
+    },
+    {
+      "date": "2025-08-07",
+      "timestamp": 1754603091,
+      "epoch": 575,
+      "treasuryAda": 1658127995,
+      "adaPriceUsd": 0.773028,
+      "treasuryUsd": 1281779368,
+      "priceTime": "2025-08-07T21:45:02.000Z"
+    },
+    {
+      "date": "2025-08-12",
+      "timestamp": 1755035091,
+      "epoch": 576,
+      "treasuryAda": 1584160945,
+      "adaPriceUsd": 0.849162,
+      "treasuryUsd": 1345209276,
+      "priceTime": "2025-08-12T21:45:03.000Z"
+    },
+    {
+      "date": "2025-08-17",
+      "timestamp": 1755467091,
+      "epoch": 577,
+      "treasuryAda": 1570300038,
+      "adaPriceUsd": 0.953541,
+      "treasuryUsd": 1497345469,
+      "priceTime": "2025-08-17T21:44:56.000Z"
+    },
+    {
+      "date": "2025-08-22",
+      "timestamp": 1755899091,
+      "epoch": 578,
+      "treasuryAda": 1568521697,
+      "adaPriceUsd": 0.937336,
+      "treasuryUsd": 1470231853,
+      "priceTime": "2025-08-22T21:44:57.000Z"
+    },
+    {
+      "date": "2025-08-27",
+      "timestamp": 1756331091,
+      "epoch": 579,
+      "treasuryAda": 1572662240,
+      "adaPriceUsd": 0.860509,
+      "treasuryUsd": 1353290011,
+      "priceTime": "2025-08-27T21:44:56.000Z"
+    },
+    {
+      "date": "2025-09-01",
+      "timestamp": 1756763091,
+      "epoch": 580,
+      "treasuryAda": 1576779032,
+      "adaPriceUsd": 0.785138,
+      "treasuryUsd": 1237989136,
+      "priceTime": "2025-09-01T21:44:55.000Z"
+    },
+    {
+      "date": "2025-09-06",
+      "timestamp": 1757195091,
+      "epoch": 581,
+      "treasuryAda": 1580938085,
+      "adaPriceUsd": 0.818745,
+      "treasuryUsd": 1294385152,
+      "priceTime": "2025-09-06T21:45:01.000Z"
+    },
+    {
+      "date": "2025-09-11",
+      "timestamp": 1757627091,
+      "epoch": 582,
+      "treasuryAda": 1585153252,
+      "adaPriceUsd": 0.884162,
+      "treasuryUsd": 1401532270,
+      "priceTime": "2025-09-11T21:45:00.000Z"
+    },
+    {
+      "date": "2025-09-16",
+      "timestamp": 1758059091,
+      "epoch": 583,
+      "treasuryAda": 1589258269,
+      "adaPriceUsd": 0.879663,
+      "treasuryUsd": 1398011697,
+      "priceTime": "2025-09-16T21:45:00.000Z"
+    },
+    {
+      "date": "2025-09-21",
+      "timestamp": 1758491091,
+      "epoch": 584,
+      "treasuryAda": 1593319662,
+      "adaPriceUsd": 0.886379,
+      "treasuryUsd": 1412285089,
+      "priceTime": "2025-09-21T21:45:00.000Z"
+    },
+    {
+      "date": "2025-09-26",
+      "timestamp": 1758923091,
+      "epoch": 585,
+      "treasuryAda": 1597361049,
+      "adaPriceUsd": 0.790266,
+      "treasuryUsd": 1262340127,
+      "priceTime": "2025-09-26T21:44:58.000Z"
+    },
+    {
+      "date": "2025-10-01",
+      "timestamp": 1759355091,
+      "epoch": 586,
+      "treasuryAda": 1601435553,
+      "adaPriceUsd": 0.839861,
+      "treasuryUsd": 1344983265,
+      "priceTime": "2025-10-01T21:44:57.000Z"
+    },
+    {
+      "date": "2025-10-06",
+      "timestamp": 1759787091,
+      "epoch": 587,
+      "treasuryAda": 1605524808,
+      "adaPriceUsd": 0.8754758508578602,
+      "treasuryUsd": 1405598197,
+      "priceTime": "2025-10-06T21:45:02.000Z"
+    },
+    {
+      "date": "2025-10-11",
+      "timestamp": 1760219091,
+      "epoch": 588,
+      "treasuryAda": 1609611091,
+      "adaPriceUsd": 0.6266029285699265,
+      "treasuryUsd": 1008587023,
+      "priceTime": "2025-10-11T21:45:04.000Z"
+    },
+    {
+      "date": "2025-10-16",
+      "timestamp": 1760651091,
+      "epoch": 589,
+      "treasuryAda": 1613712038,
+      "adaPriceUsd": 0.6433018922654953,
+      "treasuryUsd": 1038104008,
+      "priceTime": "2025-10-16T21:45:02.000Z"
+    },
+    {
+      "date": "2025-10-21",
+      "timestamp": 1761083091,
+      "epoch": 590,
+      "treasuryAda": 1617815369,
+      "adaPriceUsd": 0.6602469626348386,
+      "treasuryUsd": 1068157683,
+      "priceTime": "2025-10-21T21:45:06.000Z"
+    },
+    {
+      "date": "2025-10-26",
+      "timestamp": 1761515091,
+      "epoch": 591,
+      "treasuryAda": 1621814227,
+      "adaPriceUsd": 0.6729480616367026,
+      "treasuryUsd": 1091396740,
+      "priceTime": "2025-10-26T21:45:01.000Z"
+    },
+    {
+      "date": "2025-10-31",
+      "timestamp": 1761947091,
+      "epoch": 592,
+      "treasuryAda": 1625906547,
+      "adaPriceUsd": 0.6081788546304222,
+      "treasuryUsd": 988841981,
+      "priceTime": "2025-10-31T21:45:03.000Z"
+    },
+    {
+      "date": "2025-11-05",
+      "timestamp": 1762379091,
+      "epoch": 593,
+      "treasuryAda": 1629946262,
+      "adaPriceUsd": 0.5408806576702149,
+      "treasuryUsd": 881606406,
+      "priceTime": "2025-11-05T21:44:47.000Z"
+    },
+    {
+      "date": "2025-11-10",
+      "timestamp": 1762811091,
+      "epoch": 594,
+      "treasuryAda": 1633953924,
+      "adaPriceUsd": 0.5856540680676113,
+      "treasuryUsd": 956931763,
+      "priceTime": "2025-11-10T21:44:41.000Z"
+    },
+    {
+      "date": "2025-11-15",
+      "timestamp": 1763243091,
+      "epoch": 595,
+      "treasuryAda": 1638001270,
+      "adaPriceUsd": 0.501394594253452,
+      "treasuryUsd": 821284982,
+      "priceTime": "2025-11-15T21:44:58.000Z"
+    },
+    {
+      "date": "2025-11-20",
+      "timestamp": 1763675091,
+      "epoch": 596,
+      "treasuryAda": 1642011577,
+      "adaPriceUsd": 0.4388761952664891,
+      "treasuryUsd": 720639793,
+      "priceTime": "2025-11-20T21:44:59.000Z"
+    },
+    {
+      "date": "2025-11-25",
+      "timestamp": 1764107091,
+      "epoch": 597,
+      "treasuryAda": 1646055930,
+      "adaPriceUsd": 0.41912975824705023,
+      "treasuryUsd": 689911024,
+      "priceTime": "2025-11-25T21:44:59.000Z"
+    },
+    {
+      "date": "2025-11-30",
+      "timestamp": 1764539091,
+      "epoch": 598,
+      "treasuryAda": 1644709422,
+      "adaPriceUsd": 0.42327950890414906,
+      "treasuryUsd": 696171796,
+      "priceTime": "2025-11-30T21:44:59.000Z"
+    },
+    {
+      "date": "2025-12-05",
+      "timestamp": 1764971091,
+      "epoch": 599,
+      "treasuryAda": 1648689009,
+      "adaPriceUsd": 0.4153176275170178,
+      "treasuryUsd": 684729608,
+      "priceTime": "2025-12-05T21:44:44.000Z"
+    },
+    {
+      "date": "2025-12-10",
+      "timestamp": 1765403091,
+      "epoch": 600,
+      "treasuryAda": 1652701177,
+      "adaPriceUsd": 0.4591392370752228,
+      "treasuryUsd": 758819958,
+      "priceTime": "2025-12-10T21:45:01.000Z"
+    },
+    {
+      "date": "2025-12-15",
+      "timestamp": 1765835091,
+      "epoch": 601,
+      "treasuryAda": 1656699208,
+      "adaPriceUsd": 0.3836846818254133,
+      "treasuryUsd": 635650109,
+      "priceTime": "2025-12-15T21:44:59.000Z"
+    },
+    {
+      "date": "2025-12-20",
+      "timestamp": 1766267091,
+      "epoch": 602,
+      "treasuryAda": 1660661823,
+      "adaPriceUsd": 0.37570878869504,
+      "treasuryUsd": 623925242,
+      "priceTime": "2025-12-20T21:45:04.000Z"
+    },
+    {
+      "date": "2025-12-25",
+      "timestamp": 1766699091,
+      "epoch": 603,
+      "treasuryAda": 1664603074,
+      "adaPriceUsd": 0.35838105591401576,
+      "treasuryUsd": 596562207,
+      "priceTime": "2025-12-25T21:44:59.000Z"
+    },
+    {
+      "date": "2025-12-30",
+      "timestamp": 1767131091,
+      "epoch": 604,
+      "treasuryAda": 1668608511,
+      "adaPriceUsd": 0.34956793319207174,
+      "treasuryUsd": 583292028,
+      "priceTime": "2025-12-30T21:44:59.000Z"
+    },
+    {
+      "date": "2026-01-04",
+      "timestamp": 1767563091,
+      "epoch": 605,
+      "treasuryAda": 1672567635,
+      "adaPriceUsd": 0.3978841720742728,
+      "treasuryUsd": 665488189,
+      "priceTime": "2026-01-04T21:44:54.000Z"
+    },
+    {
+      "date": "2026-01-09",
+      "timestamp": 1767995091,
+      "epoch": 606,
+      "treasuryAda": 1606528228,
+      "adaPriceUsd": 0.39156260557202255,
+      "treasuryUsd": 629056379,
+      "priceTime": "2026-01-09T21:45:03.000Z"
+    },
+    {
+      "date": "2026-01-14",
+      "timestamp": 1768427091,
+      "epoch": 607,
+      "treasuryAda": 1610475230,
+      "adaPriceUsd": 0.41411667241053113,
+      "treasuryUsd": 666924643,
+      "priceTime": "2026-01-14T21:44:59.000Z"
+    },
+    {
+      "date": "2026-01-19",
+      "timestamp": 1768859091,
+      "epoch": 608,
+      "treasuryAda": 1614459422,
+      "adaPriceUsd": 0.3699380153095738,
+      "treasuryUsd": 597249914,
+      "priceTime": "2026-01-19T21:45:03.000Z"
+    },
+    {
+      "date": "2026-01-24",
+      "timestamp": 1769291091,
+      "epoch": 609,
+      "treasuryAda": 1618388734,
+      "adaPriceUsd": 0.35836894762487675,
+      "treasuryUsd": 579980267,
+      "priceTime": "2026-01-24T21:45:00.000Z"
+    },
+    {
+      "date": "2026-01-29",
+      "timestamp": 1769723091,
+      "epoch": 610,
+      "treasuryAda": 1622244173,
+      "adaPriceUsd": 0.33450311507701874,
+      "treasuryUsd": 542645729,
+      "priceTime": "2026-01-29T21:44:59.000Z"
+    },
+    {
+      "date": "2026-02-03",
+      "timestamp": 1770155091,
+      "epoch": 611,
+      "treasuryAda": 1626107445,
+      "adaPriceUsd": 0.2977810088779761,
+      "treasuryUsd": 484223916,
+      "priceTime": "2026-02-03T21:44:54.000Z"
+    },
+    {
+      "date": "2026-02-08",
+      "timestamp": 1770587091,
+      "epoch": 612,
+      "treasuryAda": 1629946049,
+      "adaPriceUsd": 0.2697525594098256,
+      "treasuryUsd": 439682118,
+      "priceTime": "2026-02-08T21:45:04.000Z"
+    },
+    {
+      "date": "2026-02-13",
+      "timestamp": 1771019091,
+      "epoch": 613,
+      "treasuryAda": 1634730620,
+      "adaPriceUsd": 0.27321772896307656,
+      "treasuryUsd": 446637387,
+      "priceTime": "2026-02-13T21:45:01.000Z"
+    },
+    {
+      "date": "2026-02-18",
+      "timestamp": 1771451091,
+      "epoch": 614,
+      "treasuryAda": 1638585447,
+      "adaPriceUsd": 0.27439976045250813,
+      "treasuryUsd": 449627454,
+      "priceTime": "2026-02-18T21:44:59.000Z"
+    },
+    {
+      "date": "2026-02-23",
+      "timestamp": 1771883091,
+      "epoch": 615,
+      "treasuryAda": 1642455038,
+      "adaPriceUsd": 0.26326762254408864,
+      "treasuryUsd": 432405233,
+      "priceTime": "2026-02-23T21:45:00.000Z"
+    },
+    {
+      "date": "2026-02-28",
+      "timestamp": 1772315091,
+      "epoch": 616,
+      "treasuryAda": 1646349604,
+      "adaPriceUsd": 0.2783835168255092,
+      "treasuryUsd": 458316593,
+      "priceTime": "2026-02-28T21:45:00.000Z"
+    },
+    {
+      "date": "2026-03-05",
+      "timestamp": 1772747091,
+      "epoch": 617,
+      "treasuryAda": 1650231853,
+      "adaPriceUsd": 0.26961042781883426,
+      "treasuryUsd": 444919716,
+      "priceTime": "2026-03-05T21:45:05.000Z"
+    },
+    {
+      "date": "2026-03-10",
+      "timestamp": 1773179091,
+      "epoch": 618,
+      "treasuryAda": 1654111958,
+      "adaPriceUsd": 0.262271533449504,
+      "treasuryUsd": 433826480,
+      "priceTime": "2026-03-10T21:45:04.000Z"
+    },
+    {
+      "date": "2026-03-15",
+      "timestamp": 1773611091,
+      "epoch": 619,
+      "treasuryAda": 1657910754,
+      "adaPriceUsd": 0.2666786584683069,
+      "treasuryUsd": 442129416,
+      "priceTime": "2026-03-15T21:44:56.000Z"
+    },
+    {
+      "date": "2026-03-20",
+      "timestamp": 1774043091,
+      "epoch": 620,
+      "treasuryAda": 1661779430,
+      "adaPriceUsd": 0.26541728876343923,
+      "treasuryUsd": 441064991,
+      "priceTime": "2026-03-20T21:45:02.000Z"
+    },
+    {
+      "date": "2026-03-25",
+      "timestamp": 1774475091,
+      "epoch": 621,
+      "treasuryAda": 1655471611,
+      "adaPriceUsd": 0.2694129049745593,
+      "treasuryUsd": 446005416,
+      "priceTime": "2026-03-25T21:45:00.000Z"
+    },
+    {
+      "date": "2026-03-30",
+      "timestamp": 1774907091,
+      "epoch": 622,
+      "treasuryAda": 1659308023,
+      "adaPriceUsd": 0.24541157966696486,
+      "treasuryUsd": 407213403,
+      "priceTime": "2026-03-30T21:45:01.000Z"
+    },
+    {
+      "date": "2026-04-04",
+      "timestamp": 1775339091,
+      "epoch": 623,
+      "treasuryAda": 1663540425,
+      "adaPriceUsd": 0.24795408026752222,
+      "treasuryUsd": 412481636,
+      "priceTime": "2026-04-04T21:45:03.000Z"
+    },
+    {
+      "date": "2026-04-09",
+      "timestamp": 1775771091,
+      "epoch": 624,
+      "treasuryAda": 1617406021,
+      "adaPriceUsd": 0.2567600588507509,
+      "treasuryUsd": 415285265,
+      "priceTime": "2026-04-09T21:44:56.000Z"
+    },
+    {
+      "date": "2026-04-14",
+      "timestamp": 1776203091,
+      "epoch": 625,
+      "treasuryAda": 1613549979,
+      "adaPriceUsd": 0.24079633314187995,
+      "treasuryUsd": 388536918,
+      "priceTime": "2026-04-14T21:44:54.000Z"
+    },
+    {
+      "date": "2026-04-19",
+      "timestamp": 1776635091,
+      "epoch": 626,
+      "treasuryAda": 1617354049,
+      "adaPriceUsd": 0.2456550543156881,
+      "treasuryUsd": 397311197,
+      "priceTime": "2026-04-19T21:45:08.000Z"
+    },
+    {
+      "date": "2026-04-24",
+      "timestamp": 1777067091,
+      "epoch": 627,
+      "treasuryAda": 1621148478,
+      "adaPriceUsd": 0.2517075774819004,
+      "treasuryUsd": 408055356,
+      "priceTime": "2026-04-24T21:44:56.000Z"
+    },
+    {
+      "date": "2026-04-29",
+      "timestamp": 1777499091,
+      "epoch": 628,
+      "treasuryAda": 1624922431,
+      "adaPriceUsd": 0.24445491625168364,
+      "treasuryUsd": 397220277,
+      "priceTime": "2026-04-29T21:44:48.000Z"
+    },
+    {
+      "date": "2026-05-04",
+      "timestamp": 1777931091,
+      "epoch": 629,
+      "treasuryAda": 1628737336,
+      "adaPriceUsd": 0.2513096661888219,
+      "treasuryUsd": 409317436,
+      "priceTime": "2026-05-04T21:44:48.000Z"
+    },
+    {
+      "date": "2026-05-09",
+      "timestamp": 1778363091,
+      "epoch": 630,
+      "treasuryAda": 1632620643,
+      "adaPriceUsd": 0.2721577244898931,
+      "treasuryUsd": 444330319,
+      "priceTime": "2026-05-09T21:45:06.000Z"
+    },
+    {
+      "date": "2026-05-14",
+      "timestamp": 1778795091,
+      "epoch": 631,
+      "treasuryAda": 1636361177,
+      "adaPriceUsd": 0.27368676629506106,
+      "treasuryUsd": 447850399,
+      "priceTime": "2026-05-14T21:44:48.000Z"
+    },
+    {
+      "date": "2026-05-19",
+      "timestamp": 1779227091,
+      "epoch": 632,
+      "treasuryAda": 1640103136,
+      "adaPriceUsd": 0.2493849326633626,
+      "treasuryUsd": 409017010,
+      "priceTime": "2026-05-19T21:44:59.000Z"
+    },
+    {
+      "date": "2026-05-24",
+      "timestamp": 1779659091,
+      "epoch": 633,
+      "treasuryAda": 1643810583,
+      "adaPriceUsd": 0.23942954999971539,
+      "treasuryUsd": 393576828,
+      "priceTime": "2026-05-24T21:44:48.000Z"
+    },
+    {
+      "date": "2026-05-29",
+      "timestamp": 1780091091,
+      "epoch": 634,
+      "treasuryAda": 1516100747,
+      "adaPriceUsd": 0.23324588749077846,
+      "treasuryUsd": 353624264,
+      "priceTime": "2026-05-29T21:45:00.000Z"
+    },
+    {
+      "date": "2026-06-03",
+      "timestamp": 1780523091,
+      "epoch": 635,
+      "treasuryAda": 1512017193,
+      "adaPriceUsd": 0.2032077789568785,
+      "treasuryUsd": 307253656,
+      "priceTime": "2026-06-03T21:44:48.000Z"
+    },
+    {
+      "date": "2026-06-08",
+      "timestamp": 1780955091,
+      "epoch": 636,
+      "treasuryAda": 1515821425,
+      "adaPriceUsd": 0.17353638188924653,
+      "treasuryUsd": 263050166,
+      "priceTime": "2026-06-08T21:45:01.000Z"
+    },
+    {
+      "date": "2026-06-13",
+      "timestamp": 1781387091,
+      "epoch": 637,
+      "treasuryAda": 1486632641,
+      "adaPriceUsd": 0.1726074136204433,
+      "treasuryUsd": 256603815,
+      "priceTime": "2026-06-13T21:44:48.000Z"
+    },
+    {
+      "date": "2026-06-18",
+      "timestamp": 1781819091,
+      "epoch": 638,
+      "treasuryAda": 1490365079,
+      "adaPriceUsd": 0.1626048068263162,
+      "treasuryUsd": 242340526,
+      "priceTime": "2026-06-18T21:44:57.000Z"
+    },
+    {
+      "date": "2026-06-23",
+      "timestamp": 1782251091,
+      "epoch": 639,
+      "treasuryAda": 1471083729,
+      "adaPriceUsd": 0.15057739375793613,
+      "treasuryUsd": 221511954,
+      "priceTime": "2026-06-23T21:44:55.000Z"
+    },
+    {
+      "date": "2026-06-28",
+      "timestamp": 1782683091,
+      "epoch": 640,
+      "treasuryAda": 1464901791,
+      "adaPriceUsd": 0.1428007768539404,
+      "treasuryUsd": 209189114,
+      "priceTime": "2026-06-28T21:44:55.000Z"
+    },
+    {
+      "date": "2026-07-03",
+      "timestamp": 1783115091,
+      "epoch": 641,
+      "treasuryAda": 1469970597,
+      "adaPriceUsd": 0.17877228992044264,
+      "treasuryUsd": 262790010,
+      "priceTime": "2026-07-03T21:45:05.000Z"
+    },
+    {
+      "date": "2026-07-08",
+      "timestamp": 1783547091,
+      "epoch": 642,
+      "treasuryAda": 1473782005,
+      "adaPriceUsd": 0.16643664032904643,
+      "treasuryUsd": 245291325,
+      "priceTime": "2026-07-08T21:44:46.000Z"
+    },
+    {
+      "date": "2026-07-13",
+      "timestamp": 1783979091,
+      "epoch": 643,
+      "treasuryAda": 1472483668,
+      "adaPriceUsd": 0.15583973637607396,
+      "treasuryUsd": 229471467,
+      "priceTime": "2026-07-13T21:44:59.000Z"
+    },
+    {
+      "date": "2026-07-18",
+      "timestamp": 1784411091,
+      "epoch": 644,
+      "treasuryAda": 1476273408,
+      "adaPriceUsd": 0.16597493171026093,
+      "treasuryUsd": 245024378,
+      "priceTime": "2026-07-18T21:45:01.000Z"
+    },
+    {
+      "date": "2026-07-23",
+      "timestamp": 1784843091,
+      "epoch": 645,
+      "treasuryAda": 1473763718,
+      "adaPriceUsd": 0.16891817515176394,
+      "treasuryUsd": 248945478,
+      "priceTime": "2026-07-23T21:44:44.000Z"
+    },
+    {
+      "date": "2026-07-28",
+      "timestamp": 1785275091,
+      "epoch": 646,
+      "treasuryAda": 1444502386,
+      "adaPriceUsd": 0.16033675599436228,
+      "treasuryUsd": 231606827,
+      "priceTime": "2026-07-28T21:44:47.000Z"
+    },
+    {
+      "date": "2026-08-02",
+      "timestamp": 1785707091,
+      "epoch": 647,
+      "treasuryAda": 1446440676,
+      "adaPriceUsd": 0.18960967214625965,
+      "treasuryUsd": 274259142,
+      "priceTime": "2026-08-02T21:45:02.000Z"
+    },
+    {
+      "date": "2026-08-07",
+      "timestamp": 1786139091,
+      "epoch": 648,
+      "treasuryAda": 1450053249,
+      "adaPriceUsd": 0.2013624183309199,
+      "treasuryUsd": 291986229,
+      "priceTime": "2026-08-07T21:45:00.000Z"
+    },
+    {
+      "date": "2026-08-12",
+      "timestamp": 1786571091,
+      "epoch": 649,
+      "treasuryAda": 1453739190,
+      "adaPriceUsd": 0.18133865409660654,
+      "treasuryUsd": 263619108,
+      "priceTime": "2026-08-12T21:44:50.000Z"
+    },
+    {
+      "date": "2026-08-17",
+      "timestamp": 1787003091,
+      "epoch": 650,
+      "treasuryAda": 1337356660,
+      "adaPriceUsd": 0.17405273395112525,
+      "treasuryUsd": 232770583,
+      "priceTime": "2026-08-17T21:44:50.000Z"
+    },
+    {
+      "date": "2026-08-22",
+      "timestamp": 1787435091,
+      "epoch": 651,
+      "treasuryAda": 1341062163,
+      "adaPriceUsd": 0.22568990594691435,
+      "treasuryUsd": 302664193,
+      "priceTime": "2026-08-22T21:44:50.000Z"
+    },
+    {
+      "date": "2026-08-27",
+      "timestamp": 1787867091,
+      "epoch": 652,
+      "treasuryAda": 1344850365,
+      "adaPriceUsd": 0.21307998484541354,
+      "treasuryUsd": 286560695,
+      "priceTime": "2026-08-27T21:44:50.000Z"
+    },
+    {
+      "date": "2026-09-01",
+      "timestamp": 1788299091,
+      "epoch": 653,
+      "treasuryAda": 1348927209,
+      "adaPriceUsd": 0.19538394878928042,
+      "treasuryUsd": 263558725,
+      "priceTime": "2026-09-01T21:44:50.000Z"
+    },
+    {
+      "date": "2026-09-06",
+      "timestamp": 1788731091,
+      "epoch": 654,
+      "treasuryAda": 1352660259,
+      "adaPriceUsd": 0.22184791889538782,
+      "treasuryUsd": 300084863,
+      "priceTime": "2026-09-06T21:44:50.000Z"
+    },
+    {
+      "date": "2026-09-11",
+      "timestamp": 1789163091,
+      "epoch": 655,
+      "treasuryAda": 1356415273,
+      "adaPriceUsd": 0.20642490234937733,
+      "treasuryUsd": 279997890,
+      "priceTime": "2026-09-11T21:45:00.000Z"
+    },
+    {
+      "date": "2026-09-16",
+      "timestamp": 1789595091,
+      "epoch": 656,
+      "treasuryAda": 1360079767,
+      "adaPriceUsd": 0.19436574465982645,
+      "treasuryUsd": 264352917,
+      "priceTime": "2026-09-16T21:45:00.000Z"
+    },
+    {
+      "date": "2026-09-21",
+      "timestamp": 1790027091,
+      "epoch": 657,
+      "treasuryAda": 1363711219,
+      "adaPriceUsd": 0.24542511919190854,
+      "treasuryUsd": 334688988,
+      "priceTime": "2026-09-21T21:45:00.000Z"
+    },
+    {
+      "date": "2026-09-26",
+      "timestamp": 1790459091,
+      "epoch": 658,
+      "treasuryAda": 1367359477,
+      "adaPriceUsd": 0.2525711083160892,
+      "treasuryUsd": 345355499,
+      "priceTime": "2026-09-26T21:45:00.000Z"
+    },
+    {
+      "date": "2026-10-01",
+      "timestamp": 1790891091,
+      "epoch": 659,
+      "treasuryAda": 1370992827,
+      "adaPriceUsd": 0.2446654184364511,
+      "treasuryUsd": 335434534,
+      "priceTime": "2026-10-01T21:45:00.000Z"
+    },
+    {
+      "date": "2026-10-06",
+      "timestamp": 1791323091,
+      "epoch": 660,
+      "treasuryAda": 1374649329,
+      "adaPriceUsd": 0.26874062353498157,
+      "treasuryUsd": 369424118,
+      "priceTime": "2026-10-06T21:44:50.000Z"
+    },
+    {
+      "date": "2026-10-11",
+      "timestamp": 1791755091,
+      "epoch": 661,
+      "treasuryAda": 1378258310,
+      "adaPriceUsd": 0.25187719083390453,
+      "treasuryUsd": 347151831,
+      "priceTime": "2026-10-11T21:45:00.000Z"
+    },
+    {
+      "date": "2026-10-16",
+      "timestamp": 1792187091,
+      "epoch": 662,
+      "treasuryAda": 1381928464,
+      "adaPriceUsd": 0.22545084568246332,
+      "treasuryUsd": 311556941,
+      "priceTime": "2026-10-16T21:45:00.000Z"
+    },
+    {
+      "date": "2026-10-21",
+      "timestamp": 1792619091,
+      "epoch": 663,
+      "treasuryAda": 1385672065,
+      "adaPriceUsd": 0.22852222849234044,
+      "treasuryUsd": 316656868,
+      "priceTime": "2026-10-21T21:44:49.000Z"
+    },
+    {
+      "date": "2026-10-26",
+      "timestamp": 1793051091,
+      "epoch": 664,
+      "treasuryAda": 1389274982,
+      "adaPriceUsd": 0.20535050341153774,
+      "treasuryUsd": 285288317,
+      "priceTime": "2026-10-26T21:45:00.000Z"
+    },
+    {
+      "date": "2026-10-31",
+      "timestamp": 1793483091,
+      "epoch": 665,
+      "treasuryAda": 1392896975,
+      "adaPriceUsd": 0.1933876776300737,
+      "treasuryUsd": 269369111,
+      "priceTime": "2026-10-31T21:44:50.000Z"
+    },
+    {
+      "date": "2026-11-05",
+      "timestamp": 1793915091,
+      "epoch": 666,
+      "treasuryAda": 1396473703,
+      "adaPriceUsd": 0.1831717820382817,
+      "treasuryUsd": 255794577,
+      "priceTime": "2026-11-05T21:44:57.000Z"
+    },
+    {
+      "date": "2026-11-10",
+      "timestamp": 1794347091,
+      "epoch": 667,
+      "treasuryAda": 1423162698,
+      "adaPriceUsd": 0.173844205,
+      "treasuryUsd": 247408588,
+      "priceTime": "2026-11-10T21:44:55.000Z"
+    },
+    {
+      "date": "2026-11-15",
+      "timestamp": 1794779091,
+      "epoch": 668,
+      "treasuryAda": 1426715411,
+      "adaPriceUsd": 0.1538016001940721,
+      "treasuryUsd": 219431113,
+      "priceTime": "2026-11-15T21:45:00.000Z"
+    },
+    {
+      "date": "2026-11-20",
+      "timestamp": 1795211091,
+      "epoch": 669,
+      "treasuryAda": 1430319760,
+      "adaPriceUsd": 0.14239543268913127,
+      "treasuryUsd": 203671001,
+      "priceTime": "2026-11-20T21:44:56.000Z"
+    },
+    {
+      "date": "2026-11-25",
+      "timestamp": 1795643091,
+      "epoch": 670,
+      "treasuryAda": 1433845939,
+      "adaPriceUsd": 0.14680962976995296,
+      "treasuryUsd": 210502391,
+      "priceTime": "2026-11-25T21:44:59.000Z"
+    },
+    {
+      "date": "2026-11-30",
+      "timestamp": 1796075091,
+      "epoch": 671,
+      "treasuryAda": 1437435745,
+      "adaPriceUsd": 0.1441499295454654,
+      "treasuryUsd": 207206261,
+      "priceTime": "2026-11-30T21:44:54.000Z"
+    },
+    {
+      "date": "2026-12-05",
+      "timestamp": 1796507091,
+      "epoch": 672,
+      "treasuryAda": 1440992647,
+      "adaPriceUsd": 0.12224418780393273,
+      "treasuryUsd": 176152976,
+      "priceTime": "2026-12-05T21:44:53.000Z"
+    },
+    {
+      "date": "2026-12-10",
+      "timestamp": 1796939091,
+      "epoch": 673,
+      "treasuryAda": 1444573004,
+      "adaPriceUsd": 0.12548059742081133,
+      "treasuryUsd": 181265884,
+      "priceTime": "2026-12-10T21:44:59.000Z"
+    },
+    {
+      "date": "2026-12-15",
+      "timestamp": 1797371091,
+      "epoch": 674,
+      "treasuryAda": 1448126492,
+      "adaPriceUsd": 0.12120227245880742,
+      "treasuryUsd": 175516222,
+      "priceTime": "2026-12-15T21:44:56.000Z"
+    },
+    {
+      "date": "2026-12-20",
+      "timestamp": 1797803091,
+      "epoch": 675,
+      "treasuryAda": 1451661430,
+      "adaPriceUsd": 0.13249988699999998,
+      "treasuryUsd": 192344975,
+      "priceTime": "2026-12-20T21:44:46.000Z"
+    },
+    {
+      "date": "2026-12-25",
+      "timestamp": 1798235091,
+      "epoch": 676,
+      "treasuryAda": 1455231756,
+      "adaPriceUsd": 0.13010886,
+      "treasuryUsd": 189338545,
+      "priceTime": "2026-12-25T21:44:51.000Z"
+    },
+    {
+      "date": "2026-12-30",
+      "timestamp": 1798667091,
+      "epoch": 677,
+      "treasuryAda": 1458765116,
+      "adaPriceUsd": 0.12372790020489138,
+      "treasuryUsd": 180489945,
+      "priceTime": "2026-12-30T21:45:00.000Z"
+    }
+  ],
+  "expired": [
+    {
+      "date": "2026-06-03",
+      "id": "gov_action14u26vcn3wmcnhc5pqrt6494ypugr7c7f3e2ns60r32cntl6zjtxsqqgeu8p",
+      "ada": 39787316,
+      "drepYesPct": 6.11,
+      "ccYes": 6,
+      "ccNo": 0,
+      "source": "https://cardanoscan.io/govAction/gov_action14u26vcn3wmcnhc5pqrt6494ypugr7c7f3e2ns60r32cntl6zjtxsqqgeu8p",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action14u26vcn3wmcnhc5pqrt6494ypugr7c7f3e2ns60r32cntl6zjtxsqqgeu8p"
+    },
+    {
+      "date": "2026-12-20",
+      "id": "gov_action18q2lm853dj8aavxlme2ksc85vq9amxqlzxnkkzlmdvcwm7d9a9rsq0uj9yz",
+      "ada": 24995775,
+      "drepYesPct": 12.53,
+      "ccYes": 5,
+      "ccNo": 1,
+      "source": "https://cardanoscan.io/govAction/gov_action18q2lm853dj8aavxlme2ksc85vq9amxqlzxnkkzlmdvcwm7d9a9rsq0uj9yz",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action18q2lm853dj8aavxlme2ksc85vq9amxqlzxnkkzlmdvcwm7d9a9rsq0uj9yz"
+    },
+    {
+      "date": "2026-11-15",
+      "id": "gov_action1dmwlfuwm45r0x2d2d96r2kwyjv9hk6ylzmq8xpsay2xecesn6xwqqdlv55z",
+      "ada": 22000000,
+      "drepYesPct": 0.5,
+      "ccYes": 0,
+      "ccNo": 3,
+      "source": "https://cardanoscan.io/govAction/gov_action1dmwlfuwm45r0x2d2d96r2kwyjv9hk6ylzmq8xpsay2xecesn6xwqqdlv55z",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1dmwlfuwm45r0x2d2d96r2kwyjv9hk6ylzmq8xpsay2xecesn6xwqqdlv55z"
+    },
+    {
+      "date": "2026-07-28",
+      "id": "gov_action1fdatlfcdnzzcw5x9pnt9r42v992nqw65zze57s8tyk0jll78eyusqccn9gc",
+      "ada": 20000000,
+      "drepYesPct": 11.02,
+      "ccYes": 3,
+      "ccNo": 3,
+      "source": "https://cardanoscan.io/govAction/gov_action1fdatlfcdnzzcw5x9pnt9r42v992nqw65zze57s8tyk0jll78eyusqccn9gc",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1fdatlfcdnzzcw5x9pnt9r42v992nqw65zze57s8tyk0jll78eyusqccn9gc"
+    },
+    {
+      "date": "2026-05-09",
+      "id": "gov_action1hkgl5l4fknsf7aktmcatkz6kfl7xpvn7rzh5vnxwexl0n3cc6zrsqt5459v",
+      "ada": 14076539,
+      "drepYesPct": 10.01,
+      "ccYes": 5,
+      "ccNo": 1,
+      "source": "https://cardanoscan.io/govAction/gov_action1hkgl5l4fknsf7aktmcatkz6kfl7xpvn7rzh5vnxwexl0n3cc6zrsqt5459v",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1hkgl5l4fknsf7aktmcatkz6kfl7xpvn7rzh5vnxwexl0n3cc6zrsqt5459v"
+    },
+    {
+      "date": "2026-08-02",
+      "id": "gov_action1mlvplrdk2t7eyclqeca77ppmfq3sghkr5hdppjqhdqdd573r7q6qqms7jwt",
+      "ada": 12332031,
+      "drepYesPct": 33.76,
+      "ccYes": 6,
+      "ccNo": 0,
+      "source": "https://cardanoscan.io/govAction/gov_action1mlvplrdk2t7eyclqeca77ppmfq3sghkr5hdppjqhdqdd573r7q6qqms7jwt",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1mlvplrdk2t7eyclqeca77ppmfq3sghkr5hdppjqhdqdd573r7q6qqms7jwt"
+    },
+    {
+      "date": "2026-05-24",
+      "id": "gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qsuae57l",
+      "ada": 12290000,
+      "drepYesPct": 35.67,
+      "ccYes": 7,
+      "ccNo": 0,
+      "source": "https://cardanoscan.io/govAction/gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qsuae57l",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qsuae57l"
+    },
+    {
+      "date": "2026-06-13",
+      "id": "gov_action1pv7g8d0x9f3kqw2gcfrmgl8aqy38jat05wx0wwcvdsvuuclss6xqqhpzemv",
+      "ada": 12000000,
+      "drepYesPct": 2.01,
+      "ccYes": 3,
+      "ccNo": 3,
+      "source": "https://cardanoscan.io/govAction/gov_action1pv7g8d0x9f3kqw2gcfrmgl8aqy38jat05wx0wwcvdsvuuclss6xqqhpzemv",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1pv7g8d0x9f3kqw2gcfrmgl8aqy38jat05wx0wwcvdsvuuclss6xqqhpzemv"
+    },
+    {
+      "date": "2026-10-11",
+      "id": "gov_action1gxxltxr02p28a398p8c6t08xhpg82wkkv9xgwvuxkly48lhgf20sqlkl2l8",
+      "ada": 11787063,
+      "drepYesPct": 4,
+      "ccYes": 5,
+      "ccNo": 0,
+      "source": "https://cardanoscan.io/govAction/gov_action1gxxltxr02p28a398p8c6t08xhpg82wkkv9xgwvuxkly48lhgf20sqlkl2l8",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1gxxltxr02p28a398p8c6t08xhpg82wkkv9xgwvuxkly48lhgf20sqlkl2l8"
+    },
+    {
+      "date": "2026-05-24",
+      "id": "gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qghg4q43",
+      "ada": 10425871,
+      "drepYesPct": 31.43,
+      "ccYes": 7,
+      "ccNo": 0,
+      "source": "https://cardanoscan.io/govAction/gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qghg4q43",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qghg4q43"
+    },
+    {
+      "date": "2026-07-28",
+      "id": "gov_action1pa6a6yd7pdaxed9nqkshtvtu7jmqe5c8cpf0ej4lnatjj588qkpsq2x2sz2",
+      "ada": 10000000,
+      "drepYesPct": 5.31,
+      "ccYes": 1,
+      "ccNo": 5,
+      "source": "https://cardanoscan.io/govAction/gov_action1pa6a6yd7pdaxed9nqkshtvtu7jmqe5c8cpf0ej4lnatjj588qkpsq2x2sz2",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1pa6a6yd7pdaxed9nqkshtvtu7jmqe5c8cpf0ej4lnatjj588qkpsq2x2sz2"
+    },
+    {
+      "date": "2026-07-28",
+      "id": "gov_action12sumv9qky4pkenmqp7gshv9nxqdk9zyn8gkd77fewkyy3t5tnxtsq457vgq",
+      "ada": 9832979,
+      "drepYesPct": 43.28,
+      "ccYes": 6,
+      "ccNo": 0,
+      "source": "https://cardanoscan.io/govAction/gov_action12sumv9qky4pkenmqp7gshv9nxqdk9zyn8gkd77fewkyy3t5tnxtsq457vgq",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action12sumv9qky4pkenmqp7gshv9nxqdk9zyn8gkd77fewkyy3t5tnxtsq457vgq"
+    },
+    {
+      "date": "2026-11-20",
+      "id": "gov_action1wfy3vzxurfgq6wrpxg2qdx3t6wm7ng8xwr26h47kxa8xhd20cr5qqz0wzfc",
+      "ada": 9600000,
+      "drepYesPct": 41.58,
+      "ccYes": 5,
+      "ccNo": 0,
+      "source": "https://cardanoscan.io/govAction/gov_action1wfy3vzxurfgq6wrpxg2qdx3t6wm7ng8xwr26h47kxa8xhd20cr5qqz0wzfc",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1wfy3vzxurfgq6wrpxg2qdx3t6wm7ng8xwr26h47kxa8xhd20cr5qqz0wzfc"
+    },
+    {
+      "date": "2026-07-18",
+      "id": "gov_action1suskjc6c4nw58c6wtmv77xe79gwj47wp4gvh9cqhhxujwxmam3cqqkz5nwj",
+      "ada": 9000000,
+      "drepYesPct": 20.4,
+      "ccYes": 5,
+      "ccNo": 2,
+      "source": "https://cardanoscan.io/govAction/gov_action1suskjc6c4nw58c6wtmv77xe79gwj47wp4gvh9cqhhxujwxmam3cqqkz5nwj",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1suskjc6c4nw58c6wtmv77xe79gwj47wp4gvh9cqhhxujwxmam3cqqkz5nwj"
+    },
+    {
+      "date": "2026-06-13",
+      "id": "gov_action1uzgqlh049u0j7epel29r425vyf9ttxmqwngw9kemyly0q6cwt5esqpwp09a",
+      "ada": 8503000,
+      "drepYesPct": 12.58,
+      "ccYes": 5,
+      "ccNo": 0,
+      "source": "https://cardanoscan.io/govAction/gov_action1uzgqlh049u0j7epel29r425vyf9ttxmqwngw9kemyly0q6cwt5esqpwp09a",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1uzgqlh049u0j7epel29r425vyf9ttxmqwngw9kemyly0q6cwt5esqpwp09a"
+    },
+    {
+      "date": "2026-04-29",
+      "id": "gov_action1ky2j077de82par6f0hny5q56rpnn5hh0csfhrpzeq3hsk7s6vetqquz3scv",
+      "ada": 8035714,
+      "drepYesPct": 66.77,
+      "ccYes": 6,
+      "ccNo": 1,
+      "source": "https://cardanoscan.io/govAction/gov_action1ky2j077de82par6f0hny5q56rpnn5hh0csfhrpzeq3hsk7s6vetqquz3scv",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1ky2j077de82par6f0hny5q56rpnn5hh0csfhrpzeq3hsk7s6vetqquz3scv"
+    },
+    {
+      "date": "2026-05-24",
+      "id": "gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qwt8k9fx",
+      "ada": 7920000,
+      "drepYesPct": 24.15,
+      "ccYes": 7,
+      "ccNo": 0,
+      "source": "https://cardanoscan.io/govAction/gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qwt8k9fx",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qwt8k9fx"
+    },
+    {
+      "date": "2026-05-29",
+      "id": "gov_action10dp9wzmgt2nqshyrghufff4sfhcxedhmzluly5k0azguatnsthwqqs84cjf",
+      "ada": 7800000,
+      "drepYesPct": 65.06,
+      "ccYes": 6,
+      "ccNo": 0,
+      "source": "https://cardanoscan.io/govAction/gov_action10dp9wzmgt2nqshyrghufff4sfhcxedhmzluly5k0azguatnsthwqqs84cjf",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action10dp9wzmgt2nqshyrghufff4sfhcxedhmzluly5k0azguatnsthwqqs84cjf"
+    },
+    {
+      "date": "2026-07-28",
+      "id": "gov_action1xk6yrz0tg72a2a63ytd99gapz46nlqlavckarleqt6nr8lyekd8qqp0ga3d",
+      "ada": 4969231,
+      "drepYesPct": 38.38,
+      "ccYes": 6,
+      "ccNo": 0,
+      "source": "https://cardanoscan.io/govAction/gov_action1xk6yrz0tg72a2a63ytd99gapz46nlqlavckarleqt6nr8lyekd8qqp0ga3d",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1xk6yrz0tg72a2a63ytd99gapz46nlqlavckarleqt6nr8lyekd8qqp0ga3d"
+    },
+    {
+      "date": "2026-06-08",
+      "id": "gov_action1guz68e8zkwphcdc8wnp40cclkv92qgnel7xnffmsmp2ljp09qtwqq596k4c",
+      "ada": 4600000,
+      "drepYesPct": 50.03,
+      "ccYes": 7,
+      "ccNo": 0,
+      "source": "https://cardanoscan.io/govAction/gov_action1guz68e8zkwphcdc8wnp40cclkv92qgnel7xnffmsmp2ljp09qtwqq596k4c",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1guz68e8zkwphcdc8wnp40cclkv92qgnel7xnffmsmp2ljp09qtwqq596k4c"
+    },
+    {
+      "date": "2026-09-16",
+      "id": "gov_action174lclj6wswk3km6chl755vp24ja44yy8fjput7z20795hdpuax7qq67pvcp",
+      "ada": 4207967,
+      "drepYesPct": 1.72,
+      "ccYes": 1,
+      "ccNo": 4,
+      "source": "https://cardanoscan.io/govAction/gov_action174lclj6wswk3km6chl755vp24ja44yy8fjput7z20795hdpuax7qq67pvcp",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action174lclj6wswk3km6chl755vp24ja44yy8fjput7z20795hdpuax7qq67pvcp"
+    },
+    {
+      "date": "2026-08-07",
+      "id": "gov_action19apfhh339syqd0gkrxw6zr6pghdfspckr6vagjrpwnr0hx53lxpsq637y3t",
+      "ada": 4094000,
+      "drepYesPct": 2.39,
+      "ccYes": 4,
+      "ccNo": 0,
+      "source": "https://cardanoscan.io/govAction/gov_action19apfhh339syqd0gkrxw6zr6pghdfspckr6vagjrpwnr0hx53lxpsq637y3t",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action19apfhh339syqd0gkrxw6zr6pghdfspckr6vagjrpwnr0hx53lxpsq637y3t"
+    },
+    {
+      "date": "2026-07-23",
+      "id": "gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sqcw2nc5",
+      "ada": 3961538,
+      "drepYesPct": 53.41,
+      "ccYes": 6,
+      "ccNo": 1,
+      "source": "https://cardanoscan.io/govAction/gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sqcw2nc5",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1k02990lhw6wh74t7c6ufw3mqaek9ujtvyan99dj5qv5kvcs7pn8sqcw2nc5"
+    },
+    {
+      "date": "2026-08-02",
+      "id": "gov_action1cpnqmlgpkz3dnwnm4spqzsmsp93y9mr4vqcm2ltcpqyyf7a7nszsq4h586r",
+      "ada": 3333000,
+      "drepYesPct": 26.73,
+      "ccYes": 3,
+      "ccNo": 4,
+      "source": "https://cardanoscan.io/govAction/gov_action1cpnqmlgpkz3dnwnm4spqzsmsp93y9mr4vqcm2ltcpqyyf7a7nszsq4h586r",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1cpnqmlgpkz3dnwnm4spqzsmsp93y9mr4vqcm2ltcpqyyf7a7nszsq4h586r"
+    },
+    {
+      "date": "2026-12-30",
+      "id": "gov_action1kqzhzfzw6fmmxm9p3fdehllmslsf36qrvqx3n8483pw0crgl0umsq4zkrnt",
+      "ada": 3120000,
+      "drepYesPct": 0.95,
+      "ccYes": 7,
+      "ccNo": 0,
+      "source": "https://cardanoscan.io/govAction/gov_action1kqzhzfzw6fmmxm9p3fdehllmslsf36qrvqx3n8483pw0crgl0umsq4zkrnt",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1kqzhzfzw6fmmxm9p3fdehllmslsf36qrvqx3n8483pw0crgl0umsq4zkrnt"
+    },
+    {
+      "date": "2026-06-28",
+      "id": "gov_action18a9sytyez02jl8ee4ryz5xu7heg587m5tu6nr7fkd3ex30umnnjqq27e7ey",
+      "ada": 2750000,
+      "drepYesPct": 36.31,
+      "ccYes": 3,
+      "ccNo": 3,
+      "source": "https://cardanoscan.io/govAction/gov_action18a9sytyez02jl8ee4ryz5xu7heg587m5tu6nr7fkd3ex30umnnjqq27e7ey",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action18a9sytyez02jl8ee4ryz5xu7heg587m5tu6nr7fkd3ex30umnnjqq27e7ey"
+    },
+    {
+      "date": "2026-08-02",
+      "id": "gov_action1xg69v73lfzkwyhhuz583x6geyc2ewn3r96sxuqj3wqvrrk0yfpksqqa63yc",
+      "ada": 2464844,
+      "drepYesPct": 51.82,
+      "ccYes": 6,
+      "ccNo": 0,
+      "source": "https://cardanoscan.io/govAction/gov_action1xg69v73lfzkwyhhuz583x6geyc2ewn3r96sxuqj3wqvrrk0yfpksqqa63yc",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1xg69v73lfzkwyhhuz583x6geyc2ewn3r96sxuqj3wqvrrk0yfpksqqa63yc"
+    },
+    {
+      "date": "2026-06-03",
+      "id": "gov_action19avrmrhm0gqa4qwlgvh4vxj6nwe02ay42h828cva2zt6n0asddfqqtgph5d",
+      "ada": 2400000,
+      "drepYesPct": 0.84,
+      "ccYes": 1,
+      "ccNo": 5,
+      "source": "https://cardanoscan.io/govAction/gov_action19avrmrhm0gqa4qwlgvh4vxj6nwe02ay42h828cva2zt6n0asddfqqtgph5d",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action19avrmrhm0gqa4qwlgvh4vxj6nwe02ay42h828cva2zt6n0asddfqqtgph5d"
+    },
+    {
+      "date": "2026-12-30",
+      "id": "gov_action1pkdqx3znue3fhmys936p23ftm4j5yhglkvcedk76r5nt9zl6092sqvsveqr",
+      "ada": 2317500,
+      "drepYesPct": 30.87,
+      "ccYes": 7,
+      "ccNo": 0,
+      "source": "https://cardanoscan.io/govAction/gov_action1pkdqx3znue3fhmys936p23ftm4j5yhglkvcedk76r5nt9zl6092sqvsveqr",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1pkdqx3znue3fhmys936p23ftm4j5yhglkvcedk76r5nt9zl6092sqvsveqr"
+    },
+    {
+      "date": "2026-06-03",
+      "id": "gov_action1kj6ghzuz9wcq88f3y72cyyeekdcemlq0dqk4zpjd4eck5assuypqq0pckkw",
+      "ada": 1768167,
+      "drepYesPct": 27.26,
+      "ccYes": 7,
+      "ccNo": 0,
+      "source": "https://cardanoscan.io/govAction/gov_action1kj6ghzuz9wcq88f3y72cyyeekdcemlq0dqk4zpjd4eck5assuypqq0pckkw",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1kj6ghzuz9wcq88f3y72cyyeekdcemlq0dqk4zpjd4eck5assuypqq0pckkw"
+    },
+    {
+      "date": "2026-06-18",
+      "id": "gov_action1ngpqafax5rvp8lcgey4asvqtycrh4e56fwp8cn2r9trx2ysryhtsqdm3w3z",
+      "ada": 1680000,
+      "drepYesPct": 58.17,
+      "ccYes": 3,
+      "ccNo": 4,
+      "source": "https://cardanoscan.io/govAction/gov_action1ngpqafax5rvp8lcgey4asvqtycrh4e56fwp8cn2r9trx2ysryhtsqdm3w3z",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1ngpqafax5rvp8lcgey4asvqtycrh4e56fwp8cn2r9trx2ysryhtsqdm3w3z"
+    },
+    {
+      "date": "2026-11-20",
+      "id": "gov_action1znt2fr0chyye50nj0cdld2dvdjg3xsdfvq0fr37n43uehlvfkqdsqjnuq3n",
+      "ada": 940000,
+      "drepYesPct": 4.36,
+      "ccYes": 0,
+      "ccNo": 5,
+      "source": "https://cardanoscan.io/govAction/gov_action1znt2fr0chyye50nj0cdld2dvdjg3xsdfvq0fr37n43uehlvfkqdsqjnuq3n",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1znt2fr0chyye50nj0cdld2dvdjg3xsdfvq0fr37n43uehlvfkqdsqjnuq3n"
+    },
+    {
+      "date": "2026-12-20",
+      "id": "gov_action1ddqf0puqav2lg3uxx2dnnj287hlnw93yvnkyj37ul764myfe4hrsq7exfux",
+      "ada": 600000,
+      "drepYesPct": 70.31,
+      "ccYes": 2,
+      "ccNo": 4,
+      "source": "https://cardanoscan.io/govAction/gov_action1ddqf0puqav2lg3uxx2dnnj287hlnw93yvnkyj37ul764myfe4hrsq7exfux",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1ddqf0puqav2lg3uxx2dnnj287hlnw93yvnkyj37ul764myfe4hrsq7exfux"
+    },
+    {
+      "date": "2026-02-18",
+      "id": "gov_action1fvgw27fjpr9c7g582mszzyez0jgkqgjgatzdnyngrg8wwc9kcn3qqxtz8r7",
+      "ada": 500000,
+      "drepYesPct": 63.57,
+      "ccYes": 0,
+      "ccNo": 6,
+      "source": "https://cardanoscan.io/govAction/gov_action1fvgw27fjpr9c7g582mszzyez0jgkqgjgatzdnyngrg8wwc9kcn3qqxtz8r7",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1fvgw27fjpr9c7g582mszzyez0jgkqgjgatzdnyngrg8wwc9kcn3qqxtz8r7"
+    },
+    {
+      "date": "2026-09-16",
+      "id": "gov_action105mjyzm3spjppny2m776lwk5jnsuu07uva9tz0yg5u4nkf770rvsql5raht",
+      "ada": 103000,
+      "drepYesPct": 65.18,
+      "ccYes": 5,
+      "ccNo": 1,
+      "source": "https://cardanoscan.io/govAction/gov_action105mjyzm3spjppny2m776lwk5jnsuu07uva9tz0yg5u4nkf770rvsql5raht",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action105mjyzm3spjppny2m776lwk5jnsuu07uva9tz0yg5u4nkf770rvsql5raht"
+    },
+    {
+      "date": "2026-07-13",
+      "id": "gov_action1654yj97lf7guxsh27phtknq2tsc4dajp95fh7vrucaltjy0502csq7qtkhq",
+      "ada": 103000,
+      "drepYesPct": 62.99,
+      "ccYes": 6,
+      "ccNo": 0,
+      "source": "https://cardanoscan.io/govAction/gov_action1654yj97lf7guxsh27phtknq2tsc4dajp95fh7vrucaltjy0502csq7qtkhq",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1654yj97lf7guxsh27phtknq2tsc4dajp95fh7vrucaltjy0502csq7qtkhq"
+    }
+  ],
+  "monthlyWithdrawals": [
+    {
+      "month": "2026-01",
+      "ada": 15659829,
+      "milestonesWithdrawn": 24
+    },
+    {
+      "month": "2026-02",
+      "ada": 61920099,
+      "milestonesWithdrawn": 44
+    },
+    {
+      "month": "2026-03",
+      "ada": 10846402,
+      "milestonesWithdrawn": 30
+    },
+    {
+      "month": "2026-04",
+      "ada": 570153,
+      "milestonesWithdrawn": 7
+    },
+    {
+      "month": "2026-05",
+      "ada": 6939548,
+      "milestonesWithdrawn": 13
+    },
+    {
+      "month": "2026-06",
+      "ada": 7852131,
+      "milestonesWithdrawn": 25
+    },
+    {
+      "month": "2026-07",
+      "ada": 7189365,
+      "milestonesWithdrawn": 21
+    },
+    {
+      "month": "2026-08",
+      "ada": 18876412,
+      "milestonesWithdrawn": 27
+    },
+    {
+      "month": "2026-09",
+      "ada": 26736699,
+      "milestonesWithdrawn": 21
+    },
+    {
+      "month": "2026-10",
+      "ada": 6056096,
+      "milestonesWithdrawn": 19
+    },
+    {
+      "month": "2026-11",
+      "ada": 118097680,
+      "milestonesWithdrawn": 36
+    },
+    {
+      "month": "2026-12",
+      "ada": 4892982,
+      "milestonesWithdrawn": 23
+    }
+  ],
+  "intersectContractHealth": {
+    "openWithRemainingCount": 40,
+    "idle90To179Count": 8,
+    "idle90To179RemainingAda": 13505381,
+    "idle180PlusCount": 3,
+    "idle180PlusRemainingAda": 334038,
+    "idle90PlusCount": 11,
+    "idle90PlusRemainingAda": 13839419,
+    "pendingZeroCount": 2,
+    "pendingZeroAda": 59726,
+    "cancelledContractsCount": 7,
+    "cancelledAda": 29421354,
+    "reclaimedOrUnspentAda": 66851776
+  },
+  "netChangeLimits": [
+    {
+      "id": "2025",
+      "label": "2025 Net Change Limit",
+      "ceilingAda": 350000000,
+      "previousCeilingAda": null,
+      "startEpoch": 532,
+      "endEpoch": 612,
+      "revisedFromEpoch": 604,
+      "definingActionIds": [
+        "9b62b3c632f329016a968ac25211825bb4f84b12461121c7da3aa11df92370f9#0",
+        "d16dffbae9d86a73cb343506e6712d79c278096dc25e8ba6900eb24522726bba#0"
+      ],
+      "status": "Closed",
+      "enactedCount": 40,
+      "enactedAda": 347031507,
+      "remainingAda": 2968493,
+      "usedPct": 99.15,
+      "activePendingCount": 0,
+      "activePendingAda": 0,
+      "sourceUrl": "https://dreptalk.com/treasury",
+      "attribution": "DRepTalk (katomm/dreptalk.com)"
+    },
+    {
+      "id": "2026-27",
+      "label": "2026–2027 Net Change Limit",
+      "ceilingAda": 500000000,
+      "previousCeilingAda": 350000000,
+      "startEpoch": 613,
+      "endEpoch": 713,
+      "revisedFromEpoch": 647,
+      "definingActionIds": [
+        "dc4c679c8cf1cec49817d4d2c1c96cd802ec8a047a11dc0b0bb125b5af0a76cd#0",
+        "a75645e0871f3dbb6207df867d9bd6a1a3a5befa40d68df6da651db4d6607fbf#0"
+      ],
+      "status": "Active",
+      "enactedCount": 30,
+      "enactedAda": 457395629,
+      "remainingAda": 42604371,
+      "usedPct": 91.48,
+      "activePendingCount": 1,
+      "activePendingAda": 1917224,
+      "sourceUrl": "https://dreptalk.com/treasury",
+      "attribution": "DRepTalk (katomm/dreptalk.com)"
+    }
+  ],
+  "catalyst": [
+    {
+      "title": "Fund 2",
+      "proposalCount": 11,
+      "completedCount": 9,
+      "cancelledCount": 2,
+      "activeCount": 0,
+      "stalledCount": 0,
+      "budgetAda": 0,
+      "budgetUsd": 200731,
+      "distributedAda": 0,
+      "distributedUsd": 200731
+    },
+    {
+      "title": "Fund 3",
+      "proposalCount": 21,
+      "completedCount": 16,
+      "cancelledCount": 5,
+      "activeCount": 0,
+      "stalledCount": 0,
+      "budgetAda": 0,
+      "budgetUsd": 399486,
+      "distributedAda": 0,
+      "distributedUsd": 399485
+    },
+    {
+      "title": "Fund 4",
+      "proposalCount": 51,
+      "completedCount": 40,
+      "cancelledCount": 11,
+      "activeCount": 0,
+      "stalledCount": 0,
+      "budgetAda": 0,
+      "budgetUsd": 798827,
+      "distributedAda": 0,
+      "distributedUsd": 754097
+    },
+    {
+      "title": "Fund 5",
+      "proposalCount": 69,
+      "completedCount": 59,
+      "cancelledCount": 10,
+      "activeCount": 0,
+      "stalledCount": 0,
+      "budgetAda": 0,
+      "budgetUsd": 1689524,
+      "distributedAda": 0,
+      "distributedUsd": 1614704
+    },
+    {
+      "title": "Fund 6",
+      "proposalCount": 151,
+      "completedCount": 122,
+      "cancelledCount": 29,
+      "activeCount": 0,
+      "stalledCount": 0,
+      "budgetAda": 0,
+      "budgetUsd": 3298634,
+      "distributedAda": 0,
+      "distributedUsd": 3184678
+    },
+    {
+      "title": "Fund 7",
+      "proposalCount": 269,
+      "completedCount": 217,
+      "cancelledCount": 47,
+      "activeCount": 5,
+      "stalledCount": 0,
+      "budgetAda": 0,
+      "budgetUsd": 6399832,
+      "distributedAda": 0,
+      "distributedUsd": 5948709
+    },
+    {
+      "title": "Fund 8",
+      "proposalCount": 367,
+      "completedCount": 306,
+      "cancelledCount": 61,
+      "activeCount": 0,
+      "stalledCount": 0,
+      "budgetAda": 0,
+      "budgetUsd": 12799901,
+      "distributedAda": 0,
+      "distributedUsd": 12321367
+    },
+    {
+      "title": "Fund 9",
+      "proposalCount": 66,
+      "completedCount": 51,
+      "cancelledCount": 0,
+      "activeCount": 15,
+      "stalledCount": 15,
+      "budgetAda": 0,
+      "budgetUsd": 7566107,
+      "distributedAda": 0,
+      "distributedUsd": 6950807
+    },
+    {
+      "title": "Fund 10",
+      "proposalCount": 192,
+      "completedCount": 173,
+      "cancelledCount": 17,
+      "activeCount": 2,
+      "stalledCount": 2,
+      "budgetAda": 50857438,
+      "budgetUsd": 0,
+      "distributedAda": 45125841,
+      "distributedUsd": 0
+    },
+    {
+      "title": "Fund 11",
+      "proposalCount": 300,
+      "completedCount": 262,
+      "cancelledCount": 31,
+      "activeCount": 7,
+      "stalledCount": 1,
+      "budgetAda": 46489869,
+      "budgetUsd": 0,
+      "distributedAda": 43435786,
+      "distributedUsd": 0
+    },
+    {
+      "title": "Fund 12",
+      "proposalCount": 258,
+      "completedCount": 197,
+      "cancelledCount": 38,
+      "activeCount": 23,
+      "stalledCount": 8,
+      "budgetAda": 46484802,
+      "budgetUsd": 0,
+      "distributedAda": 41098733,
+      "distributedUsd": 0
+    },
+    {
+      "title": "Fund 13",
+      "proposalCount": 199,
+      "completedCount": 147,
+      "cancelledCount": 24,
+      "activeCount": 28,
+      "stalledCount": 6,
+      "budgetAda": 46476623,
+      "budgetUsd": 0,
+      "distributedAda": 38683956,
+      "distributedUsd": 0
+    },
+    {
+      "title": "Fund 14",
+      "proposalCount": 131,
+      "completedCount": 70,
+      "cancelledCount": 14,
+      "activeCount": 47,
+      "stalledCount": 6,
+      "budgetAda": 18591246,
+      "budgetUsd": 0,
+      "distributedAda": 13024991,
+      "distributedUsd": 0
+    },
+    {
+      "title": "Pilot 2026",
+      "proposalCount": 12,
+      "completedCount": 0,
+      "cancelledCount": 0,
+      "activeCount": 12,
+      "stalledCount": 0,
+      "budgetAda": 1970000,
+      "budgetUsd": 0,
+      "distributedAda": 496000,
+      "distributedUsd": 0
+    }
+  ],
+  "archive": {
+    "totalRecords": 175,
+    "unpricedCount": 1,
+    "totalsByCurrency": {
+      "ADA": 38439293,
+      "USD": 12641872,
+      "EUR": 1556745,
+      "GBP": 3054791
+    },
+    "byProgram": {
+      "2024 CDH Grants": {
+        "count": 69,
+        "ADA": 3726361,
+        "USD": 0,
+        "EUR": 0,
+        "GBP": 0,
+        "unpriced": 0
+      },
+      "2024 CDH Contracts": {
+        "count": 46,
+        "ADA": 34418320,
+        "USD": 9121432,
+        "EUR": 755745,
+        "GBP": 0,
+        "unpriced": 1
+      },
+      "2024 Intersect Contracts": {
+        "count": 34,
+        "ADA": 183198,
+        "USD": 3255671,
+        "EUR": 465000,
+        "GBP": 3054791,
+        "unpriced": 0
+      },
+      "2025 Intersect Sub-Contracts": {
+        "count": 26,
+        "ADA": 111414,
+        "USD": 264769,
+        "EUR": 336000,
+        "GBP": 0,
+        "unpriced": 0
+      }
+    }
+  },
+  "stablecoins": [
+    {
+      "symbol": "DJED",
+      "assetId": "8db269c3ec630e06ae29f74bc39edd1f87c819f1056206e879a1cd61446a65644d6963726f555344",
+      "held": 0,
+      "onchainSupply": null,
+      "sharePct": null
+    },
+    {
+      "symbol": "iUSD",
+      "assetId": "f66d78b4a3cb3d37afa0ec36461e51ecbde00f26c8f0a68f94b6988069555344",
+      "held": 0,
+      "onchainSupply": 1247745,
+      "sharePct": 0
+    },
+    {
+      "symbol": "USDA",
+      "assetId": "fe7c786ab321f41c654ef6c1af7b3250a613c24e4213e0425a7ae45655534441",
+      "held": 0,
+      "onchainSupply": 2202886,
+      "sharePct": 0
+    },
+    {
+      "symbol": "USDCx",
+      "assetId": "1f3aec8bfe7ea4fe14c5f121e2a92e301afe414147860d557cac7e345553444378",
+      "held": 13495043,
+      "onchainSupply": 33328935,
+      "sharePct": 40.5
+    },
+    {
+      "symbol": "USDM",
+      "assetId": "c48cbb3d5e57ed56e276bc45f99ab39abe94e6cd7ac39fb402da47ad0014df105553444d",
+      "held": 3181558,
+      "onchainSupply": 9388063,
+      "sharePct": 33.9
+    }
+  ],
+  "scenarios": [
+    {
+      "conversionPct": 0,
+      "withdrawalsUsd": 100316059,
+      "withdrawalDifferenceUsd": 0,
+      "separateContractDifferenceUsd": 0
+    },
+    {
+      "conversionPct": 50,
+      "withdrawalsUsd": 221129674,
+      "withdrawalDifferenceUsd": 120813615,
+      "separateContractDifferenceUsd": 10040194
+    },
+    {
+      "conversionPct": 100,
+      "withdrawalsUsd": 341943289,
+      "withdrawalDifferenceUsd": 241627230,
+      "separateContractDifferenceUsd": 20080388
+    }
+  ],
+  "openActions": [
+    {
+      "id": "gov_action1udcsf62atz6elc3fl0a3gvtdzh62z7ztfkt0387aawg3lq02kyvsq694cc5",
+      "title": "2027 Net Change Limit (NCL) and Domain Spending Allocations",
+      "drepYesPct": 13.37,
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1udcsf62atz6elc3fl0a3gvtdzh62z7ztfkt0387aawg3lq02kyvsq694cc5",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1udcsf62atz6elc3fl0a3gvtdzh62z7ztfkt0387aawg3lq02kyvsq694cc5"
+    },
+    {
+      "id": "gov_action1x7fdwl580t7elpy9razxtpz289g62ka42q5uhjd5z5rmnyvcdnksqeywc8p",
+      "title": "REVISED PROPOSAL: Withdraw ₳1,917,224 for Mithril maintenance for Q1 2027.",
+      "drepYesPct": 11.26,
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1x7fdwl580t7elpy9razxtpz289g62ka42q5uhjd5z5rmnyvcdnksqeywc8p",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1x7fdwl580t7elpy9razxtpz289g62ka42q5uhjd5z5rmnyvcdnksqeywc8p"
+    },
+    {
+      "id": "gov_action1ugpmu8760gh6rzvugdf4kk6ae34ylgtge4esrxac9a0rrxhfze2sq9a46cv",
+      "title": "Update the Constitution and Guardrails Script for Dijkstra Era Parameters",
+      "drepYesPct": 36.64,
+      "record": "https://api.koios.rest/api/v1/proposal_list?proposal_id=eq.gov_action1ugpmu8760gh6rzvugdf4kk6ae34ylgtge4esrxac9a0rrxhfze2sq9a46cv",
+      "voteRecord": "https://api.koios.rest/api/v1/proposal_voting_summary?_proposal_id=gov_action1ugpmu8760gh6rzvugdf4kk6ae34ylgtge4esrxac9a0rrxhfze2sq9a46cv"
+    }
+  ],
+  "reserveStake": "stake179d6k9z6t6fvsetj2djmerargk475lef9gfvshy4rwh4h7srcktu9",
+  "receivingStakes": [
+    "stake17xzc8pt7fgf0lc0x7eq6z7z6puhsxmzktna7dluahrj6g6ghh5qjr",
+    "stake1784sdxt6jjennmstphgdu7l7c2scf5d02a6cve2dgn5s2kq5u3j9v",
+    "stake1u99m2kxsvdwlulg4l6qwjrpvayzrzwk0fugnvu3uklfqtws257z0g",
+    "stake1790c5a0h3qwkxquehkdg746ccaa3hdfzgp7ckx6wzdpp7lq6ysdg0",
+    "stake17x3n2krrld46qms4f4hzqqxzjgaf59u3fecvl6eh8scmaacjqmvjw",
+    "stake178ndhlcfy30t38z0tql64fpg8ply93r37xrgvdagfpsz5nsttyvhp",
+    "stake1790mk0jjjhppr36ethwj8kewpgyrxyc7q6qucl4gqru96dqh6k4q9",
+    "stake1u92flcyspwcp92lmgs0p47vdjrrek96l07cv3v6033wddfc8h620a",
+    "stake17yezq8wpaqnssdjvd3p220uf7e6nzjae44w6yu625y965rg8en39a",
+    "stake179r8gmryz5wrwvlxm6g4s4u9ssdz656z95hwjnk9rgamedqpl4qd7",
+    "stake178a5gxtm0ynzw80f80rsps3a5dwem43swsekpnctd0wuwxs0hc220",
+    "stake17x2x5cv4nlwptph8kxvnyw93pp2sp54dk54dpfp2ax7fkggaj3ty4",
+    "stake17xrh74lqhhxgzelfsn0wq5kcm4e5dmluprlcpg5mq30p5yqhgk7k8",
+    "stake17xd74ehu0l4d5mx0sfz4fd0r5jvw4v2jqkkfyjxrlwvnkhccrqj9l",
+    "stake17xnev6rc25xwz8kg4qae8lq6dcg964z00py5gqgxd387pncv8fq8g",
+    "stake178jztxzwynajcp4dva5gy9udmmnwg7ueffvf4c7hpjqhc7gtj5nzz",
+    "stake17xrqac8khkprtpp2jz90mpkujjwye8dt6a9sjewrvjudx9ggg4u5y"
+  ]
+}

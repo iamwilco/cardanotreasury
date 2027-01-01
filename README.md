@@ -14,6 +14,10 @@ In **Project Catalyst**, select a fund to inspect individual projects, milestone
 
 Inspect the treasury history on **Overview** and monthly disbursements on **Intersect contracts** with the pointer or arrow keys. Press Enter to copy the selected value with its source, or select the chart’s **PNG** button for a 2400 × 1350 image. The **Changelog** reads directly from [config/changelog.json](config/changelog.json).
 
+## Annual reports
+
+The [2026 annual report](https://treasury.cardanodefi.io/reports/2026/) is a static publication in `reports/2026/`. Its interactive charts, PDF, downloadable JSON and social preview use the revised January 2027 edition. The scheduled ledger refresh leaves these files unchanged.
+
 ## Architecture
 
 - **`scripts/build-data.mjs`** — Pulls live public data from Koios, Sundae Treasury GraphQL (`api.treasury.sundae.fi/graphql`), Project Catalyst Milestone Module (`milestones.projectcatalyst.io`), Project Catalyst (`projectcatalyst.io` submitters/close-out reports, cached incrementally in `data/catalyst-people-cache.json`), and DefiLlama historical ADA prices.

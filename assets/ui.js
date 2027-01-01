@@ -20,6 +20,7 @@ const paths = {
   chain:'M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2',
   out:'M6 18 18 6M7 6h11v11',
   menu:'M3 6h18M3 12h18M3 18h18',
+  reports:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
   changelog:'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2',
   overview:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   rails:'m2 7 10-5 10 5-10 5z M2 12l10 5 10-5M2 17l10 5 10-5',

@@ -2,6 +2,47 @@
   "_note": "Public release and methodology changelog for treasury.cardanodefi.io. Every change to data pipelines, entity mappings, or views is logged here.",
   "entries": [
     {
+      "date": "2027-01-01",
+      "version": "1.7",
+      "category": "UI",
+      "title": "2026 Annual Report",
+      "details": "Read the interactive edition, download the PDF or check the underlying data. The report preserves the figures and sources used at publication.",
+      "translations": {
+        "ja": {
+          "title": "2026年 年次報告書（英語）",
+          "details": "ウェブ版の閲覧、PDF のダウンロード、集計データの確認ができます。数値と出典は発行時のものです。"
+        },
+        "es": {
+          "title": "Informe anual 2026 (EN)",
+          "details": "Consulta la edición interactiva, descarga el PDF o revisa los datos originales. El informe conserva las cifras y fuentes de la fecha de publicación."
+        },
+        "fr": {
+          "title": "Rapport annuel 2026 (EN)",
+          "details": "Consultez le rapport interactif, téléchargez le PDF ou examinez les données. Les chiffres et les sources restent ceux de la publication."
+        },
+        "de": {
+          "title": "Jahresbericht 2026 (EN)",
+          "details": "Lesen Sie die interaktive Ausgabe, laden Sie das PDF herunter oder prüfen Sie die Daten. Zahlen und Quellen entsprechen dem Stand bei Veröffentlichung."
+        },
+        "pt": {
+          "title": "Relatório anual de 2026 (EN)",
+          "details": "Leia a edição interativa, baixe o PDF ou consulte os dados. O relatório preserva os valores e as fontes da data de publicação."
+        },
+        "zh": {
+          "title": "2026 年度报告（英文）",
+          "details": "阅读交互版、下载 PDF 或核查基础数据。报告保留了发布时的数字和来源。"
+        },
+        "vi": {
+          "title": "Báo cáo thường niên 2026 (EN)",
+          "details": "Đọc bản tương tác, tải PDF hoặc kiểm tra dữ liệu gốc. Báo cáo giữ nguyên số liệu và nguồn tại thời điểm công bố."
+        },
+        "sw": {
+          "title": "Ripoti ya mwaka 2026 (EN)",
+          "details": "Soma ripoti shirikishi, pakua PDF au kagua takwimu. Ripoti inahifadhi takwimu na vyanzo vya wakati wa kuchapishwa."
+        }
+      }
+    },
+    {
       "date": "2026-12-30",
       "version": "1.6",
       "category": "UI",

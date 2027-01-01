@@ -90,6 +90,12 @@ test('every language renders views, raw status filters, records and share cards 
       for (const name of pages) {
         const content = view(name)
         assert(content.includes(t(name === 'overview' ? 'overview.balance' : 'nav.' + name)))
+        if (name === 'overview') {
+          assert(content.includes('href="/reports/2026/" hreflang="en"'))
+          assert(content.includes(t('overview.annualReport')))
+          assert(content.includes(t('overview.reportSummary')))
+          assert(t('nav.reports').trim())
+        }
         if (name === 'changelog') {
           for (const entry of changelog) {
             const release = code === 'en' || !entry.translations ? entry : entry.translations[code]
@@ -696,5 +702,37 @@ test('overview quarters and Catalyst fund links reconcile to the underlying expl
       assert.equal(items.reduce((n, p) => n + p.awarded, 0), f['budget' + currency])
       assert.equal(items.reduce((n, p) => n + p.disbursed, 0), f['distributed' + currency])
     }
+  }
+})
+
+test('the revised annual report keeps its own calendar boundaries, downloads and social preview', async () => {
+  const file = name => readFile(new URL('../reports/2026/' + name, import.meta.url))
+  const html = (await file('index.html')).toString()
+  const data = JSON.parse(await file('report-data.json'))
+  const canonical = 'https://treasury.cardanodefi.io/reports/2026/'
+  assert(html.includes('<link rel="canonical" href="' + canonical + '">'))
+  for (const tag of ['og:image', 'twitter:image']) {
+    assert(html.includes('"' + tag + '" content="' + canonical + 'preview.png"'))
+  }
+  const image = await file('preview.png')
+  assert.deepEqual([image.readUInt32BE(16), image.readUInt32BE(20)], [2400, 1350])
+  const pdf = 'Cardano-Treasury-Report-2026.pdf'
+  assert.equal((await file(pdf)).subarray(0, 5).toString(), '%PDF-')
+  for (const name of [pdf, 'report-data.json']) {
+    assert(html.split('<a ').some(a => {
+      const attrs = a.split('>')[0]
+      return attrs.includes('href="/reports/2026/' + name + '"') && attrs.includes('download')
+    }))
+  }
+  assert.equal(data.year, 2026)
+  assert.equal(data.opening.date, '2026-01-01')
+  assert.equal(data.closing.date, '2027-01-01')
+  assert.equal(data.closing.treasuryUsd, Math.round(data.closing.treasuryAda * data.closing.adaPriceUsd))
+  assert.equal((html.match(/<article /g) || []).length, 12)
+  const script = (await file('report.js')).toString()
+  assert(!script.includes('/data/treasury.json'))
+  for (const row of [...data.withdrawals, ...data.expired].filter(r => r.date.startsWith('2026-'))) {
+    assert(html.includes('href="' + row.source + '"'), row.id)
+    assert(html.includes('href="' + (row.record || row.voteRecord) + '"'), row.id)
   }
 })
