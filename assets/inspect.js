@@ -1,3 +1,4 @@
+import {drepDetails, drLoading, topVotes} from './dreps.js'
 import {sourceText, t} from './i18n.mjs'
 import {itemize, roleFor} from './model.mjs'
 import {archiveAmount, archiveFlags, archiveNotice, originLabel, profileArchive, programLabel} from './cdh.js'
@@ -158,6 +159,7 @@ function proposalDetails(model, p) {
       ${p.disbursed == null ? '' : item(paidLabel(p.rail), amount(p.title + ' · ' + paidLabel(p.rail), p.disbursed, p.sourceUrl, p.currency))}
       ${detail}
     </section>
+    ${p.rail === 'cip1694' ? topVotes(model, p.id) : ''}
     ${connections(model, p.entityIds, 'entity', p.id)}
     ${team}${connections(model, p.peopleIds, 'person', p.id)}`
 }
@@ -181,14 +183,16 @@ function archiveDetails(model, r) {
     ${connections(model, r.peopleIds, 'person')}`
 }
 
-export function drawer(model, key, depth) {
+export function drawer(model, key, depth, filters) {
   const hit = model.index.get(key)
-  const back = depth > 1 ? `<button data-back aria-label="${t('action.backPrevious')}">${icon('back')}</button>` : ''
+  const back = depth > 1 || key.startsWith('drep:') ? `<button data-back aria-label="${t('action.backPrevious')}">${icon('back')}</button>` : ''
   const actions = `<div class="drawer-tools">${back}${languageSelect()}
-    <button data-permalink>${icon('chain')} ${t('action.copyLink')}</button>${pngButton()}
+    <button data-permalink>${icon('chain')} ${t('action.copyLink')}</button>${hit ? pngButton() : ''}
     <button data-dismiss aria-label="${t('action.closeInspection')}" autofocus>${icon('close')}</button></div>`
+  if (!model.drepData && key.startsWith('drep:')) return actions + `<h2 id="entity-name">${t('nav.dreps')}</h2>${drLoading(model)}`
   if (!hit) return actions + `<h2 id="entity-name">${t('drawer.unavailableTitle')}</h2><p>${t('drawer.unavailableBody')}</p>`
   const {row: r, title, group} = hit
+  if (group === 'drep') return actions + drepDetails(model, r, filters)
   if (group === 'cdh') return `${actions}<div class="entity-body">
     <small>${t('cdh.section')}</small><h2 id="entity-name">${esc(title)}</h2>
     ${archiveDetails(model, r)}</div>`

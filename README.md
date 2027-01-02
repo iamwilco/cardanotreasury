@@ -1,6 +1,6 @@
 # treasury.cardanodefi.io
 
-Open-source, verifiable public record of Cardano Treasury funding — unifying **CIP-1694 on-chain Treasury Withdrawals**, **Intersect / Sundae Labs on-chain Vendor Contracts & milestone disbursements**, and **Project Catalyst funded proposals & milestones (Fund 2 – Pilot 2026)** with full **People, Entity, and Proposal search**.
+Open-source, verifiable public record of Cardano Treasury funding — unifying **CIP-1694 on-chain Treasury Withdrawals**, **Intersect / Sundae Labs on-chain Vendor Contracts & milestone disbursements**, and **Project Catalyst funded proposals & milestones (Fund 2 – Pilot 2026)** with full **People, Entity, Proposal and DRep search**.
 
 Every displayed total reconciles line-by-line to its exact underlying proposals and public source links. Zero npm runtime dependencies, zero API keys, MIT-licensed code.
 
@@ -13,6 +13,12 @@ The proposal explorer defaults to funded records. Choose **CIP-1694** to inspect
 In **Project Catalyst**, select a fund to inspect individual projects, milestones, activity dates and available reports. Stalled projects have at least six months without recorded activity and remain part of the active count. Fund completion uses all projects in the fund. Person and entity delivery rates use only resolved projects, calculated as completed ÷ (completed + cancelled).
 
 Inspect the treasury history on **Overview** and monthly disbursements on **Intersect contracts** with the pointer or arrow keys. Press Enter to copy the selected value with its source, or select the chart’s **PNG** button for a 2400 × 1350 image. The **Changelog** reads directly from [config/changelog.json](config/changelog.json).
+
+## DRep ledger
+
+[Open #dreps](https://treasury.cardanodefi.io/#dreps) to compare voting power, participation during each registration window, and CIP-100 anchor coverage. The browser loads [data/dreps.json](https://treasury.cardanodefi.io/data/dreps.json) on demand for the directory, search, DRep records and CIP-1694 inspections. Vote tuples reference the action index and contain a stance, Unix time and optional rationale URL. A Yes vote indicates authorization, without assigning responsibility for delivery.
+
+The read-only `GET /api/account?address=<address>` endpoint accepts public mainnet `stake1…` and `addr1…` addresses. The form sends the address to the endpoint for a Koios lookup without a wallet connection or local persistence. A missing delegation may reflect an unassigned key or a retired DRep.
 
 ## Annual reports
 

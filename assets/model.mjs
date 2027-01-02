@@ -31,7 +31,7 @@ export async function loadChangelog(request = fetch) {
 
 export const railNames = {cip1694: 'CIP-1694', intersect: 'Intersect Contracts', catalyst: 'Catalyst'}
 export const searchGroups = {
-  entity: 'Entities', person: 'People', cip1694: 'CIP-1694 Actions',
+  entity: 'Entities', person: 'People', drep: 'DReps', cip1694: 'CIP-1694 Actions',
   intersect: 'Intersect Contracts', catalyst: 'Catalyst Proposals', cdh: 'CDH / Intersect Archive'
 }
 
@@ -110,10 +110,41 @@ export function buildLedger(treasury, directory) {
   return {treasury, directory, entity, person, proposal, cdh, contracts, actions, recipients, index, pending, expired, funds}
 }
 
+export const shortDrep = id => id.slice(0, 10) + '…' + id.slice(-6)
+export const drepName = row => row.name || shortDrep(row.id)
+
+// Keep votes separate from funded records, even when they reference the same action.
+export function indexDreps(model, data) {
+  const drep = byId(data.dreps)
+  const voteActions = byId(data.actions)
+  const hits = data.dreps.map(row => {
+    const key = recordKey('drep', row)
+    const title = drepName(row)
+    return [key, {key, row, title, group: 'drep', text: normalize(title + ' ' + row.id),
+      titleKey: normalize(title), idKey: normalize(row.id)}]
+  })
+  for (const [key, hit] of hits) model.index.set(key, hit)
+  Object.assign(model, {drepData: data, drep, voteActions})
+}
+
+export function drepLoader(model, read) {
+  let loading
+  return () => {
+    if (!loading) {
+      model.drepError = false
+      loading = read('dreps').then(data => indexDreps(model, data)).catch(() => {
+        model.drepError = true
+        loading = null
+      })
+    }
+    return loading
+  }
+}
+
 // Public lookup links use the view to identify the record type. Drawer permalinks include it in the key.
 export function inspectionKey(index, view, id) {
-  if (!id || index.has(id)) return id
-  const type = {entities: 'entity', people: 'person', proposals: 'proposal'}[view]
+  if (!id || index.has(id) || id.startsWith('drep:')) return id
+  const type = {entities: 'entity', people: 'person', proposals: 'proposal', dreps: 'drep'}[view]
   return type ? type + ':' + id : id
 }
 

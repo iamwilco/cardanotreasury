@@ -94,7 +94,7 @@ function governance(g) {
   const epoch = t('site.epochLabel', {epoch: g.epoch})
   const stat = (key, n, suffix = '') => row(t(key), metric(t(key) + ' · ' + epoch, n, v => fmt(v, 1) + suffix))
   return `<div>
-    <h3>${t('health.governance')}</h3>
+    <div class="toolbar"><h3>${t('health.governance')}</h3><a class="more" href="#dreps">${t('nav.dreps')} ${icon('arrow')}</a></div>
     <p>${t('health.ranked')}</p>
     ${stat('health.registered', g.registeredDreps)}
     ${stat('health.active', g.activeDrepsWithStake)}

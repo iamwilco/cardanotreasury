@@ -9,6 +9,8 @@
 ## Machine-Readable Datasets
 
 - Macro Treasury, CIP-1694 Actions, NCL Headroom, Intersect Contracts, Catalyst Fund Summary & Archived Intersect/CDH Off-Chain Grants: https://treasury.cardanodefi.io/data/treasury.json
+- [DRep ledger](https://treasury.cardanodefi.io/#dreps) and [data/dreps.json](https://treasury.cardanodefi.io/data/dreps.json) cover voting power, registration-window participation, CIP-100 metadata links, CIP-119 profiles and votes by action. Use the snapshot’s own generatedAt. Retired stake can be unavailable.
+- GET /api/account?address=<stake1… or addr1…> checks public mainnet delegation and reward withdrawal status via Koios without a wallet connection. A missing delegation can also follow a DRep’s retirement.
 - Searchable People, Entities & Itemized Proposal Directory: https://treasury.cardanodefi.io/data/directory.json
 - Archived Intersect / CDH 2024–2025 Off-Chain Grants & Sub-Contracts (kept strictly separate from on-chain Treasury totals): https://treasury.cardanodefi.io/data/cdh-archive.json
 - Lightweight Public Embed & Lookup Index (keyed by gov_action1..., stake1..., DRepTalk proposer slugs & author names): https://treasury.cardanodefi.io/data/lookup.json

@@ -36,6 +36,7 @@ const paths = {
   copy:'M9 9h12v12H9zM15 6V3H3v12h3',
   arrow:'M3 12h17l-6-6m6 6-6 6', next:'m9 6 6 6-6 6', close:'M5 5l14 14M19 5 5 19',
   search:'M10 3a7 7 0 1 0 .01 0M15 15l6 6',
+  dreps:'M4 13h3l2 3h6l2-3h3l2 8H2z M7 11V3h10v8M10 7l1.5 1.5L14 6',
   people:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a3.5 3.5 0 1 0-7 0 3.5 3.5 0 1 0 7 0M16 4a3.5 3.5 0 0 1 0 6.5M18 14q4 1 4 6',
   catalyst:'M12 2a10 10 0 1 0 .01 0M12 6a6 6 0 1 0 .01 0M12 10a2 2 0 1 0 .01 0',
   directory:'M3 5h18v16H3zM7 3v4m10-4v4M7 12h10M7 16h6',
@@ -51,6 +52,8 @@ const catalyst = 'https://projectcatalyst.io/'
 const directory = site + '/data/directory.json'
 const price = 'https://coins.llama.fi/prices/current/coingecko:cardano'
 export const sources = {
+  dreps: [site + '/data/dreps.json', ...['drep_list', 'drep_info', 'drep_metadata', 'drep_updates', 'proposal_list', 'vote_list'].map(path => koios + path),
+    'https://cips.cardano.org/cip/CIP-0100', 'https://cips.cardano.org/cip/CIP-0119', 'https://cips.cardano.org/cip/CIP-1694'],
   cdh: [site + '/data/cdh-archive.json'],
   snapshot: [koios + 'tip', withdrawals, sundae, milestones, catalyst, github + '/blob/main/scripts/build-data.mjs'],
   ncl: [site + '/data/treasury.json', site + '/config/governance-context.json', withdrawals],
@@ -146,17 +149,19 @@ export const stageLabel = rail => t('drawer.' + ({cip1694: 'authorized', interse
 export const paidLabel = rail => rail === 'cip1694' ? null : t(rail === 'intersect' ? 'drawer.disbursed' : 'drawer.distributed')
 export const nclTitle = period => t('overview.nclTitle', {years: period.label.split(' ')[0]})
 
-export function status({status: word, stalledMonths, stalledTier, idleDays}) {
+export const drepStatusLabel = word => word === 'Active' ? t('dr.active') : statusLabel(word)
+
+export function status({status: word, stalledMonths, stalledTier, idleDays}, label = statusLabel(word)) {
   const [tone, symbol] = ({
     Completed: ['up', '✓'], Cancelled: ['down', '×'], 'Closed (partial/cancelled)': ['warning', '◩'],
     Enacted: ['blue', '✓'], 'In progress': ['blue', '◐'], Active: ['blue', '●'],
     'Declined payment': ['warning', '×'], Closed: ['muted', '◼'], Published: ['muted', '◇'],
-    Expired: ['muted', '○'], Dropped: ['muted', '×']
+    Inactive: ['warning', '◐'], Retired: ['muted', '○'], Expired: ['muted', '○'], Dropped: ['muted', '×']
   })[word] || ['muted', '○']
   const stalled = stalledMonths >= 6 ? `<small class="warning">△ ${t('status.stalledBadge', {months: stalledMonths})}</small>` : ''
   const idle = ['idle90', 'idle180'].includes(stalledTier) && idleDays != null ?
     ' · ' + t('status.idle', {days: fmt(idleDays)}) : ''
-  return `<span class="status ${tone}">${symbol} ${esc(statusLabel(word))}</span>${stalled}${idle}`
+  return `<span class="status ${tone}">${symbol} ${esc(label)}</span>${stalled}${idle}`
 }
 
 export function delivery(profile, short = false) {
@@ -174,7 +179,7 @@ export const drepVote = p => p.votes?.drepYesPct == null ? '—' : fmt(p.votes.d
 export const ccVotes = p => (p.votes?.ccYesCast ?? '—') + ' / ' + (p.votes?.ccNoCast ?? '—')
 export const voteNote = p => p.drepPassedThreshold && p.ccRejected ? '<small>' + t('vote.drepThresholdCcNo') + '</small>' : ''
 
-export const pngButton = () => `<button class="png" data-png title="${t('action.downloadPng')}" aria-label="${t('action.downloadPngAria')}">${icon('download')} PNG</button>`
+export const pngButton = (kind = '') => `<button class="png" data-png${kind ? ` data-drep-chart="${esc(kind)}"` : ''} title="${t('action.downloadPng')}" aria-label="${t('action.downloadPngAria')}">${icon('download')} PNG</button>`
 
 export function progress(total, paid, cancelled = 0) {
   const scaled = n => total ? Math.min(100, Math.max(0, 100 * n / total)) : 0

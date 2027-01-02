@@ -6,7 +6,9 @@ import {drawer} from '../assets/inspect.js'
 import {localizeArchiveSearch} from '../assets/cdh.js'
 import {geometry, series} from '../assets/charts.js'
 import {hedgeImpact, treasuryHealth} from '../assets/health.js'
-import {buildLedger, catalystMatches, contractMatches, inspectionKey, itemize, loadChangelog, quarter, roleFor, search} from '../assets/model.mjs'
+import {accountResult, bindAccount} from '../assets/account.js'
+import {drepChart, drepMatches, drepParams, voteRows} from '../assets/dreps.js'
+import {buildLedger, drepLoader, indexDreps, catalystMatches, contractMatches, inspectionKey, itemize, loadChangelog, quarter, roleFor, search} from '../assets/model.mjs'
 import {detectLang, getLang, loadLanguage, setMessages, sourceText, SUPPORTED_LANGS, t} from '../assets/i18n.mjs'
 import {pageCard, recordCard} from '../assets/share.js'
 import {initialFilters, pages, renderView, results} from '../assets/views.js'
@@ -15,6 +17,13 @@ import {esc, fmt, languageSelect, money, statusLabel} from '../assets/ui.js'
 const read = async file => JSON.parse(await readFile(new URL('../data/' + file + '.json', import.meta.url)))
 const treasury = await read('treasury')
 const directory = await read('directory')
+const dreps = await read('dreps')
+const withVotes = buildLedger(treasury, directory)
+indexDreps(withVotes, dreps)
+const leader = dreps.dreps.find(r => r.name && r.profile && r.treasury.entityIds.length)
+const drepKey = 'drep:' + leader.id
+const rewardStates = ['active_drep', 'inactive_drep', 'retired_drep', 'always_abstain', 'always_no_confidence',
+  'no_drep_delegated', 'stake_unregistered', 'enterprise_address']
 const model = buildLedger(treasury, directory)
 const localFile = async url => new Response(await readFile(url))
 await loadLanguage('en', localFile)
@@ -44,7 +53,7 @@ test('every language renders views, raw status filters, records and share cards 
   assert.deepEqual(SUPPORTED_LANGS, ['en', 'ja', 'es', 'fr', 'de', 'pt', 'zh', 'vi', 'sw'])
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8')
   const changelog = await loadChangelog(path => localFile(new URL('../' + path, import.meta.url)))
-  const snapshot = {...model, changelog}
+  const snapshot = {...withVotes, changelog}
   const view = (name, query = '') => renderView(snapshot, name, initialFilters(name, new URLSearchParams(query)))
   const records = [directory.entities[0], directory.people[0], model.expired[0], model.pending[0],
     ...['cip1694', 'intersect', 'catalyst'].map(rail => directory.proposals.find(p => p.rail === rail))]
@@ -104,8 +113,11 @@ test('every language renders views, raw status filters, records and share cards 
           }
         }
         output.push(content)
-        if (name !== 'changelog') output.push(pageCard(model, name))
+        if (name !== 'changelog') output.push(pageCard(snapshot, name))
       }
+      output.push(drawer(snapshot, drepKey, 1), recordCard(snapshot, snapshot.index.get(drepKey)),
+        drepChart(dreps, 'withdrawalAdjusted', 'power'), drepChart(dreps, 'named', 'coverage'),
+        view('dreps', 'status=Retired'), ...rewardStates.map(rewardStatus => accountResult(snapshot, {rewardStatus})))
       for (const stage of ['enacted', 'active', 'expired']) output.push(view('proposals', 'rail=cip1694&stage=' + stage))
       for (const group of ['all', 'stalled', 'active', 'completed', 'cancelled']) output.push(view('catalyst', 'group=' + group))
       const completed = view('proposals', 'rail=catalyst&completed=1')
@@ -735,4 +747,165 @@ test('the revised annual report keeps its own calendar boundaries, downloads and
     assert(html.includes('href="' + row.source + '"'), row.id)
     assert(html.includes('href="' + (row.record || row.voteRecord) + '"'), row.id)
   }
+})
+
+test('DRep loading is deferred, coalesced and retryable, and search accepts names and IDs', async () => {
+  const m = buildLedger(treasury, directory)
+  let requests = 0
+  const load = drepLoader(m, async file => {
+    assert.equal(file, 'dreps')
+    if (++requests === 1) throw Error('offline')
+    return dreps
+  })
+  renderView(m, 'overview', initialFilters('overview'))
+  assert.equal(requests, 0)
+  assert.equal(inspectionKey(m.index, 'dreps', drepKey), drepKey)
+  assert.equal(inspectionKey(m.index, 'dreps', leader.id), drepKey)
+  assert.equal(search(m.index, leader.id).drep.length, 0)
+  await Promise.all([load(), load()])
+  assert(m.drepError)
+  assert.match(drawer(m, drepKey, 1), /data-dr-retry/)
+  await Promise.all([load(), load()])
+  await load()
+  assert.equal(requests, 2)
+  assert.equal(m.drep.size, dreps.dreps.length)
+  assert.equal(search(m.index, leader.id).drep[0].key, drepKey)
+  assert(search(m.index, leader.name).drep.some(h => h.key === drepKey))
+  assert.equal(m.proposal.size, model.proposal.size)
+})
+
+test('DRep directory round-trips query, pagination, filters and fair participation', () => {
+  const query = 'basis=withdrawalAdjusted&status=all&rationale=high75Plus&voters=1&q=abc&sort=participation&order=asc&page=2'
+  const f = initialFilters('dreps', new URLSearchParams(query))
+  const url = new URLSearchParams()
+  drepParams(f, url)
+  assert.equal(url.toString(), query)
+  const active = initialFilters('dreps')
+  const count = options => dreps.dreps.filter(r => drepMatches(r, {...active, ...options})).length
+  assert.equal(count({}), dreps.summary.activeCount)
+  assert.equal(count({status:'expiring'}), dreps.summary.expiringSoonCount)
+  assert.equal(count({status:'all', voters:true}), dreps.dreps.filter(r => r.treasury.votesCast > 0).length)
+  assert.equal(count({rationale:'zero'}), dreps.dreps.filter(r => r.active && r.rationalePct === 0).length)
+  assert.equal(count({rationale:'noVotes'}), dreps.dreps.filter(r => r.active && !r.votesCast).length)
+  assert.equal(results(withVotes, 'dreps', active).match(/data-inspect="drep:/g).length, 50)
+  const newer = dreps.dreps.find(r => r.active && r.votesCast && r.eligibleActions < dreps.actions.length)
+  const eligible = dreps.actions.filter(a => a.windowEndEpoch >= newer.firstRegisteredEpoch &&
+    a.proposedEpoch <= dreps.epoch).length
+  const html = results(withVotes, 'dreps', {...active, query:newer.id})
+  assert(html.includes(newer.votesCast + ' / ' + eligible))
+  assert(html.includes(fmt(newer.votesCast / eligible * 100, 1) + '%'))
+  const retired = dreps.dreps.find(r => r.votingPowerAda === null)
+  const retiredKey = 'drep:' + retired.id
+  const list = results(withVotes, 'dreps', {...active, status:'Retired', query:retired.id})
+  const power = list.split('class="col-power">')[1].split('</td>')[0]
+  assert(power.includes(t('dr.na')) && !power.includes('₳0'))
+  assert(drawer(withVotes, retiredKey, 1).includes(t('dr.retiredNote')))
+  assert.equal(recordCard(withVotes, withVotes.index.get(retiredKey)).rows[0][1], t('dr.na'))
+})
+
+test('DRep PNG data reconciles both stake denominators and all four coverage bands', () => {
+  const s = dreps.summary
+  for (const [basis, total] of [['named',s.activeNamedStakeAda], ['withdrawalAdjusted',s.withdrawalDenominatorAda]]) {
+    const chart = drepChart(dreps, basis, 'power')
+    assert.equal(chart.total, total)
+    assert.equal(chart.segments.length, 10)
+    assert.equal(chart.segments.reduce((sum, v) => sum + v.value, 0), s[basis].top10Ada)
+    assert.deepEqual(chart.markers, [50, 67])
+    const page = pageCard(withVotes, 'dreps', basis)
+    assert.equal(page.value, money(total))
+    assert(page.rows.some(([,v]) => v === s[basis].nakamoto50Count + ' / ' + s[basis].supermajority67Count))
+  }
+  const coverage = drepChart(dreps, 'named', 'coverage')
+  assert.equal(coverage.segments.length, 4)
+  assert.equal(coverage.segments.reduce((sum, v) => sum + v.value, 0), s.activeNamedStakeAda)
+  const card = recordCard(withVotes, withVotes.index.get(drepKey))
+  assert.equal(card.value, leader.name)
+  assert.equal(card.generatedAt, dreps.generatedAt)
+  assert(card.source.includes('data/dreps.json'))
+  assert(card.title.includes(statusLabel(leader.status)))
+  assert(card.rows[0][1].includes(money(leader.votingPowerAda)))
+  assert(card.rows[2][1].includes(leader.votesCast + ' / ' + leader.eligibleActions))
+  assert.equal(card.rows[3][1], [leader.yesCount, leader.noCount, leader.abstainCount].join(' / '))
+  assert.equal(card.rows[5][1], money(leader.treasury.enactedYesAda))
+})
+
+test('DRep profiles link entities, retain verbatim text safely and filter both vote tuple shapes', () => {
+  const html = drawer(withVotes, drepKey, 1)
+  assert(html.includes('data-png') && html.includes('data-back') && html.includes('data-permalink'))
+  for (const id of leader.treasury.entityIds) assert(html.includes('data-inspect="entity:' + id + '"'))
+  const profile = {objectives:'<a onclick="bad()">原文', references:[
+    {uri:'javascript:alert(1)', label:'unsafe-link'}, {uri:'ipfs://safe', label:'safe-link'}]}
+  const index = new Map([[drepKey, {group:'drep', row:{...leader, profile}}]])
+  const safe = drawer({...withVotes, index}, drepKey, 1)
+  assert(safe.includes(esc(profile.objectives)) && !safe.includes('unsafe-link'))
+  assert(safe.includes('https://ipfs.io/ipfs/safe'))
+  const r = dreps.dreps.find(r => r.votesWithRationale && r.votesWithRationale < r.votesCast)
+  const count = options => (voteRows(withVotes, r, options).match(/class="dr-vote"/g) || []).length
+  assert.equal(count({}), r.votes.length)
+  assert.equal(count({anchor:'with'}), r.votesWithRationale)
+  assert.equal(count({anchor:'without'}), r.votesCast - r.votesWithRationale)
+  assert.equal(count({type:'treasury', stance:'Y'}), r.treasury.yesCount)
+  assert.equal(count({type:'governance'}), r.votesCast - r.treasury.votesCast)
+  const ledger = voteRows(withVotes, leader)
+  for (const [idx,,time, url] of leader.votes) {
+    const a = dreps.actions[idx]
+    assert(ledger.includes(new Date(time * 1000).toISOString().slice(0,10)))
+    if (url) assert(ledger.includes(esc(new URL(url.replace('ipfs://','https://ipfs.io/ipfs/')).href)))
+    assert(ledger.includes(withVotes.index.has('proposal:' + a.id) ? 'data-inspect="proposal:' + a.id : esc(a.cardanoscanUrl)))
+  }
+})
+
+test('Treasury proposal drawers link back to the largest DRep voters for every available stage', () => {
+  for (const a of dreps.actions.filter(a => a.type === 'TreasuryWithdrawals')) {
+    if (!withVotes.index.has('proposal:' + a.id)) continue
+    const html = drawer(withVotes, 'proposal:' + a.id, 2)
+    assert.equal((html.match(/data-inspect="drep:/g) || []).length, Math.min(12, a.topVotes.length))
+    for (const vote of a.topVotes.slice(0,12)) {
+      assert(html.includes('data-inspect="drep:' + vote.drepId))
+      assert(html.includes(t('dr.' + vote.vote)))
+    }
+  }
+})
+
+test('stake checker handles all Conway states, validation, upstream errors and reset during a lookup', async context => {
+  const input = {value:'bad', setAttribute(){}, removeAttribute(){}, focus(){}}
+  const output = {textContent:'', innerHTML:''}
+  const form = {querySelector: selector => selector === 'input' ? input : output}
+  bindAccount({querySelector: () => form}, withVotes)
+  const submit = () => form.onsubmit({preventDefault(){}})
+  const address = 'stake1' + 'a'.repeat(53)
+  let response
+  const fetch = context.mock.method(globalThis, 'fetch', async () => response)
+  await submit()
+  assert.equal(fetch.mock.callCount(), 0)
+  assert.equal(output.textContent, t('dr.invalid'))
+  input.value = address
+  for (const rewardStatus of rewardStates) {
+    const active = rewardStatus === 'active_drep'
+    const rewardsBlocked = ['retired_drep', 'no_drep_delegated'].includes(rewardStatus)
+    response = Response.json({ok:true, rewardStatus, rewardsBlocked, rewardsAvailableAda:1.125, delegatedDrep:active ? leader.id : null})
+    await submit()
+    assert(output.innerHTML.includes(t('dr.' + rewardStatus)))
+    assert(output.innerHTML.includes('₳1.125') && !output.innerHTML.includes(address))
+    if (active) assert(output.innerHTML.includes('?inspect=' + drepKey + '#dreps'))
+    if (rewardsBlocked) assert(output.innerHTML.includes('class="down"'))
+  }
+  assert.match(t('dr.no_drep_delegated'), /unassigned or the previous DRep retired.*active DRep, Always Abstain or Always No Confidence/)
+  const [url, options] = fetch.mock.calls[0].arguments
+  assert.equal(url, '/api/account?address=' + address)
+  assert.equal(options.cache, 'no-store')
+  assert.equal(options.credentials, 'omit')
+  input.value = 'addr1' + 'a'.repeat(80)
+  for (const status of [400,502]) {
+    response = Response.json({ok:false, error:'upstream'}, {status})
+    await submit()
+    assert.equal(output.textContent,t('dr.error'))
+  }
+  output.innerHTML = ''
+  response = Response.json({ok:true, rewardStatus:'always_abstain'})
+  const pending = submit()
+  form.onreset()
+  await pending
+  assert.equal(output.innerHTML, '')
+  assert(fetch.mock.calls.at(-1).arguments[1].signal.aborted)
 })

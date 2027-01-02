@@ -2,6 +2,7 @@ import {getLang, t} from './i18n.mjs'
 import {archiveCurrencies, itemize} from './model.mjs'
 import {originLabel, programLabel} from './cdh.js'
 import {ccVotes, sources, paidLabel, periodLabel, proposalCount, stageLabel, statusLabel, drepVote, fmt, money, poa, site, stamp} from './ui.js'
+import {drepCard, drepChart} from './dreps.js'
 import {geometry, series} from './charts.js'
 
 export function citation(data, date, path) {
@@ -11,6 +12,7 @@ export function citation(data, date, path) {
 
 export function recordCard(model, hit) {
   const {row: r, title, group} = hit
+  if (group === 'drep') return drepCard(model.drepData, 'named', r)
   if (group === 'cdh') {
     const value = r.amount == null ? t('cdh.amountUnknown') : money(r.amount, r.currency) + ' ' + r.currency
     const rows = [[t('cdh.grantee'), r.grantee], [t('cdh.amount'), value], [t('col.status'), statusLabel(r.status)],
@@ -46,7 +48,8 @@ export function recordCard(model, hit) {
     note: t(person ? 'card.noteProfilePerson' : 'card.noteProfileEntity')}
 }
 
-export function pageCard(model, view) {
+export function pageCard(model, view, basis) {
+  if (view === 'dreps') return drepCard(model.drepData, basis)
   if (view === 'cdh') {
     const {totalRecords, unpricedCount, totalsByCurrency} = model.treasury.cdh.summary
     return {title: t('cdh.section'), value: t('filter.recordMany', {count: fmt(totalRecords)}),
@@ -116,9 +119,28 @@ function drawSeries(ctx, card, text, color) {
   ctx.restore()
 }
 
-export async function exportCard(model, view, key, chart) {
+function drawDrepBar(ctx, card, text, color) {
+  ctx.fillStyle = color('grid')
+  ctx.fillRect(54, 267, 1092, 32)
+  let start = 54
+  for (const segment of card.segments) {
+    const width = segment.value / card.total * 1092
+    ctx.fillStyle = color(segment.color)
+    ctx.fillRect(start, 267, Math.max(0, width - (segment.name ? 1 : 0)), 32)
+    start += width
+  }
+  for (const n of card.markers) {
+    const x = 54 + n / 100 * 1092
+    ctx.fillStyle = color('ink')
+    ctx.fillRect(x, 260, 2, 45)
+    text(n + '%', 254, 17, {mono: true, x: x - 14})
+  }
+}
+
+export async function exportCard(model, view, key, chart, basis, drChart) {
   const hit = model.index.get(key)
-  const card = chart ? series(model.treasury, chart.chart, chart) : hit ? recordCard(model, hit) : pageCard(model, view)
+  const card = drChart ? drepChart(model.drepData, basis, drChart) : chart ? series(model.treasury, chart.chart, chart) :
+    hit ? recordCard(model, hit) : pageCard(model, view, basis)
   if (chart) {
     card.selected = Number(chart.selected)
     const {value} = card.points[card.selected]
@@ -177,15 +199,17 @@ export async function exportCard(model, view, key, chart) {
   }
   ctx.drawImage(logo, 54, 21, 49, 45)
   text(brand, 53, 28, {x: 119, max: 682})
-  text(stamp(model.treasury.generatedAt), 51, 20, {right: true, mono: true, ink: 'muted'})
+  text(stamp(card.generatedAt || model.treasury.generatedAt), 51, 20, {right: true, mono: true, ink: 'muted'})
   rule(88)
   text(card.title, 144, 29)
   if (hit) recordTitle(card.value)
   else text(card.value, 221, 60, {mono: true, ink: 'blue', max: chart ? 530 : 1092})
   if (chart) drawSeries(ctx, card, text, color)
+  if (card.segments) drawDrepBar(ctx, card, text, color)
   card.rows?.forEach(([label, value], i) => {
-    const step = 272 / card.rows.length
-    const y = 265 + i * step
+    const start = card.segments ? 325 : 265
+    const step = (537 - start) / card.rows.length
+    const y = start + i * step
     rule(y)
     text(label, y + step / 2 + 9, 25, {max: 585})
     text(value, y + step / 2 + 9, 26, {mono: true, right: true, max: 490})
@@ -198,7 +222,7 @@ export async function exportCard(model, view, key, chart) {
   const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
-  anchor.download = 'cardano-treasury-' + (chart?.chart || (hit ? hit.group : view)) + '.png'
+  anchor.download = 'cardano-treasury-' + (drChart || chart?.chart || (hit ? hit.group : view)) + '.png'
   anchor.href = url
   anchor.click()
   setTimeout(() => URL.revokeObjectURL(url), 30000)

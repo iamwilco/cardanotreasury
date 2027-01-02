@@ -4,8 +4,9 @@ import {archiveCurrencies, catalystFilters, catalystMatches, contractFilters, co
 import {amount, ccVotes, compact, delivery, drepVote, esc, figure, fmt, github, icon, info, inspect, kindLabel, link, money, nclTitle, periodLabel, statusLabel, pct, pngButton, poa, progress, proofLinks, status, voteNote} from './ui.js'
 import {treasuryHealth} from './health.js'
 import {chart, change} from './charts.js'
+import {drepColumns, drepFilters, drepMatches, drepPageSize, drepView} from './dreps.js'
 
-export const pages = ['overview', 'entities', 'people', 'proposals', 'contracts', 'catalyst', 'cdh', 'changelog']
+export const pages = ['overview', 'entities', 'people', 'proposals', 'dreps', 'contracts', 'catalyst', 'cdh', 'changelog']
 const takeaway = text => `<p class="takeaway">${text}</p>`
 const toolbar = (title, controls = '') => `<div class="toolbar">${title}${controls}</div>`
 const row = (name, value) => `<div class="row"><span>${name}</span><div>${value}</div></div>`
@@ -183,6 +184,7 @@ function catalystSummary(c) {
 export function initialFilters(view, params = new URLSearchParams()) {
   const sort = {entities: 'direct', people: 'count', proposals: 'date', contracts: 'contracted', catalyst: 'id', cdh: 'grantee'}[view]
   const filters = {sort, desc: view !== 'catalyst', page: 0, query: '', group: 'all', fund: '', status: '', quarter: '', stage: 'enacted'}
+  if (view === 'dreps') Object.assign(filters, drepFilters(params))
   if (view === 'overview') Object.assign(filters, {range: '1y', unit: 'ADA', hedge: 50})
   if (view === 'contracts' && Object.hasOwn(contractFilters, params.get('group'))) filters.group = params.get('group')
   if (view === 'cdh') {
@@ -387,7 +389,7 @@ const archiveColumns = [
   col('status', 'col.status', r => r.status, archiveStatus),
   col('proof', 'col.verify', null, archiveProof)
 ]
-const columns = {entities: entityColumns, people: peopleColumns, proposals: proposalColumns,
+const columns = {dreps: drepColumns, entities: entityColumns, people: peopleColumns, proposals: proposalColumns,
   contracts: contractColumns, catalyst: fundColumns, cdh: archiveColumns}
 
 function table(view, cols, rows, f) {
@@ -397,16 +399,17 @@ function table(view, cols, rows, f) {
     const text = f && c.get ? `<button data-sort="${c.key}">${c.name}<span aria-hidden="true">${current ? f.desc ? '↓' : '↑' : '↕'}</span></button>` : c.name
     return `<th scope="col" ${sort} ${c.width ? `style="width:${c.width}"` : ''}>${text}</th>`
   }).join('')
-  const body = rows.map(r => `<tr>${cols.map(c =>
-    `<td data-label="${c.name}" class="col-${c.key}">${c.show(r)}</td>`).join('')}</tr>`).join('')
+  const body = rows.map((r, i) => `<tr>${cols.map(c =>
+    `<td data-label="${c.name}" class="col-${c.key}">${view === 'dreps' ? c.show(r, f.page * drepPageSize + i + 1) : c.show(r)}</td>`).join('')}</tr>`).join('')
   return `<table class="${view}" aria-label="${t('nav.' + view)}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`
 }
 
 const collator = new Intl.Collator('en', {numeric: true, sensitivity: 'base'})
-const pageSize = 30
 export function results(model, view, f) {
+  const pageSize = view === 'dreps' ? drepPageSize : 30
   const {treasury, directory, index} = model
   let source = directory[view], cols = columns[view]
+  if (view === 'dreps') source = model.drepData.dreps
   if (view === 'cdh') source = treasury.cdh.records
   if (view === 'contracts') source = treasury.intersect.contracts.filter(c => contractMatches(c, f.group))
   if (view === 'catalyst') {
@@ -423,6 +426,7 @@ export function results(model, view, f) {
   const type = {entities: 'entity', people: 'person', cdh: 'cdh'}[view] || 'proposal'
   const words = normalize(f.query).split(/\s+/)
   const rows = source.filter(item => {
+    if (view === 'dreps') return drepMatches(item, f) && (!f.query || matches(index.get('drep:' + item.id).text, words))
     if (view === 'cdh') {
       if (f.group !== 'all' && item.program !== f.group) return false
       if (f.hideOperational && (item.operational || item.internalTransfer)) return false
@@ -451,6 +455,7 @@ export function results(model, view, f) {
     return (f.desc ? -1 : 1) * (typeof x === 'number' ? x - y : collator.compare(x, y))
   })
   const pages = Math.ceil(rows.length / pageSize)
+  if (view === 'dreps') f.page = Math.max(0, Math.min(f.page, pages - 1))
   const start = f.page * pageSize
   const end = Math.min(start + pageSize, rows.length)
   const count = pages > 1 ? t('filter.rangeCount', {start: fmt(start + 1), end: fmt(end), total: fmt(rows.length)}) :
@@ -467,6 +472,7 @@ export function results(model, view, f) {
 }
 
 export function renderView(model, view, f) {
+  if (view === 'dreps') return drepView(model, f, model.drepData && results(model, view, f))
   if (view === 'overview') return overview(model, f)
   if (view === 'changelog') return changelog(model.changelog)
   if (view === 'cdh') {

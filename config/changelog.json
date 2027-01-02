@@ -2,6 +2,47 @@
   "_note": "Public release and methodology changelog for treasury.cardanodefi.io. Every change to data pipelines, entity mappings, or views is logged here.",
   "entries": [
     {
+      "date": "2027-01-02",
+      "version": "1.8",
+      "category": "UI",
+      "title": "DRep ledger",
+      "details": "Explore voting power, participation and CIP-100 links. Follow votes to Treasury actions and check reward withdrawal eligibility with a public address.",
+      "translations": {
+        "ja": {
+          "title": "DRep台帳",
+          "details": "投票力、参加率、CIP-100リンクを確認できます。投票から財務案件をたどり、公開アドレスで報酬の引き出し可否を確認できます。"
+        },
+        "es": {
+          "title": "Registro de DRep",
+          "details": "Consulta el poder de voto, la participación y los enlaces CIP-100. Sigue los votos hasta las acciones del tesoro y comprueba con una dirección pública si puedes retirar recompensas."
+        },
+        "fr": {
+          "title": "Registre des DReps",
+          "details": "Consultez le pouvoir de vote, la participation et les liens CIP-100. Suivez les votes jusqu’aux actions du Trésor et vérifiez le retrait des récompenses avec une adresse publique."
+        },
+        "de": {
+          "title": "DRep-Verzeichnis",
+          "details": "Stimmgewicht, Beteiligung und CIP-100-Links einsehen. Stimmen zu Auszahlungen verfolgen und mit einer öffentlichen Adresse prüfen, ob Belohnungen abhebbar sind."
+        },
+        "pt": {
+          "title": "Registo de DReps",
+          "details": "Consulte o poder de voto, a participação e os links CIP-100. Siga os votos até às ações do tesouro e verifique com um endereço público se pode levantar recompensas."
+        },
+        "zh": {
+          "title": "DRep 台账",
+          "details": "查看投票权、参与率和 CIP-100 链接。追踪投票至国库行动，并用公开地址查询奖励提取资格。"
+        },
+        "vi": {
+          "title": "Sổ DRep",
+          "details": "Xem quyền biểu quyết, tỷ lệ tham gia và liên kết CIP-100. Theo dõi phiếu đến đề xuất ngân khố và kiểm tra quyền rút thưởng bằng địa chỉ công khai."
+        },
+        "sw": {
+          "title": "Daftari la DRep",
+          "details": "Angalia nguvu ya kura, ushiriki na viungo vya CIP-100. Fuatilia kura hadi hoja za hazina na ukague ruhusa ya kutoa zawadi kwa anwani ya umma."
+        }
+      }
+    },
+    {
       "date": "2027-01-01",
       "version": "1.7",
       "category": "UI",

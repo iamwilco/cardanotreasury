@@ -1,5 +1,7 @@
 import {detectLang, getLang, loadLanguage, t} from './i18n.mjs'
-import {buildLedger, inspectionKey, loadChangelog, railNames} from './model.mjs'
+import {bindAccount} from './account.js'
+import {drepParams, switchBasis, voteRows} from './dreps.js'
+import {buildLedger, drepLoader, inspectionKey, loadChangelog, railNames} from './model.mjs'
 import {updateHedge} from './health.js'
 import {bindCharts} from './charts.js'
 import {localizeArchiveSearch} from './cdh.js'
@@ -11,10 +13,10 @@ import {citation, exportCard} from './share.js'
 
 const main = $('main'), panel = $('#entity'), sheet = $('#sheet'), palette = $('#palette')
 const root = document.documentElement
-const directory = ['entities', 'people', 'proposals']
+const directory = ['entities', 'people', 'proposals', 'dreps']
 const rails = ['cip1694', 'contracts', 'catalyst', 'cdh']
 const resources = ['reports', 'sources', 'changelog', 'defi']
-let model, state, search, timer
+let model, state, search, timer, loadDreps, pendingDreps
 const narrow = matchMedia('(max-width: 540px)')
 
 function searchPrompt() {
@@ -125,10 +127,9 @@ function header() {
   $('#views').innerHTML = navigation(['overview', 'search']) + navigation(directory, t('nav.directory')) +
     navigation(rails, t('nav.fundingRails')) + navigation(resources)
   $('#dock').innerHTML = ['overview', 'search', 'directory', 'rails', 'menu'].map(navItem).join('')
-  const {macro, generatedAt} = model.treasury
+  const {macro} = model.treasury
   const price = macro.adaPriceUsd ? 'ADA ' + figure(t('def.price.title'), '$' + macro.adaPriceUsd, 'price', '$' + fmt(macro.adaPriceUsd, 4)) : ''
   $('#ticker').innerHTML = `${price}<span>${t('site.epoch')} <b>${fmt(macro.epoch)}</b></span>`
-  $('#updated').innerHTML = `<span>${t('site.updated')}</span><time datetime="${esc(generatedAt)}">${stamp(generatedAt)}</time>`
   syncPreferences()
   localizeLinks($('#rail'))
   localizeLinks($('header'))
@@ -205,6 +206,7 @@ function path(s) {
   const query = new URLSearchParams()
   if (getLang() !== 'en') query.set('lang', getLang())
   const f = s.filters
+  if (s.view === 'dreps') drepParams(f, query)
   if (s.view === 'proposals') {
     if (model.recipients.has(f.query)) query.set('q', f.query)
     if (Object.hasOwn(railNames, f.group)) query.set('rail', f.group)
@@ -235,9 +237,36 @@ function save() {
 }
 
 function render(selection) {
+  const {generatedAt} = state.view === 'dreps' && model.drepData ? model.drepData : model.treasury
+  $('#updated').innerHTML = `<span>${t('site.updated')}</span><time datetime="${esc(generatedAt)}">${stamp(generatedAt)}</time>`
   main.innerHTML = renderView(model, state.view, state.filters)
+  if (state.view === 'dreps') bindAccount(main, model)
   bindCharts(main, model.treasury, selection)
   localizeLinks(main)
+}
+
+function needsVotes(key) {
+  return key.startsWith('drep:') || model.index.get(key)?.group === 'cip1694'
+}
+
+function ensureDreps() {
+  if (model.drepData || pendingDreps) return
+  pendingDreps = loadDreps().then(() => {
+    pendingDreps = null
+    if (state.view === 'dreps') {
+      render()
+      window.scrollTo(0, state.y)
+    }
+    if (needsVotes(state.key)) {
+      const top = panel.scrollTop || state.top
+      const focused = panel.contains(document.activeElement)
+      if (panel.contains($('#toast'))) document.body.append($('#toast'))
+      renderRecord()
+      if (focused) panel.querySelector('[data-dismiss]').focus({preventScroll:true})
+      panel.scrollTop = top
+    }
+    search.refresh()
+  })
 }
 
 function show(next, redraw = false) {
@@ -248,6 +277,7 @@ function show(next, redraw = false) {
   const previous = state
   state = next
   const {view, key, filters} = state
+  if (view === 'dreps' || needsVotes(key)) ensureDreps()
   if (!key) panel.close()
   if (redraw || previous?.view !== view || JSON.stringify(previous?.filters) !== JSON.stringify(filters)) {
     render()
@@ -270,7 +300,7 @@ function renderRecord() {
   const {key, view, depth} = state
   const title = model.index.get(key)?.title || t('nav.' + view)
   document.title = title + ' · ' + t('site.title')
-  if (key) panel.innerHTML = drawer(model, key, depth)
+  if (key) panel.innerHTML = drawer(model, key, depth, state.voteFilters)
 }
 
 function push(next) {
@@ -281,7 +311,7 @@ function push(next) {
 
 function inspect(key) {
   if (key === state.key) return
-  push({...state, y: window.scrollY, key, top: 0, depth: state.depth + 1})
+  push({...state, y: window.scrollY, key, voteFilters: {}, top: 0, depth: state.depth + 1})
 }
 
 function dismiss() {
@@ -340,6 +370,7 @@ function onClick(event) {
   if (a) {
     if (a.target || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
+    if (a.dataset.inspect) return inspect(a.dataset.inspect)
     if (a.classList.contains('skip')) return main.focus()
     return push(route(new URL(a.getAttribute('href'), location.origin)))
   }
@@ -357,6 +388,12 @@ function onClick(event) {
     return preference('theme', root.dataset.theme === 'dark' ? 'light' : 'dark')
   }
   if ('close' in d) return dialog.close()
+  if ('drRetry' in d) return ensureDreps()
+  if (d.basis) {
+    state.filters.basis = d.basis
+    switchBasis(model.drepData, d.basis)
+    return save()
+  }
   if ('dismiss' in d) return dismiss()
   if ('back' in d) return history.back()
   if (d.info) return showInfo(d.info)
@@ -372,10 +409,13 @@ function onClick(event) {
   if (d.jump) return panel.querySelector('[data-ledger="' + d.jump + '"]').scrollIntoView({block: 'start'})
   if ('copyBalance' in d) return $('.balance .primary .number').click()
   if ('permalink' in d) return copy(site + path(state), t('action.linkCopied'))
-  if (d.copy) return copy(citation(d, model.treasury.generatedAt, path(state)), t('action.copiedWithSource'))
+  if (d.copy) {
+    const source = d.source === 'dreps' ? model.drepData : model.treasury
+    return copy(citation(d, source.generatedAt, path(state)), t('action.copiedWithSource'))
+  }
   if ('png' in d) {
     const chart = button.closest('[data-chart]')?.dataset
-    exportCard(model, state.view, state.key, chart).catch(() => toast(t('action.pngError')))
+    exportCard(model, state.view, state.key, chart, state.filters.basis, d.drepChart).catch(() => toast(t('action.pngError')))
     return
   }
   const f = state.filters
@@ -409,7 +449,7 @@ function onClick(event) {
       state.filters.query = f.query
     }
     refresh(true)
-    const focus = d.stage ? '[data-stage="' + d.stage + '"]' : d.group ? '[data-group="' + d.group + '"]' : 'input'
+    const focus = d.stage ? '[data-stage="' + d.stage + '"]' : d.group ? '[data-group="' + d.group + '"]' : 'input[data-filter]'
     main.querySelector(focus)?.focus({preventScroll: true})
   } else if (d.sort) {
     const mobile = button.closest('.mobile-sort')
@@ -451,7 +491,8 @@ async function start() {
   }
   history.scrollRestoration = 'manual'
   header()
-  search = setupSearch(model, inspect)
+  loadDreps = drepLoader(model, read)
+  search = setupSearch(model, inspect, ensureDreps)
   narrow.addEventListener('change', searchPrompt)
   document.addEventListener('click', onClick)
   document.addEventListener('change', e => { if (e.target.matches('[data-language]')) switchLanguage(e.target) })
@@ -464,6 +505,12 @@ async function start() {
   })
   main.addEventListener('change', e => { if (e.target.id === 'hedge') save() })
   main.addEventListener('change', e => { if (e.target.matches('select[data-filter]')) filter(e.target) })
+  panel.addEventListener('change', ({target}) => {
+    if (!target.dataset.vote) return
+    state.voteFilters[target.dataset.vote] = target.value
+    $('#drep-votes').innerHTML = voteRows(model, model.index.get(state.key).row, state.voteFilters)
+    save()
+  })
   panel.addEventListener('cancel', e => { e.preventDefault(); dismiss() })
   window.addEventListener('popstate', event => {
     if (event.state?.filters?.stage) {
