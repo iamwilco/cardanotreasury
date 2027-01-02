@@ -3,11 +3,16 @@
 // Proves every entity total and person total reconciles 100% to its itemized proposals.
 
 import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import assert from "node:assert/strict";
+
+const require = createRequire(import.meta.url);
+const accountApi = require("../api/account.js");
 
 const TREASURY_PATH = new URL("../data/treasury.json", import.meta.url);
 const DIRECTORY_PATH = new URL("../data/directory.json", import.meta.url);
 const LOOKUP_PATH = new URL("../data/lookup.json", import.meta.url);
+const DREPS_PATH = new URL("../data/dreps.json", import.meta.url);
 const ENTITIES_CFG_PATH = new URL("../config/entities.json", import.meta.url);
 const CHANGELOG_PATH = new URL("../config/changelog.json", import.meta.url);
 const I18N_DIR = new URL("../assets/i18n/", import.meta.url);
@@ -38,6 +43,7 @@ const treasury = JSON.parse(await readFile(TREASURY_PATH, "utf8"));
 const dir = JSON.parse(await readFile(DIRECTORY_PATH, "utf8"));
 const lookupRaw = await readFile(LOOKUP_PATH, "utf8");
 const lookup = JSON.parse(lookupRaw);
+const dreps = JSON.parse(await readFile(DREPS_PATH, "utf8"));
 const cfg = JSON.parse(await readFile(ENTITIES_CFG_PATH, "utf8"));
 const changelog = JSON.parse(await readFile(CHANGELOG_PATH, "utf8"));
 const langManifest = JSON.parse(await readFile(new URL("languages.json", I18N_DIR), "utf8"));
@@ -63,10 +69,11 @@ check("Schema & timestamps valid across treasury.json and directory.json", () =>
   assert.ok(treasury.catalyst?.poaSignoffsIndexed >= 1000, "Expected >= 1,000 indexed Catalyst PoA sign-offs");
 });
 
-check("Zero NaN / Infinity values in treasury.json, directory.json & lookup.json", () => {
+check("Zero NaN / Infinity values in treasury.json, directory.json, lookup.json & dreps.json", () => {
   assertFinite(treasury);
   assertFinite(dir);
   assertFinite(lookup);
+  assertFinite(dreps);
 });
 
 const propById = new Map(dir.proposals.map((p) => [p.id, p]));
@@ -285,6 +292,97 @@ check("config/entities.json valid HTTPS evidence & unique IDs", () => {
     seen.add(e.id);
     assert.ok(String(e.evidenceUrl || "").startsWith("https://"), `Non-HTTPS evidenceUrl on ${e.id}`);
   }
+});
+
+check("DRep ledger (data/dreps.json) reconciliation, denominators & URL safety", () => {
+  const s = dreps.summary;
+  assert.ok(!Number.isNaN(Date.parse(dreps.generatedAt)), "Invalid dreps.generatedAt");
+  assert.ok(s.totalRegistered >= 500, "Expected >= 500 registered DReps");
+  assert.ok(s.activeWithStakeCount >= 100, "Expected >= 100 active DReps with stake");
+  assert.equal(s.withdrawalDenominatorAda, s.activeNamedStakeAda + s.alwaysNoConfidenceAda, "withdrawalDenominatorAda mismatch");
+  assert.ok(s.named.nakamoto50Count >= 1 && s.named.nakamoto50Count <= s.named.supermajority67Count, "Invalid named quorum counts");
+  assert.ok(s.withdrawalAdjusted.nakamoto50Count >= s.named.nakamoto50Count, "Adjusted quorum cannot be smaller than named quorum");
+  if (s.retiredDelegatorCount > 0) {
+    assert.equal(s.retiredDelegatedAda, null, "retiredDelegatedAda must be null (not 0) when retiredDelegatorCount > 0");
+  }
+
+  const swr = s.stakeWeightedRationale;
+  assert.equal(
+    swr.high75PlusAda + swr.mid1To74Ada + swr.zeroAda + swr.noVotesAda,
+    s.activeNamedStakeAda,
+    "stakeWeightedRationale ADA buckets must sum exactly to activeNamedStakeAda"
+  );
+
+  const actionVotesSum = dreps.actions.reduce((acc, a) => acc + a.drepTotalVotes, 0);
+  const actionRatSum = dreps.actions.reduce((acc, a) => acc + a.drepWithRationale, 0);
+  assert.equal(s.voting.totalDrepVotesCast, actionVotesSum, "totalDrepVotesCast mismatch vs actions sum");
+  assert.equal(s.voting.totalVotesWithRationale, actionRatSum, "totalVotesWithRationale mismatch vs actions sum");
+
+  const drepVotesSum = dreps.dreps.reduce((acc, d) => acc + d.votesCast, 0);
+  assert.equal(drepVotesSum, actionVotesSum, "Sum of DRep votesCast must equal sum of action drepTotalVotes");
+
+  const activeStakeSum = dreps.dreps.filter((d) => d.active && (d.votingPowerAda || 0) > 0).reduce((acc, d) => acc + d.votingPowerAda, 0);
+  assert.equal(activeStakeSum, s.activeNamedStakeAda, "Sum of active DRep votingPowerAda must equal activeNamedStakeAda");
+
+  const seenDreps = new Set();
+  for (const d of dreps.dreps) {
+    assert.ok(d.id && !seenDreps.has(d.id), `Duplicate or missing DRep id: ${d.id}`);
+    seenDreps.add(d.id);
+    assert.equal(d.votes.length, d.votesCast, `votes.length mismatch on ${d.id}`);
+    assert.equal(d.yesCount + d.noCount + d.abstainCount, d.votesCast, `Y/N/A sum mismatch on ${d.id}`);
+    if (d.participationPct != null) {
+      assert.ok(d.participationPct >= 0 && d.participationPct <= 100, `participationPct out of range on ${d.id}: ${d.participationPct}`);
+    }
+    if (!d.registered && d.delegators > 0) {
+      assert.notEqual(d.votingPowerAda, 0, `Retired DRep ${d.id} with delegators must not display 0 ADA`);
+    }
+    let checkRat = 0;
+    let checkEnactedYesAda = 0;
+    const seenActions = new Set();
+    for (const [aIdx, code, , metaUrl] of d.votes) {
+      assert.ok(!seenActions.has(aIdx), `Duplicate vote on action ${aIdx} for ${d.id}`);
+      seenActions.add(aIdx);
+      const a = dreps.actions[aIdx];
+      assert.ok(a, `Invalid action index ${aIdx} on ${d.id}`);
+      if (metaUrl) {
+        assert.ok(/^(https?:\/\/|ipfs:\/\/)/i.test(metaUrl), `Unsafe metaUrl on ${d.id}: ${metaUrl}`);
+        checkRat++;
+      }
+      if (a.type === "TreasuryWithdrawals" && a.outcome === "Enacted" && code === "Y") {
+        checkEnactedYesAda += (a.ada || 0);
+      }
+    }
+    assert.equal(d.votesWithRationale, checkRat, `votesWithRationale mismatch on ${d.id}`);
+    assert.equal(d.treasury.enactedYesAda, checkEnactedYesAda, `treasury.enactedYesAda mismatch on ${d.id}`);
+  }
+
+  // Guard against Koios /drep_metadata node-cache flakes & /proposal_votes retired-DRep omission
+  const activeWithMeta = dreps.dreps.filter((d) => d.active && d.metaUrl);
+  const activeWithName = activeWithMeta.filter((d) => Boolean(d.name));
+  const resolvedPct = activeWithMeta.length ? (activeWithName.length / activeWithMeta.length) * 100 : 100;
+  assert.ok(resolvedPct >= 88, `Too many active DReps with metaUrl missing resolved name: ${activeWithName.length}/${activeWithMeta.length} (${resolvedPct.toFixed(1)}%)`);
+  for (const top of dreps.dreps.filter((d) => d.active && d.metaUrl).slice(0, 10)) {
+    assert.ok(Boolean(top.name), `Top-10 active DRep ${top.id} has metaUrl but missing resolved name`);
+  }
+  const retiredWithVotes = dreps.dreps.filter((d) => d.status === "Retired" && d.votesCast > 0).length;
+  assert.ok(retiredWithVotes >= 50, `Expected >= 50 retired DReps with preserved historical votes (got ${retiredWithVotes})`);
+  const topRetired = dreps.dreps.filter((d) => d.status === "Retired").sort((a, b) => b.delegators - a.delegators)[0];
+  assert.ok(topRetired && topRetired.delegators > 1000 && topRetired.name && topRetired.votesCast > 0,
+    `Top retired DRep (${topRetired?.id}) missing recovered name or historical votes`);
+});
+
+check("Account lookup API validation & Conway reward-block classification", () => {
+  assert.equal(accountApi.validateAddress("stake179d6k9z6t6fvsetj2djmerargk475lef9gfvshy4rwh4h7srcktu9").ok, true);
+  assert.equal(accountApi.validateAddress("addr1zysundaev4jxq60ehm8tlz6v8nk6lpxpnvgfa2jeszs55f4uzrlrz2kdd83wzt9u9n9qt2swgvhrmmn96k55nq6yuj4qeujly6").ok, true);
+  assert.equal(accountApi.validateAddress("javascript:alert(1)").ok, false);
+  assert.equal(accountApi.validateAddress("").ok, false);
+
+  assert.equal(accountApi.classifyAccount({ status: "registered", delegated_drep: null }, null).rewardsBlocked, true);
+  assert.equal(accountApi.classifyAccount({ status: "registered", delegated_drep: "drep_always_abstain" }, null).rewardsBlocked, false);
+  assert.equal(accountApi.classifyAccount({ status: "registered", delegated_drep: "drep_always_no_confidence" }, null).rewardsBlocked, false);
+  assert.equal(accountApi.classifyAccount({ status: "registered", delegated_drep: "drep1abc" }, { drep_status: "retired", active: false }).rewardsBlocked, true);
+  assert.equal(accountApi.classifyAccount({ status: "registered", delegated_drep: "drep1abc" }, { drep_status: "registered", active: false }).rewardStatus, "inactive_drep");
+  assert.equal(accountApi.classifyAccount({ status: "registered", delegated_drep: "drep1abc" }, { drep_status: "registered", active: true }).rewardsBlocked, false);
 });
 
 if (failures > 0) {

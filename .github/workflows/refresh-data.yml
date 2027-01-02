@@ -21,8 +21,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build treasury & directory datasets
-        run: node scripts/build-data.mjs
+      - name: Build treasury, directory & DRep datasets
+        run: node scripts/build-data.mjs && node scripts/build-dreps.mjs
       - name: Validate itemized reconciliation & invariants
         run: node scripts/validate-data.mjs && node --test scripts/test-frontend.mjs
       - name: Commit if changed
@@ -32,6 +32,6 @@ jobs:
           fi
           git config user.name "cardanotreasury-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/treasury.json data/directory.json data/lookup.json data/catalyst-people-cache.json
+          git add data/treasury.json data/directory.json data/lookup.json data/catalyst-people-cache.json data/dreps.json data/drep-votes-cache.json
           git commit -m "Data refresh $(date -u +%Y-%m-%dT%H:%MZ)"
           git push
