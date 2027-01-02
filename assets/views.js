@@ -444,6 +444,10 @@ export function results(model, view, f) {
   const {get} = cols.find(c => c.key === f.sort)
   rows.sort((a, b) => {
     const x = get(a), y = get(b)
+    if (view === 'dreps' && f.sort === 'power' && !(x > 0) && !(y > 0)) {
+      if (a.delegators !== b.delegators) return (f.desc ? -1 : 1) * (a.delegators - b.delegators)
+      if (a.votesCast !== b.votesCast) return (f.desc ? -1 : 1) * (a.votesCast - b.votesCast)
+    }
     if (x == null || y == null) return Number(x == null) - Number(y == null)
     if (view === 'cdh' && f.sort === 'amount' && a.currency !== b.currency) {
       return archiveCurrencies.indexOf(a.currency) - archiveCurrencies.indexOf(b.currency)

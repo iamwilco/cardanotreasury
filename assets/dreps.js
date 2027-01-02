@@ -209,19 +209,33 @@ function voteControls(f) {
     </div>`
 }
 
-export function voteRows(model, r, f = {}) {
-  const rows = []
-  for (const [idx, vote, time, url] of r.votes) {
+function matchingVotes(model, r, f = {}) {
+  const out = []
+  for (const vote of r.votes) {
+    const [idx, stanceCode, , url] = vote
     const a = model.drepData.actions[idx]
     if (f.type && (a.type === 'TreasuryWithdrawals') !== (f.type === 'treasury')) continue
-    if (f.stance && f.stance !== vote) continue
+    if (f.stance && f.stance !== stanceCode) continue
     if (f.anchor && (f.anchor === 'with') !== !!url) continue
+    out.push([a, vote])
+  }
+  return out
+}
+
+export function voteHeading(model, r, f = {}) {
+  const filtered = Boolean(f.type || f.stance || f.anchor)
+  if (!filtered) return `${t('dr.ledger')} · ${fmt(r.votesCast)}`
+  return `${t('dr.ledger')} · ${fmt(matchingVotes(model, r, f).length)} / ${fmt(r.votesCast)}`
+}
+
+export function voteRows(model, r, f = {}) {
+  const rows = matchingVotes(model, r, f).map(([a, [, vote, time, url]]) => {
     const hit = model.index.get('proposal:' + a.id)
     const title = a.title || a.id
     const action = hit ? inspect('proposal', hit.row, title) : link(a.cardanoscanUrl, title)
-    rows.push(`<div class="dr-vote"><div>${action}<small>${new Date(time * 1000).toISOString().slice(0, 10)}</small></div>
-      <div>${stance(vote)}${anchor(url)}</div></div>`)
-  }
+    return `<div class="dr-vote"><div>${action}<small>${new Date(time * 1000).toISOString().slice(0, 10)}</small></div>
+      <div>${stance(vote)}${anchor(url)}</div></div>`
+  })
   return rows.join('') || `<p>${t('filter.empty')}</p>`
 }
 
@@ -237,7 +251,7 @@ export function drepDetails(model, r, f = {}) {
     ${detail(labels(), split(r))}
     ${detail(t('dr.rationale'), fmt(r.votesWithRationale) + ' / ' + fmt(r.votesCast) + ' · ' + percent(r.rationalePct))}</section>
     ${profile(r)}${footprint(model, r)}
-    <section><h3>${t('dr.ledger')} · ${fmt(r.votesCast)}</h3>${voteControls(f)}
+    <section><h3 id="drep-votes-heading">${voteHeading(model, r, f)}</h3>${voteControls(f)}
     <div id="drep-votes">${voteRows(model, r, f)}</div></section></div>`
 }
 

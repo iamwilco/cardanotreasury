@@ -1,6 +1,6 @@
 import {detectLang, getLang, loadLanguage, t} from './i18n.mjs'
 import {bindAccount} from './account.js'
-import {drepParams, switchBasis, voteRows} from './dreps.js'
+import {drepParams, switchBasis, voteHeading, voteRows} from './dreps.js'
 import {buildLedger, drepLoader, inspectionKey, loadChangelog, railNames} from './model.mjs'
 import {updateHedge} from './health.js'
 import {bindCharts} from './charts.js'
@@ -508,7 +508,9 @@ async function start() {
   panel.addEventListener('change', ({target}) => {
     if (!target.dataset.vote) return
     state.voteFilters[target.dataset.vote] = target.value
-    $('#drep-votes').innerHTML = voteRows(model, model.index.get(state.key).row, state.voteFilters)
+    const record = model.index.get(state.key).row
+    $('#drep-votes-heading').textContent = voteHeading(model, record, state.voteFilters)
+    $('#drep-votes').innerHTML = voteRows(model, record, state.voteFilters)
     save()
   })
   panel.addEventListener('cancel', e => { e.preventDefault(); dismiss() })

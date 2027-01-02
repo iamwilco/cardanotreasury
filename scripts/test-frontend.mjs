@@ -796,6 +796,10 @@ test('DRep directory round-trips query, pagination, filters and fair participati
   assert(html.includes(fmt(newer.votesCast / eligible * 100, 1) + '%'))
   const retired = dreps.dreps.find(r => r.votingPowerAda === null)
   const retiredKey = 'drep:' + retired.id
+  const retiredPage = results(withVotes, 'dreps', {...active, status:'Retired'})
+  const retiredOrder = [...retiredPage.matchAll(/data-inspect="drep:([^"]+)"/g)].map(m => m[1])
+  const topRetired = dreps.dreps.filter(r => r.status === 'Retired').sort((a, b) => b.delegators - a.delegators)[0]
+  assert.equal(retiredOrder[0], topRetired.id, 'Retired DReps sorted by power must surface top-delegator retired DReps above 0-delegator rows')
   const list = results(withVotes, 'dreps', {...active, status:'Retired', query:retired.id})
   const power = list.split('class="col-power">')[1].split('</td>')[0]
   assert(power.includes(t('dr.na')) && !power.includes('₳0'))
@@ -846,6 +850,8 @@ test('DRep profiles link entities, retain verbatim text safely and filter both v
   assert.equal(count({anchor:'without'}), r.votesCast - r.votesWithRationale)
   assert.equal(count({type:'treasury', stance:'Y'}), r.treasury.yesCount)
   assert.equal(count({type:'governance'}), r.votesCast - r.treasury.votesCast)
+  const filteredDrawer = drawer(withVotes, 'drep:' + r.id, 1, {type:'treasury', stance:'Y'})
+  assert(filteredDrawer.includes(`${t('dr.ledger')} · ${fmt(r.treasury.yesCount)} / ${fmt(r.votesCast)}`))
   const ledger = voteRows(withVotes, leader)
   for (const [idx,,time, url] of leader.votes) {
     const a = dreps.actions[idx]
